@@ -44,31 +44,31 @@
     },
     {
       "titol": "GUIA D'ÚS",
-      "icona": "🔢",
+      "icona": "📚",
       "categoriaId": "cat_1798584266291",
       "fitxer": "Guia_d'ús.html"
     },
     {
       "titol": "VISTES DIÈDRIQUES",
-      "icona": "🧩",
+      "icona": "📦",
       "categoriaId": "cat_1798584674666",
       "fitxer": "Vistes_dièdriques.html"
     },
     {
       "titol": "ANAMORFISMES",
-      "icona": "🧩",
+      "icona": "🪞",
       "categoriaId": "cat_1798584674666",
       "fitxer": "Anamorfisme.html"
     },
     {
       "titol": "UNITATS, DESENES I CENTENES (MATERIALS)",
-      "icona": "🧮",
+      "icona": "CDU",
       "categoriaId": "cat_1798584833928",
       "fitxer": "Unitats,_desenes_i_centenes_(materials).html"
     },
     {
       "titol": "MATEMÀTIQUES PIRATES (1r)",
-      "icona": "🧮",
+      "icona": "🏴‍☠️",
       "categoriaId": "cat_1798584833928",
       "fitxer": "Matemàtiques_pirates_(1r).html"
     }
