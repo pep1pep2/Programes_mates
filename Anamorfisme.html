@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Art Anamòrfic amb Cilindre Cromat</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Three.js + OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Evita selecció de text en arrossegar pel canvas */
+    canvas {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Capçalera -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 sm:px-6 shadow-md">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-sky-400 to-slate-200 flex items-center justify-center shadow-inner">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="5" rx="7" ry="2.5"></ellipse>
+            <path d="M5 5v14c0 1.38 3.13 2.5 7 2.5s7-1.12 7-2.5V5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Art Anamòrfic amb Cilindre Cromat</h1>
+        </div>
+      </div>
+
+      <!-- Barra de Controls Principals -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Selector desplegable de colors -->
+        <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-1.5">
+          <label for="colorSelect" class="text-xs font-medium text-slate-300 whitespace-nowrap">Color:</label>
+          <span id="colorPreview" class="w-5 h-5 rounded-full border border-white/40 shadow-sm shrink-0" style="background-color: #ef4444;"></span>
+          <select id="colorSelect" class="bg-slate-800 text-sm font-semibold text-white focus:outline-none cursor-pointer pr-1">
+            <option value="#ef4444" selected>Vermell</option>
+            <option value="#3b82f6">Blau</option>
+            <option value="#eab308">Groc</option>
+            <option value="#22c55e">Verd</option>
+            <option value="#f97316">Taronja</option>
+            <option value="#a855f7">Lila</option>
+            <option value="#ec4899">Rosa</option>
+            <option value="#06b6d4">Cian</option>
+            <option value="#0f172a">Negre</option>
+            <option value="#64748b">Gris</option>
+            <option value="">Blanc / Esborrar</option>
+          </select>
+        </div>
+
+        <!-- Selector d'exemples predefinits -->
+        <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5">
+          <select id="presetSelect" class="bg-slate-800 text-xs sm:text-sm text-slate-200 focus:outline-none cursor-pointer">
+            <option value="ief" selected>Exemple: IEF</option>
+            <option value="smiley">Exemple: Cara somrient</option>
+            <option value="heart">Exemple: Cor</option>
+            <option value="star">Exemple: Estrella</option>
+            <option value="cat">Exemple: Gat</option>
+            <option value="checker">Exemple: Escacs</option>
+          </select>
+          <button id="loadPresetBtn" class="bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs sm:text-sm font-medium px-3 py-1 rounded-lg transition cursor-pointer">
+            Carregar exemple
+          </button>
+        </div>
+
+        <!-- Botó Esborrar tot -->
+        <button id="clearGridBtn" class="bg-rose-600/90 hover:bg-rose-500 active:bg-rose-700 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition shadow-sm cursor-pointer">
+          Esborrar tot
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contingut Principal: Panell Esquerre (Graelles 2D) + Panell Dret (Simulador 3D) -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+
+    <!-- COLUMNA ESQUERRA: Graella Cartesiana + Graella Polar Interactiva -->
+    <section class="lg:col-span-6 flex flex-col gap-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+      
+      <!-- Capçalera del panell 2D i graella cartesiana de referència -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div class="text-center sm:text-left max-w-xs">
+          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">1. Dibuixa i transfereix</h2>
+
+          <!-- Selector de mode de sincronització: Manual vs Temps Real -->
+          <div class="mt-2.5 flex flex-col gap-2 bg-slate-800/80 border border-slate-700/80 rounded-xl p-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="syncModeSelect" class="text-[11px] font-semibold text-slate-300">Mode:</label>
+              <select id="syncModeSelect" class="bg-slate-900 border border-slate-700 text-xs font-medium text-white rounded-lg px-2 py-1 focus:outline-none cursor-pointer flex-1">
+                <option value="manual" selected>Manual (Exercici)</option>
+                <option value="realtime">Temps real (Automàtic)</option>
+              </select>
+            </div>
+            <div id="manualTransferControls" class="flex flex-col gap-1.5">
+              <button id="validateBtn" class="w-full bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-sm cursor-pointer flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Comprova coincidència
+              </button>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="cartToPolarBtn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition shadow-sm cursor-pointer">
+                  Passar a polar ↓
+                </button>
+                <button id="polarToCartBtn" class="bg-slate-700 hover:bg-slate-600 active:bg-slate-800 text-slate-200 text-[11px] font-medium px-2 py-1.5 rounded-lg transition cursor-pointer" title="Copiar del diagrama polar a la graella cartesiana">
+                  ↑ A quadrícula
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resultat de la validació -->
+          <div id="validationFeedback" class="hidden mt-2 text-xs px-2.5 py-1.5 rounded-lg border font-medium"></div>
+
+          <div id="cellHoverBadge" class="mt-2 inline-flex items-center gap-1.5 text-xs bg-slate-800 text-sky-300 border border-slate-700 px-2.5 py-1 rounded-lg">
+            <span>Cel·la activa:</span>
+            <strong id="hoveredCoord" class="font-mono text-white">—</strong>
+          </div>
+        </div>
+
+        <!-- Graella Cartesiana 10x10 (0-10 horitzontal, A-K vertical de baix a dalt) -->
+        <div class="flex flex-col items-center bg-white rounded-xl p-2 shadow-inner border border-slate-300">
+          <span class="text-[10px] font-bold text-slate-600 uppercase tracking-wider mb-1">Graella Cartesiana (Imatge Real)</span>
+          <div class="w-44 h-44 sm:w-48 sm:h-48 relative">
+            <canvas id="cartesianCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graella Polar Principal (10 sectors x 10 anells concèntrics) -->
+      <div class="flex-1 flex flex-col items-center justify-center">
+        <div class="w-full bg-white rounded-2xl p-2 sm:p-3 shadow-inner border border-slate-300 flex items-center justify-center">
+          <div id="polarContainer" class="w-full max-w-[540px] aspect-[1.22/1] relative">
+            <canvas id="polarCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DRETA: Simulació 3D Realista del Cilindre Cromat -->
+    <section class="lg:col-span-6 flex flex-col bg-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl min-h-[480px]">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-semibold text-white uppercase tracking-wider">2. Simulació 3D del Cilindre Cromat</h2>
+        </div>
+
+        <!-- Selector de posicions calibrades -->
+        <div class="flex items-center gap-2">
+          <select id="viewPresetSelect" class="bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-200 rounded-xl px-2.5 py-2 focus:outline-none cursor-pointer">
+            <option value="perfect" selected>Posició: Perfecta (Sense deformació)</option>
+            <option value="optical">Posició: Òptica real (Reflex físic)</option>
+            <option value="low">Posició: Frontal baixa</option>
+            <option value="wide">Posició: Panoràmica</option>
+            <option value="top">Posició: Zenital (Paper + Cilindre)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Controls lliscants calibrats de distància i alçada de la càmera -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 bg-slate-800/70 border border-slate-700/80 rounded-xl px-3.5 py-2.5">
+        <div class="flex flex-col gap-1">
+          <div class="flex justify-between text-xs">
+            <label for="camDistSlider" class="text-slate-300 font-medium">Distància d'observació:</label>
+            <span id="camDistVal" class="font-mono text-sky-300 font-semibold">11.0</span>
+          </div>
+          <input id="camDistSlider" type="range" min="4.5" max="20.0" step="0.1" value="11.0" class="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg" />
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="flex justify-between text-xs">
+            <label for="camHeightSlider" class="text-slate-300 font-medium">Alçada de l'ull / càmera:</label>
+            <span id="camHeightVal" class="font-mono text-sky-300 font-semibold">2.3</span>
+          </div>
+          <input id="camHeightSlider" type="range" min="2.0" max="15.0" step="0.1" value="2.3" class="w-full accent-sky-500 cursor-pointer h-1.5 bg-slate-700 rounded-lg" />
+        </div>
+      </div>
+
+      <!-- Contenidor del Canvas 3D Three.js -->
+      <div id="threeContainer" class="relative flex-1 w-full rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 min-h-[380px]">
+        <!-- Llegenda d'ajuda flotant -->
+        <div class="absolute bottom-3 left-3 right-3 pointer-events-none flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-200 bg-slate-950/75 backdrop-blur-md border border-slate-700/70 px-3 py-2 rounded-xl">
+          <span>🖱️ <strong>Arrossegar:</strong> Rotar vista</span>
+          <span>🔍 <strong>Roda / Controls:</strong> Distància i alçada</span>
+          <span>🪞 <strong>Reflexió òptica exacta (A–K / 0–10)</strong></span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ============================================================================
+    // CONSTANTS I ESTAT GLOBAL DE LES GRAELLES 10x10
+    // ============================================================================
+    const NUM_ROWS = 10;
+    const NUM_COLS = 10;
+    const RING_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'];
+
+    // Estat de les graelles: cartGridData (quadrícula cartesiana) i polarGridData (diagrama polar)
+    let cartGridData = Array.from({ length: NUM_ROWS }, () => Array(NUM_COLS).fill(null));
+    let polarGridData = Array.from({ length: NUM_ROWS }, () => Array(NUM_COLS).fill(null));
+    let syncMode = 'manual'; // 'manual' | 'realtime'
+    let projectionMode = 1.0; // 1.0 = projecció ortogonal perfecta sense deformació, 0.0 = reflexió física pura
+
+    // Estat d'interacció
+    let currentColor = '#ef4444';
+    let isDrawing = false;
+    let strokeActionColor = null; // Color que s'aplica durant tot el traç actual (permet esborrar en clicar sobre el mateix color)
+    let hoveredCell = null; // { row, col, source: 'cartesian' | 'polar' }
+    let validationMismatches = []; // Llista de cel·les { row, col } amb error en validar
+
+    // Elements DOM
+    const colorSelect = document.getElementById('colorSelect');
+    const colorPreview = document.getElementById('colorPreview');
+    const presetSelect = document.getElementById('presetSelect');
+    const loadPresetBtn = document.getElementById('loadPresetBtn');
+    const clearGridBtn = document.getElementById('clearGridBtn');
+    const syncModeSelect = document.getElementById('syncModeSelect');
+    const manualTransferControls = document.getElementById('manualTransferControls');
+    const validateBtn = document.getElementById('validateBtn');
+    const validationFeedback = document.getElementById('validationFeedback');
+    const cartToPolarBtn = document.getElementById('cartToPolarBtn');
+    const polarToCartBtn = document.getElementById('polarToCartBtn');
+    const viewPresetSelect = document.getElementById('viewPresetSelect');
+    const hoveredCoordEl = document.getElementById('hoveredCoord');
+    const camDistSlider = document.getElementById('camDistSlider');
+    const camHeightSlider = document.getElementById('camHeightSlider');
+    const camDistVal = document.getElementById('camDistVal');
+    const camHeightVal = document.getElementById('camHeightVal');
+
+    const cartesianCanvas = document.getElementById('cartesianCanvas');
+    const cartesianCtx = cartesianCanvas.getContext('2d');
+    const polarCanvas = document.getElementById('polarCanvas');
+    const polarCtx = polarCanvas.getContext('2d');
+
+    // Canvas d'alta resolució (2048x2048) que serveix de textura per al full i per al shader GLSL
+    const textureCanvas = document.createElement('canvas');
+    textureCanvas.width = 2048;
+    textureCanvas.height = 2048;
+    const textureCtx = textureCanvas.getContext('2d');
+    let sheetTexture = null;
+
+    // ============================================================================
+    // EXEMPLES PREDEFINITS (10x10, row=0 a baix/interior A-B, row=9 a dalt/exterior J-K)
+    // ============================================================================
+    const PRESETS = {
+      ief: () => {
+        const g = Array.from({ length: NUM_ROWS }, () => Array(NUM_COLS).fill(null));
+        const cyan = '#06b6d4';
+        // Exacte a la imatge de referència: files B-I (r = 1..7)
+        for (let r = 1; r <= 7; r++) {
+          // Lletra I: columna 1-2 (index 1)
+          g[r][1] = cyan;
+          // Lletra E: columna 3-4 (index 3) vertical
+          g[r][3] = cyan;
+          // Lletra F: columna 7-8 (index 7) vertical
+          g[r][7] = cyan;
+        }
+        // Barres horitzontals de la E: files B-C (r=1), E-F (r=4) i H-I (r=7) a les columnes 4-5 i 5-6 (index 4, 5)
+        [1, 4, 7].forEach(r => {
+          g[r][4] = cyan;
+          g[r][5] = cyan;
+        });
+        // Barres horitzontals de la F: files E-F (r=4) i H-I (r=7) a les columnes 8-9 i 9-10 (index 8, 9)
+        [4, 7].forEach(r => {
+          g[r][8] = cyan;
+          g[r][9] = cyan;
+        });
+        return g;
+      },
+      smiley: () => {
+        const g = Array.from({ length: NUM_ROWS }, () => Array(NUM_COLS).fill('#eab308'));
+        g[6][3] = '#0f172a'; g[7][3] = '#0f172a';
+        g[6][6] = '#0f172a'; g[7][6] = '#0f172a';
+        g[4][2] = '#ec4899'; g[4][7] = '#ec4899';
+        g[3][2] = '#0f172a'; g[3][7] = '#0f172a';
+        g[2][3] = '#0f172a'; g[2][4] = '#ef4444'; g[2][5] = '#ef4444'; g[2][6] = '#0f172a';
+        return g;
+      },
+      heart: () => {
+        const g = Array.from({ length: NUM_ROWS }, () => Array(NUM_COLS).fill(null));
+        const heartCoords = [
+          [7,2],[7,3],[7,6],[7,7],
+          [6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[6,7],[6,8],
+          [5,1],[5,2],[5,3],[5,4],[5,5],[5,6],[5,7],[5,8],
+          [4,2],[4,3],[4,4],[4,5],[4,6],[4,7],
+          [3,3],[3,4],[3,5],[3,6],
+          [2,4],[2,5]
+        ];
+        heartCoords.forEach(([r, c]) => { g[r][c] = '#ef4444'; });
+        g[6][2] = '#ec4899';
+        g[6][3] = '#ec4899';
+        return g;
+      },
+      star: () => {
+        const g = Array.from({ length: NUM_ROWS }, () => Array(NUM_COLS).fill('#3b82f6'));
+        const starCoords = [
+          [8,4],[8,5],
+          [7,4],[7,5],
+          [6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[6,7],[6,8],
+          [5,2],[5,3],[5,4],[5,5],[5,6],[5,7],
+          [4,3],[4,4],[4,5],[4,6],
+          [3,2],[3,3],[3,6],[3,7],
+          [2,1],[2,2],[2,7],[2,8]
+        ];
+        starCoords.forEach(([r, c]) => { g[r][c] = '#eab308'; });
+        return g;
+      },
+      cat: () => {
+        const g = Array.from({ length: NUM_ROWS }, () => Array(NUM_COLS).fill(null));
+        g[9][2] = '#f97316'; g[9][7] = '#f97316';
+        g[8][2] = '#f97316'; g[8][3] = '#f97316'; g[8][6] = '#f97316'; g[8][7] = '#f97316';
+        for (let r = 2; r <= 7; r++) {
+          for (let c = 2; c <= 7; c++) {
+            g[r][c] = '#f97316';
+          }
+        }
+        g[5][3] = '#22c55e'; g[5][6] = '#22c55e';
+        g[4][4] = '#ec4899'; g[4][5] = '#ec4899';
+        g[4][1] = '#0f172a'; g[4][8] = '#0f172a';
+        g[3][1] = '#0f172a'; g[3][8] = '#0f172a';
+        return g;
+      },
+      checker: () => {
+        const g = Array.from({ length: NUM_ROWS }, () => Array(NUM_COLS).fill(null));
+        for (let r = 0; r < NUM_ROWS; r++) {
+          for (let c = 0; c < NUM_COLS; c++) {
+            g[r][c] = (r + c) % 2 === 0 ? '#06b6d4' : '#0f172a';
+          }
+        }
+        return g;
+      }
+    };
+
+    // ============================================================================
+    // ESCENA 3D REALISTA AMB THREE.JS I SHADER GLSL DE REFLEXIÓ ÒPTICA EXACTA
+    // ============================================================================
+    let scene, camera, renderer, controls;
+    let cylinderMesh, cylinderMaterial, sheetMesh;
+
+    // Paràmetres geomètrics sincronitzats al mil·límetre entre el full de paper 3D i el cilindre
+    const SHEET_SIZE = 14.0; // Full quadrat de 14x14 unitats 3D en el pla y = 0
+    // Desplacem el conjunt full+cilindre una mica més enrere per tenir una perspectiva encara més neta i centrada
+    const SHEET_OFFSET_Z = -0.9;
+    // Coordenades del centre del cilindre dins del full:
+    // En renderPolarArtwork(2048, 2048): cx = 0.5, cy = 0.34
+    const CYLINDER_X = 0.0;
+    const CYLINDER_Z = (0.34 - 0.5) * SHEET_SIZE + SHEET_OFFSET_Z; // -3.14 (cilindre un pèl més enrere)
+    const CYLINDER_RADIUS = (0.43 * 0.27 * 0.86) * SHEET_SIZE; // ~1.398
+    const CYLINDER_HEIGHT = 4.6;
+    // Posicions calibrades de càmera: en la vista perfecta posem l'ull exactament a la meitat de l'alçada (2.30)
+    // perquè ni la part de dalt ni la de baix tinguin curvatura de perspectiva
+    const VIEW_PRESETS = {
+      perfect: { dist: 11.0, height: 2.30, targetY: 2.30, orthoMode: 1.0 },
+      optical: { dist: 8.2,  height: 5.90, targetY: 2.35, orthoMode: 0.0 },
+      low:     { dist: 7.4,  height: 4.10, targetY: 1.95, orthoMode: 0.0 },
+      wide:    { dist: 11.2, height: 7.40, targetY: 2.05, orthoMode: 0.0 },
+      top:     { dist: 9.8,  height: 12.6, targetY: 0.65, orthoMode: 0.0 }
+    };
+    const OPTIMAL_DIST = VIEW_PRESETS.perfect.dist;
+    const OPTIMAL_HEIGHT = VIEW_PRESETS.perfect.height;
+    const TARGET_Y = VIEW_PRESETS.perfect.targetY;
+
+    // Animació suau de càmera per a "Vista perfecta"
+    let cameraAnim = null;
+
+    // Shaders GLSL personalitzats per a la reflexió especular exacta i el mode quadriculat perfecte
+    const CYLINDER_VERTEX_SHADER = `
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+      varying vec2 vUv;
+
+      void main() {
+        vUv = uv;
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vWorldPos = worldPos.xyz;
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `;
+
+    const CYLINDER_FRAGMENT_SHADER = `
+      uniform sampler2D uSheetMap;
+      uniform float uSheetSize;
+      uniform vec3 uCylCenter;
+      uniform float uCylRadius;
+      uniform float uCylHeight;
+      uniform float uOrthoMode;
+
+      varying vec3 vWorldPos;
+      varying vec3 vWorldNormal;
+      varying vec2 vUv;
+
+      void main() {
+        vec3 N = normalize(vWorldNormal);
+        vec3 I = normalize(vWorldPos - cameraPosition);
+        vec3 envColor;
+
+        if (uOrthoMode > 0.5) {
+          // MODE POSICIÓ PERFECTA: projecció cilíndrica ortogonal calibrada que elimina la distorsió en ventall
+          // MODE POSICIÓ PERFECTA: projecció cilíndrica ortogonal calibrada perquè cada cel·la 10x10 sigui quadrada
+          vec2 relXZ = vWorldPos.xz - uCylCenter.xz;
+          // Angle respecte l'eix frontal (+Z): esquerra = -PI/2 (sector 0), centre = 0 (sector 5), dreta = +PI/2 (sector 10)
+          float theta = atan(relXZ.x, relXZ.y);
+          float maxHalfTheta = 1.24; // Amplada visible completa sobre l'arc frontal del cilindre (~142 graus)
+
+          // Altura centrada al mig del cilindre perquè l'alçada total de les 10 files coincideixi amb l'amplada de les 10 columnes (cel·les 1:1)
+          float hNorm = (vUv.y - 0.19) / 0.62;
+
+          if (abs(theta) <= maxHalfTheta && hNorm >= 0.0 && hNorm <= 1.0) {
+            // uGrid en [0, 1] de 0 (esquerra) a 10 (dreta), vGrid en [0, 1] de A (baix) a K (dalt)
+            float uGrid = (theta / maxHalfTheta) * 0.5 + 0.5;
+            float vGrid = hNorm;
+
+            // Calculem el punt exacte sobre el diagrama polar de la textura 2048x2048
+            // En renderPolarArtwork: cx = 0.5, cy = 0.34, maxR = 0.43, innerR = 0.43 * 0.27 = 0.1161
+            // startAngle = 202.5 deg (3.53429 rad), sweep = 225 deg (3.92699 rad)
+            float polarAngle = 3.5342917 - uGrid * 3.9269908;
+            float polarR = mix(0.1161, 0.43, vGrid);
+
+            vec2 sheetTexCoord;
+            sheetTexCoord.x = 0.5 + polarR * cos(polarAngle);
+            // Invertim Y perquè en Canvas 2D Y baixa cap avall, mentre en UV de textura V puja cap amunt
+            sheetTexCoord.y = 1.0 - (0.34 + polarR * sin(polarAngle));
+
+            envColor = texture2D(uSheetMap, sheetTexCoord).rgb;
+          } else {
+            // Vores laterals, superior i inferior de l'acer cromat polit
+            float edgeShade = clamp(cos(theta * 0.7), 0.15, 1.0);
+            envColor = mix(vec3(0.08, 0.12, 0.19), vec3(0.24, 0.30, 0.40), edgeShade * (1.0 - vUv.y * 0.4));
+          }
+        } else {
+          // MODE ÒPTIC REAL: reflexió especular física exacta R = reflect(I, N) sobre el pla y = 0
+          vec3 R = reflect(I, N);
+
+          if (R.y < -0.0005) {
+            float t = -vWorldPos.y / R.y;
+            vec3 hitPos = vWorldPos + t * R;
+
+            float halfSize = uSheetSize * 0.5;
+            float localZ = hitPos.z - (uCylCenter.z - (0.34 - 0.5) * uSheetSize);
+            if (abs(hitPos.x) <= halfSize && abs(localZ) <= halfSize) {
+              float u = (hitPos.x + halfSize) / uSheetSize;
+              float v = 1.0 - ((localZ + halfSize) / uSheetSize);
+              envColor = texture2D(uSheetMap, vec2(u, v)).rgb;
+            } else {
+              float distOut = length(hitPos.xz - uCylCenter.xz);
+              float tableFade = clamp(1.0 - (distOut - halfSize) / 14.0, 0.0, 1.0);
+              vec3 tableCol = vec3(0.11, 0.16, 0.24);
+              vec3 horizonCol = vec3(0.05, 0.08, 0.15);
+              envColor = mix(horizonCol, tableCol, tableFade);
+            }
+          } else {
+            float upFactor = clamp(R.y, 0.0, 1.0);
+            vec3 horizonCol = vec3(0.16, 0.22, 0.32);
+            vec3 skyCol = vec3(0.42, 0.50, 0.62);
+            envColor = mix(horizonCol, skyCol, pow(upFactor, 0.75));
+          }
+        }
+
+        // Acabat metàl·lic cromat realista
+        vec3 V = -I;
+        float ndotv = clamp(dot(N, V), 0.0, 1.0);
+        float fresnel = pow(1.0 - ndotv, 3.5);
+        vec3 chromeTint = vec3(0.96, 0.98, 1.0);
+        vec3 color = envColor * chromeTint;
+
+        vec3 lightDir = normalize(vec3(0.45, 0.65, 0.60));
+        vec3 H = normalize(lightDir + V);
+        float spec = pow(max(dot(N, H), 0.0), 96.0);
+        color += vec3(0.10, 0.12, 0.16) * spec;
+
+        color = mix(color, vec3(0.75, 0.82, 0.92), fresnel * 0.18);
+        float baseAO = smoothstep(0.0, 0.03, vUv.y);
+        color *= mix(0.86, 1.0, baseAO);
+
+        gl_FragColor = vec4(color, 1.0);
+      }
+    `;
+
+    function updateCameraFromSliders() {
+      if (!camera || !controls) return;
+      const dist = parseFloat(camDistSlider.value);
+      const height = parseFloat(camHeightSlider.value);
+      camDistVal.textContent = dist.toFixed(1);
+      camHeightVal.textContent = height.toFixed(1);
+
+      // Mantenim l'angle azimutal actual respecte el cilindre i actualitzem distància horitzontal i alçada
+      const dx = camera.position.x - CYLINDER_X;
+      const dz = camera.position.z - CYLINDER_Z;
+      let horizLen = Math.sqrt(dx * dx + dz * dz);
+      let dirX = 0;
+      let dirZ = 1;
+      if (horizLen > 0.001) {
+        dirX = dx / horizLen;
+        dirZ = dz / horizLen;
+      }
+
+      controls.target.set(CYLINDER_X, TARGET_Y, CYLINDER_Z);
+      camera.position.set(
+        CYLINDER_X + dirX * dist,
+        height,
+        CYLINDER_Z + dirZ * dist
+      );
+      controls.update();
+    }
+
+    function syncSlidersWithCamera() {
+      if (!camera) return;
+      const dx = camera.position.x - CYLINDER_X;
+      const dz = camera.position.z - CYLINDER_Z;
+      const horizDist = Math.sqrt(dx * dx + dz * dz);
+      const clampedDist = Math.min(20.0, Math.max(4.5, horizDist));
+      const clampedHeight = Math.min(15.0, Math.max(2.0, camera.position.y));
+
+      camDistSlider.value = clampedDist.toFixed(1);
+      camHeightSlider.value = clampedHeight.toFixed(1);
+      camDistVal.textContent = clampedDist.toFixed(1);
+      camHeightVal.textContent = clampedHeight.toFixed(1);
+    }
+
+    function initThreeScene() {
+      const container = document.getElementById('threeContainer');
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0b1120);
+      scene.fog = new THREE.FogExp2(0x0b1120, 0.018);
+
+      // Càmera calibrada davant del sector central (5) a la distància i alçada òptimes
+      camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+      camera.position.set(CYLINDER_X, OPTIMAL_HEIGHT, CYLINDER_Z + OPTIMAL_DIST);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // Controls orbitals
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.target.set(CYLINDER_X, TARGET_Y, CYLINDER_Z);
+      controls.maxPolarAngle = Math.PI * 0.485;
+      controls.minDistance = 4.5;
+      controls.maxDistance = 24.0;
+      controls.addEventListener('change', () => {
+        if (!cameraAnim) {
+          syncSlidersWithCamera();
+        }
+      });
+      controls.update();
+
+      // Il·luminació d'estudi per al full de paper i la taula
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.88);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.45);
+      dirLight.position.set(6, 15, 9);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 2;
+      dirLight.shadow.camera.far = 35;
+      const d = 10;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+
+      // Taula fosca / superfície de treball sota el full
+      const tableGeo = new THREE.PlaneGeometry(70, 70);
+      const tableMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b,
+        roughness: 0.85,
+        metalness: 0.1
+      });
+      const tableMesh = new THREE.Mesh(tableGeo, tableMat);
+      tableMesh.rotation.x = -Math.PI / 2;
+      tableMesh.position.y = -0.02;
+      tableMesh.receiveShadow = true;
+      scene.add(tableMesh);
+
+      // Textura d'alta resolució (2048x2048) amb filtratge anisotròpic màxim per a nitidesa total
+      renderPolarArtwork(textureCtx, textureCanvas.width, textureCanvas.height, false);
+      sheetTexture = new THREE.CanvasTexture(textureCanvas);
+      sheetTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      sheetTexture.minFilter = THREE.LinearMipmapLinearFilter;
+      sheetTexture.magFilter = THREE.LinearFilter;
+      sheetTexture.needsUpdate = true;
+
+      // Full de paper pla situat exactament a y = 0
+      const sheetGeo = new THREE.BoxGeometry(SHEET_SIZE, 0.03, SHEET_SIZE);
+      const paperTopMat = new THREE.MeshStandardMaterial({
+        map: sheetTexture,
+        roughness: 0.72,
+        metalness: 0.0
+      });
+      const paperEdgeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 });
+      sheetMesh = new THREE.Mesh(sheetGeo, [
+        paperEdgeMat, paperEdgeMat,
+        paperTopMat, paperEdgeMat,
+        paperEdgeMat, paperEdgeMat
+      ]);
+      sheetMesh.position.set(0, -0.015, SHEET_OFFSET_Z); // Cara superior exactament a y = 0.0, desplaçat enrere amb el cilindre
+      sheetMesh.receiveShadow = true;
+      scene.add(sheetMesh);
+
+      // Ombra de contacte suau a la base del cilindre sobre el cercle central
+      const contactShadowGeo = new THREE.RingGeometry(CYLINDER_RADIUS * 0.96, CYLINDER_RADIUS * 1.12, 64);
+      const contactShadowMat = new THREE.MeshBasicMaterial({
+        color: 0x0f172a,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide
+      });
+      const contactShadow = new THREE.Mesh(contactShadowGeo, contactShadowMat);
+      contactShadow.rotation.x = -Math.PI / 2;
+      contactShadow.position.set(CYLINDER_X, 0.002, CYLINDER_Z);
+      scene.add(contactShadow);
+
+      // Cilindre metàl·lic cromat amb Shader GLSL de reflexió òptica exacta
+      const cylGeo = new THREE.CylinderGeometry(CYLINDER_RADIUS, CYLINDER_RADIUS, CYLINDER_HEIGHT, 128, 1, false);
+      cylinderMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+          uSheetMap: { value: sheetTexture },
+          uSheetSize: { value: SHEET_SIZE },
+          uCylCenter: { value: new THREE.Vector3(CYLINDER_X, 0, CYLINDER_Z) },
+          uCylRadius: { value: CYLINDER_RADIUS },
+          uCylHeight: { value: CYLINDER_HEIGHT },
+          uOrthoMode: { value: projectionMode }
+        },
+        vertexShader: CYLINDER_VERTEX_SHADER,
+        fragmentShader: CYLINDER_FRAGMENT_SHADER
+      });
+
+      const capMat = new THREE.MeshStandardMaterial({
+        color: 0xcbd5e1,
+        metalness: 0.85,
+        roughness: 0.25
+      });
+
+      cylinderMesh = new THREE.Mesh(cylGeo, [cylinderMaterial, capMat, capMat]);
+      cylinderMesh.position.set(CYLINDER_X, CYLINDER_HEIGHT / 2, CYLINDER_Z);
+      cylinderMesh.castShadow = true;
+      scene.add(cylinderMesh);
+
+      // Bisell metàl·lic superior del cilindre
+      const rimGeo = new THREE.TorusGeometry(CYLINDER_RADIUS, 0.025, 16, 128);
+      const rimMesh = new THREE.Mesh(rimGeo, capMat);
+      rimMesh.rotation.x = Math.PI / 2;
+      rimMesh.position.set(CYLINDER_X, CYLINDER_HEIGHT, CYLINDER_Z);
+      scene.add(rimMesh);
+
+      updateEnvironmentReflection();
+      syncSlidersWithCamera();
+    }
+
+    // Actualitza la textura del paper i del shader GLSL del cilindre cromat a l'instant
+    function updateEnvironmentReflection() {
+      if (!sheetTexture) return;
+      renderPolarArtwork(textureCtx, textureCanvas.width, textureCanvas.height, false);
+      sheetTexture.needsUpdate = true;
+    }
+
+    function cloneGrid(source) {
+      return source.map(row => [...row]);
+    }
+
+    function syncAllViews() {
+      drawCartesianGrid();
+      drawPolarGrid();
+      updateEnvironmentReflection();
+    }
+
+    function clearValidationFeedback() {
+      validationMismatches = [];
+      validationFeedback.classList.add('hidden');
+      validationFeedback.textContent = '';
+    }
+
+    function validateGrids() {
+      const mismatches = [];
+      let totalActive = 0;
+
+      for (let r = 0; r < NUM_ROWS; r++) {
+        for (let c = 0; c < NUM_COLS; c++) {
+          const cartCol = cartGridData[r][c] || null;
+          const polarCol = polarGridData[r][c] || null;
+          if (cartCol !== null || polarCol !== null) {
+            totalActive++;
+          }
+          if (cartCol !== polarCol) {
+            mismatches.push({ row: r, col: c });
+          }
+        }
+      }
+
+      validationMismatches = mismatches;
+      validationFeedback.classList.remove(
+        'hidden',
+        'bg-emerald-950/90', 'border-emerald-600', 'text-emerald-200',
+        'bg-rose-950/90', 'border-rose-600', 'text-rose-200',
+        'bg-slate-800', 'border-slate-600', 'text-slate-300'
+      );
+
+      if (totalActive === 0) {
+        validationFeedback.classList.add('bg-slate-800', 'border-slate-600', 'text-slate-300');
+        validationFeedback.textContent = 'ℹ️ Ambdues quadrícules estan buides.';
+      } else if (mismatches.length === 0) {
+        validationFeedback.classList.add('bg-emerald-950/90', 'border-emerald-600', 'text-emerald-200');
+        validationFeedback.textContent = '✅ Perfecte! La quadrícula i el diagrama polar coincideixen al 100%.';
+      } else {
+        validationFeedback.classList.add('bg-rose-950/90', 'border-rose-600', 'text-rose-200');
+        const plural = mismatches.length === 1 ? 'cel·la no coincideix' : 'cel·les no coincideixen';
+        validationFeedback.textContent = `❌ Hi ha ${mismatches.length} ${plural} (marcades en vermell al diagrama polar).`;
+      }
+
+      // En validar, actualitzem la vista 3D del cilindre perquè es vegi el resultat
+      drawPolarGrid();
+      updateEnvironmentReflection();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (cameraAnim) {
+        cameraAnim.progress += 0.04;
+        const t = Math.min(1, cameraAnim.progress);
+        const ease = 1 - Math.pow(1 - t, 3);
+        camera.position.lerpVectors(cameraAnim.startPos, cameraAnim.endPos, ease);
+        controls.target.lerpVectors(cameraAnim.startTarget, cameraAnim.endTarget, ease);
+        syncSlidersWithCamera();
+        if (t >= 1) {
+          cameraAnim = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // ============================================================================
+    // GESTIÓ D'ESDEVENIMENTS DE LA INTERFÍCIE I REDIMENSIONAMENT
+    // ============================================================================
+    colorSelect.addEventListener('change', (e) => {
+      currentColor = e.target.value;
+      if (currentColor === '') {
+        colorPreview.style.backgroundColor = '#ffffff';
+        colorPreview.style.backgroundImage = 'linear-gradient(45deg, #cbd5e1 25%, transparent 25%), linear-gradient(-45deg, #cbd5e1 25%, transparent 25%)';
+        colorPreview.style.backgroundSize = '8px 8px';
+      } else {
+        colorPreview.style.backgroundImage = 'none';
+        colorPreview.style.backgroundColor = currentColor;
+      }
+    });
+
+    loadPresetBtn.addEventListener('click', () => {
+      const key = presetSelect.value;
+      if (PRESETS[key]) {
+        clearValidationFeedback();
+        const presetData = PRESETS[key]();
+        cartGridData = cloneGrid(presetData);
+        if (syncMode === 'realtime') {
+          polarGridData = cloneGrid(presetData);
+          syncAllViews();
+        } else {
+          // En mode manual, carreguem el model a la quadrícula cartesiana i deixem la polar llesta perquè l'alumne la resolgui
+          polarGridData = Array.from({ length: NUM_ROWS }, () => Array(NUM_COLS).fill(null));
+          drawCartesianGrid();
+          drawPolarGrid();
+        }
+      }
+    });
+
+    clearGridBtn.addEventListener('click', () => {
+      clearValidationFeedback();
+      cartGridData = Array.from({ length: NUM_ROWS }, () => Array(NUM_COLS).fill(null));
+      polarGridData = Array.from({ length: NUM_ROWS }, () => Array(NUM_COLS).fill(null));
+      syncAllViews();
+    });
+
+    syncModeSelect.addEventListener('change', (e) => {
+      syncMode = e.target.value;
+      clearValidationFeedback();
+      if (syncMode === 'realtime') {
+        manualTransferControls.classList.add('opacity-50', 'pointer-events-none');
+        polarGridData = cloneGrid(cartGridData);
+        syncAllViews();
+      } else {
+        manualTransferControls.classList.remove('opacity-50', 'pointer-events-none');
+        drawCartesianGrid();
+        drawPolarGrid();
+      }
+    });
+
+    validateBtn.addEventListener('click', () => {
+      validateGrids();
+    });
+
+    cartToPolarBtn.addEventListener('click', () => {
+      clearValidationFeedback();
+      polarGridData = cloneGrid(cartGridData);
+      drawPolarGrid();
+      updateEnvironmentReflection();
+    });
+
+    polarToCartBtn.addEventListener('click', () => {
+      clearValidationFeedback();
+      cartGridData = cloneGrid(polarGridData);
+      drawCartesianGrid();
+    });
+
+    function applyCameraPreset(presetKey) {
+      const p = VIEW_PRESETS[presetKey] || VIEW_PRESETS.perfect;
+      projectionMode = p.orthoMode !== undefined ? p.orthoMode : 0.0;
+      if (cylinderMaterial && cylinderMaterial.uniforms.uOrthoMode) {
+        cylinderMaterial.uniforms.uOrthoMode.value = projectionMode;
+      }
+      cameraAnim = {
+        progress: 0,
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(CYLINDER_X, p.height, CYLINDER_Z + p.dist),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(CYLINDER_X, p.targetY, CYLINDER_Z)
+      };
+    }
+
+    viewPresetSelect.addEventListener('change', (e) => {
+      applyCameraPreset(e.target.value);
+    });
+
+    camDistSlider.addEventListener('input', () => {
+      cameraAnim = null;
+      updateCameraFromSliders();
+    });
+
+    camHeightSlider.addEventListener('input', () => {
+      cameraAnim = null;
+      updateCameraFromSliders();
+    });
+
+    // ============================================================================
+    // RENDERITZAT I INTERACCIÓ DE LES GRAELLES 2D (CARTESIANA I POLAR)
+    // ============================================================================
+    function getPolarGeometry(width, height) {
+      const cx = width * 0.5;
+      const cy = height * 0.34;
+      const maxR = Math.min(width * 0.43, height * 0.61);
+      const innerR = maxR * 0.27;
+      // Orientació exacta de la imatge de referència:
+      // 0 a dalt-esquerra (202.5°), 1 horitzontal esquerra (180°), 5 a baix (90°), 9 horitzontal dreta (0°), 10 a dalt-dreta (-22.5°)
+      const startAngle = (202.5 * Math.PI) / 180;
+      const endAngle = (-22.5 * Math.PI) / 180;
+      const totalSweep = (225 * Math.PI) / 180; // 10 sectors de 22.5° en sentit antihorari (cap avall)
+      return { cx, cy, maxR, innerR, startAngle, endAngle, totalSweep };
+    }
+
+    function renderPolarArtwork(ctx, width, height, showHover = true) {
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      const { cx, cy, maxR, innerR, startAngle, totalSweep } = getPolarGeometry(width, height);
+      const ringStep = (maxR - innerR) / NUM_ROWS;
+      const angleStep = totalSweep / NUM_COLS;
+
+      // 1. Pinta cada cel·la sencera del color seleccionat (llegeix de polarGridData)
+      for (let r = 0; r < NUM_ROWS; r++) {
+        const r0 = innerR + r * ringStep;
+        const r1 = r0 + ringStep;
+        for (let c = 0; c < NUM_COLS; c++) {
+          const cellColor = polarGridData[r][c];
+          // En mode manual, només mostrem el hover si el cursor és directament sobre la graella polar
+          const canShowHover = showHover && hoveredCell && hoveredCell.row === r && hoveredCell.col === c &&
+            (syncMode === 'realtime' || hoveredCell.source === 'polar');
+          const hasMismatch = showHover && validationMismatches.some(m => m.row === r && m.col === c);
+
+          if (!cellColor && !canShowHover && !hasMismatch) continue;
+
+          // Sentit antihorari en coordenades de canvas (de 202.5° -> 180° -> 90° -> 0° -> -22.5°)
+          const a0 = startAngle - c * angleStep;
+          const a1 = startAngle - (c + 1) * angleStep;
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, r1, a0, a1, true);
+          ctx.arc(cx, cy, r0, a1, a0, false);
+          ctx.closePath();
+
+          if (cellColor) {
+            ctx.fillStyle = cellColor;
+            ctx.fill();
+          }
+          if (canShowHover) {
+            ctx.fillStyle = cellColor ? 'rgba(255, 255, 255, 0.24)' : 'rgba(56, 189, 248, 0.28)';
+            ctx.fill();
+          }
+          if (hasMismatch) {
+            ctx.save();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = Math.max(2.5, width * 0.005);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+
+      // 2. Dibuixa els 11 arcs concèntrics (A..K)
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = Math.max(1.35, width * 0.0024);
+      for (let r = 0; r <= NUM_ROWS; r++) {
+        const radius = innerR + r * ringStep;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startAngle, startAngle - totalSweep, true);
+        ctx.stroke();
+      }
+
+      // 3. Dibuixa les 11 línies radials (0..10)
+      for (let c = 0; c <= NUM_COLS; c++) {
+        const angle = startAngle - c * angleStep;
+        ctx.beginPath();
+        ctx.moveTo(cx + innerR * Math.cos(angle), cy + innerR * Math.sin(angle));
+        ctx.lineTo(cx + maxR * Math.cos(angle), cy + maxR * Math.sin(angle));
+        ctx.stroke();
+      }
+
+      // 4. Cercle central per col·locar el cilindre cromat
+      const cylCircleR = innerR * 0.86;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cylCircleR, 0, Math.PI * 2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+      ctx.lineWidth = Math.max(1.5, width * 0.0028);
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      // Text interior del cercle central
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const centerFontSize = Math.max(8, Math.round(cylCircleR * 0.21));
+      ctx.font = `700 ${centerFontSize}px Inter, sans-serif`;
+      const lines = ['COL·LOCA', 'EL CILINDRE', 'MÀGIC AQUÍ'];
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, cx, cy + (idx - 1) * (centerFontSize * 1.25));
+      });
+
+      // 5. Etiquetes dels números 0..10 al voltant de l'arc exterior
+      const numFontSize = Math.max(10, Math.round(width * 0.024));
+      ctx.font = `700 ${numFontSize}px Inter, sans-serif`;
+      ctx.fillStyle = '#0f172a';
+      const labelOutR = maxR + numFontSize * 1.15;
+      for (let c = 0; c <= NUM_COLS; c++) {
+        const angle = startAngle - c * angleStep;
+        const lx = cx + labelOutR * Math.cos(angle);
+        const ly = cy + labelOutR * Math.sin(angle);
+        ctx.fillText(String(c), lx, ly);
+      }
+
+      // 6. Etiquetes de les lletres A..K als dos extrems radials
+      const letterFontSize = Math.max(8, Math.round(width * 0.017));
+      ctx.font = `700 ${letterFontSize}px Inter, sans-serif`;
+      for (let r = 0; r <= NUM_ROWS; r++) {
+        const radius = innerR + r * ringStep;
+        const letter = RING_LETTERS[r];
+
+        // Costat esquerre (angle 0 + marge perpendicular)
+        const aLeft = startAngle + 0.065;
+        ctx.fillText(letter, cx + radius * Math.cos(aLeft), cy + radius * Math.sin(aLeft));
+
+        // Costat dret (angle 10 - marge perpendicular)
+        const aRight = (startAngle - totalSweep) - 0.065;
+        ctx.fillText(letter, cx + radius * Math.cos(aRight), cy + radius * Math.sin(aRight));
+      }
+
+      ctx.restore();
+    }
+
+    function drawPolarGrid() {
+      const container = document.getElementById('polarContainer');
+      if (!container) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      if (polarCanvas.width !== Math.round(w * dpr) || polarCanvas.height !== Math.round(h * dpr)) {
+        polarCanvas.width = Math.round(w * dpr);
+        polarCanvas.height = Math.round(h * dpr);
+      }
+
+      polarCtx.save();
+      polarCtx.scale(dpr, dpr);
+      renderPolarArtwork(polarCtx, w, h, true);
+      polarCtx.restore();
+    }
+
+    function drawCartesianGrid() {
+      const parent = cartesianCanvas.parentElement;
+      if (!parent) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const size = parent.clientWidth;
+      if (size === 0) return;
+
+      if (cartesianCanvas.width !== Math.round(size * dpr) || cartesianCanvas.height !== Math.round(size * dpr)) {
+        cartesianCanvas.width = Math.round(size * dpr);
+        cartesianCanvas.height = Math.round(size * dpr);
+      }
+
+      cartesianCtx.save();
+      cartesianCtx.scale(dpr, dpr);
+      cartesianCtx.fillStyle = '#ffffff';
+      cartesianCtx.fillRect(0, 0, size, size);
+
+      const pad = Math.max(18, size * 0.12);
+      const gridSize = size - pad * 2;
+      const cellSize = gridSize / NUM_COLS;
+
+      // Cel·les pintades de la graella cartesiana (row=0 a baix -> A-B, row=9 a dalt -> J-K)
+      for (let r = 0; r < NUM_ROWS; r++) {
+        const y = pad + (NUM_ROWS - 1 - r) * cellSize;
+        for (let c = 0; c < NUM_COLS; c++) {
+          const x = pad + c * cellSize;
+          const color = cartGridData[r][c];
+          if (color) {
+            cartesianCtx.fillStyle = color;
+            cartesianCtx.fillRect(x, y, cellSize, cellSize);
+          }
+          // En mode manual, només mostrem el hover si el cursor és directament sobre la graella cartesiana
+          const canShowHover = hoveredCell && hoveredCell.row === r && hoveredCell.col === c &&
+            (syncMode === 'realtime' || hoveredCell.source === 'cartesian');
+          if (canShowHover) {
+            cartesianCtx.fillStyle = color ? 'rgba(255,255,255,0.25)' : 'rgba(56,189,248,0.3)';
+            cartesianCtx.fillRect(x, y, cellSize, cellSize);
+          }
+        }
+      }
+
+      // Línies de la quadrícula
+      cartesianCtx.strokeStyle = '#0f172a';
+      cartesianCtx.lineWidth = 1;
+      for (let i = 0; i <= NUM_COLS; i++) {
+        const pos = pad + i * cellSize;
+        cartesianCtx.beginPath();
+        cartesianCtx.moveTo(pos, pad);
+        cartesianCtx.lineTo(pos, pad + gridSize);
+        cartesianCtx.stroke();
+
+        cartesianCtx.beginPath();
+        cartesianCtx.moveTo(pad, pos);
+        cartesianCtx.lineTo(pad + gridSize, pos);
+        cartesianCtx.stroke();
+      }
+
+      // Etiquetes 0..10 i A..K
+      const fontSize = Math.max(7, Math.round(pad * 0.48));
+      cartesianCtx.font = `700 ${fontSize}px Inter, sans-serif`;
+      cartesianCtx.fillStyle = '#0f172a';
+      cartesianCtx.textAlign = 'center';
+      cartesianCtx.textBaseline = 'middle';
+
+      for (let c = 0; c <= NUM_COLS; c++) {
+        const x = pad + c * cellSize;
+        cartesianCtx.fillText(String(c), x, pad * 0.48);
+        cartesianCtx.fillText(String(c), x, size - pad * 0.48);
+      }
+
+      for (let r = 0; r <= NUM_ROWS; r++) {
+        const y = pad + (NUM_ROWS - r) * cellSize;
+        const letter = RING_LETTERS[r];
+        cartesianCtx.fillText(letter, pad * 0.48, y);
+        cartesianCtx.fillText(letter, size - pad * 0.48, y);
+      }
+
+      cartesianCtx.restore();
+    }
+
+    function getPolarCellAt(clientX, clientY) {
+      const rect = polarCanvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const { cx, cy, maxR, innerR, startAngle, totalSweep } = getPolarGeometry(rect.width, rect.height);
+
+      const dx = x - cx;
+      const dy = y - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist < innerR || dist > maxR) return null;
+
+      let angle = Math.atan2(dy, dx);
+      if (angle < -Math.PI * 0.5) {
+        angle += Math.PI * 2;
+      }
+
+      const deltaAngle = startAngle - angle;
+      if (deltaAngle < 0 || deltaAngle > totalSweep) return null;
+
+      const col = Math.min(NUM_COLS - 1, Math.max(0, Math.floor((deltaAngle / totalSweep) * NUM_COLS)));
+      const row = Math.min(NUM_ROWS - 1, Math.max(0, Math.floor(((dist - innerR) / (maxR - innerR)) * NUM_ROWS)));
+      return { row, col };
+    }
+
+    function getCartesianCellAt(clientX, clientY) {
+      const rect = cartesianCanvas.getBoundingClientRect();
+      const size = rect.width;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      const pad = Math.max(18, size * 0.12);
+      const gridSize = size - pad * 2;
+      if (x < pad || x > pad + gridSize || y < pad || y > pad + gridSize) return null;
+
+      const cellSize = gridSize / NUM_COLS;
+      const col = Math.min(NUM_COLS - 1, Math.max(0, Math.floor((x - pad) / cellSize)));
+      const rowFromTop = Math.min(NUM_ROWS - 1, Math.max(0, Math.floor((y - pad) / cellSize)));
+      const row = NUM_ROWS - 1 - rowFromTop;
+      return { row, col };
+    }
+
+    function updateHoverLabel(cell, source = null) {
+      hoveredCell = cell ? { ...cell, source } : null;
+      if (!cell) {
+        hoveredCoordEl.textContent = '—';
+      } else {
+        const ringLabel = `${RING_LETTERS[cell.row]}–${RING_LETTERS[cell.row + 1]}`;
+        const sectorLabel = `${cell.col}–${cell.col + 1}`;
+        hoveredCoordEl.textContent = `Anell ${ringLabel}, Sector ${sectorLabel}`;
+      }
+    }
+
+    function startStrokeAt(cell, sourceGrid) {
+      if (!cell) {
+        strokeActionColor = currentColor === '' ? null : currentColor;
+        return;
+      }
+      const desiredColor = currentColor === '' ? null : currentColor;
+      const targetArray = sourceGrid === 'polar' ? polarGridData : cartGridData;
+      const existingColor = targetArray[cell.row][cell.col];
+      // Si la casella ja està pintada amb el mateix color marcat (o té color i s'ha triat esborrar), s'esborra
+      if (desiredColor === null || existingColor === desiredColor) {
+        strokeActionColor = null;
+      } else {
+        strokeActionColor = desiredColor;
+      }
+      applyStrokeToCell(cell, sourceGrid);
+    }
+
+    function applyStrokeToCell(cell, sourceGrid) {
+      if (!cell) return;
+      if (validationMismatches.length > 0 || !validationFeedback.classList.contains('hidden')) {
+        clearValidationFeedback();
+      }
+      if (syncMode === 'realtime') {
+        if (cartGridData[cell.row][cell.col] !== strokeActionColor || polarGridData[cell.row][cell.col] !== strokeActionColor) {
+          cartGridData[cell.row][cell.col] = strokeActionColor;
+          polarGridData[cell.row][cell.col] = strokeActionColor;
+          updateEnvironmentReflection();
+        }
+      } else if (sourceGrid === 'cartesian') {
+        if (cartGridData[cell.row][cell.col] !== strokeActionColor) {
+          cartGridData[cell.row][cell.col] = strokeActionColor;
+        }
+      } else if (sourceGrid === 'polar') {
+        if (polarGridData[cell.row][cell.col] !== strokeActionColor) {
+          polarGridData[cell.row][cell.col] = strokeActionColor;
+          // En mode manual NO actualitzem la vista 3D fins que es cliqui el botó de validar
+        }
+      }
+    }
+
+    // Esdeveniments punter per a la graella Polar
+    polarCanvas.addEventListener('pointerdown', (e) => {
+      isDrawing = true;
+      polarCanvas.setPointerCapture(e.pointerId);
+      const cell = getPolarCellAt(e.clientX, e.clientY);
+      updateHoverLabel(cell, 'polar');
+      startStrokeAt(cell, 'polar');
+      drawPolarGrid();
+      drawCartesianGrid();
+    });
+
+    polarCanvas.addEventListener('pointermove', (e) => {
+      const cell = getPolarCellAt(e.clientX, e.clientY);
+      updateHoverLabel(cell, 'polar');
+      if (isDrawing) {
+        applyStrokeToCell(cell, 'polar');
+      }
+      drawPolarGrid();
+      drawCartesianGrid();
+    });
+
+    polarCanvas.addEventListener('pointerup', () => { isDrawing = false; });
+    polarCanvas.addEventListener('pointerleave', () => {
+      isDrawing = false;
+      updateHoverLabel(null, null);
+      drawPolarGrid();
+      drawCartesianGrid();
+    });
+
+    // Esdeveniments punter per a la graella Cartesiana
+    cartesianCanvas.addEventListener('pointerdown', (e) => {
+      isDrawing = true;
+      cartesianCanvas.setPointerCapture(e.pointerId);
+      const cell = getCartesianCellAt(e.clientX, e.clientY);
+      updateHoverLabel(cell, 'cartesian');
+      startStrokeAt(cell, 'cartesian');
+      drawPolarGrid();
+      drawCartesianGrid();
+    });
+
+    cartesianCanvas.addEventListener('pointermove', (e) => {
+      const cell = getCartesianCellAt(e.clientX, e.clientY);
+      updateHoverLabel(cell, 'cartesian');
+      if (isDrawing) {
+        applyStrokeToCell(cell, 'cartesian');
+      }
+      drawPolarGrid();
+      drawCartesianGrid();
+    });
+
+    cartesianCanvas.addEventListener('pointerup', () => { isDrawing = false; });
+    cartesianCanvas.addEventListener('pointerleave', () => {
+      isDrawing = false;
+      updateHoverLabel(null, null);
+      drawPolarGrid();
+      drawCartesianGrid();
+    });
+
+    function handleResize() {
+      drawCartesianGrid();
+      drawPolarGrid();
+
+      const container = document.getElementById('threeContainer');
+      if (renderer && camera && container) {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      }
+    }
+
+    window.addEventListener('resize', handleResize);
+
+    // Inicialització en carregar la pàgina
+    window.addEventListener('load', () => {
+      // Carreguem el patró inicial "IEF" en cian a ambdues graelles en obrir el programa
+      const initialPreset = PRESETS.ief();
+      cartGridData = cloneGrid(initialPreset);
+      polarGridData = cloneGrid(initialPreset);
+      initThreeScene();
+      syncAllViews();
+      animate();
+    });
+  </script>
+</body>
+</html>
