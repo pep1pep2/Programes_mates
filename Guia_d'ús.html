@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guia d'Ús · Programes de Càlcul IEF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .font-kids { font-family: 'Fredoka', sans-serif; }
+    .btn-badge { display: inline-flex; align-items: center; gap: 0.35rem; font-family: 'Fredoka', sans-serif; font-weight: 600; padding: 0.25rem 0.7rem; border-radius: 0.6rem; font-size: 0.88rem; white-space: nowrap; }
+    .tab-active { background-color: #0f172a; color: #5bb5b0; border-color: #0f172a; }
+    .tab-inactive { background-color: #ffffff; color: #475569; border-color: #cbd5e1; }
+    .tab-inactive:hover { background-color: #f8fafc; }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      @page {
+        margin: 10mm;
+      }
+      .no-print { display: none !important; }
+      header { position: static !important; }
+      body { background-color: #f1f5f9 !important; }
+      .print-item { break-inside: avoid; }
+      .guide-section { break-inside: auto; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Capçalera -->
+  <header class="bg-[#0f172a] text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#5bb5b0] text-[#0f172a] flex items-center justify-center font-kids text-xl font-bold shadow">📘</div>
+        <div>
+          <span class="font-extrabold text-[#5bb5b0] text-xs tracking-wider uppercase block">IEF · Institut Escola Feixes</span>
+          <h1 class="font-kids text-xl sm:text-2xl font-bold leading-tight">Guia d'Ús · Programes de Càlcul</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 no-print">
+        <div class="relative flex items-center">
+          <input id="searchInput" type="text" oninput="filterItems()" placeholder="🔍 Cerca un botó..."
+                 class="pl-3 pr-8 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#5bb5b0] w-48 sm:w-60">
+          <button id="clearSearchBtn" type="button" onclick="clearSearch()" aria-label="Netejar cerca"
+                  class="hidden absolute right-2 text-slate-400 hover:text-white text-lg leading-none cursor-pointer">×</button>
+        </div>
+        <button onclick="window.print()" class="px-3 py-1.5 rounded-xl bg-[#5bb5b0] text-[#0f172a] font-kids font-bold text-sm hover:bg-[#4da39e] transition cursor-pointer">
+          🖨️ Imprimir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl w-full mx-auto px-4 py-5 flex-1 space-y-6">
+
+    <!-- Inici ràpid / Consells (desplegable) -->
+    <details class="no-print bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden group">
+      <summary class="cursor-pointer px-4 py-2.5 bg-slate-50 hover:bg-slate-100 font-kids font-bold text-slate-800 text-sm flex items-center justify-between transition list-none">
+        <span>🚀 Inici ràpid · 3 passes per començar</span>
+        <span class="text-slate-400 text-xs transition-transform group-open:rotate-180">▼</span>
+      </summary>
+      <div class="px-4 py-3 text-sm text-slate-700 border-t border-slate-200 grid sm:grid-cols-3 gap-3">
+        <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-100">
+          <div class="font-kids font-bold text-[#0f172a] text-xs mb-1">1. Tria el nivell i l'operació</div>
+          <p class="text-xs text-slate-600">Fes servir <strong>🎲 Aleatòria</strong> o <strong>✏️ Escriure</strong> per posar una operació a la pissarra.</p>
+        </div>
+        <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-100">
+          <div class="font-kids font-bold text-[#0f172a] text-xs mb-1">2. Avança pas a pas</div>
+          <p class="text-xs text-slate-600">Utilitza <strong>Pas següent ➡️</strong> per explicar el procés o <strong>👁️ Tot</strong> per veure'l resolt.</p>
+        </div>
+        <div class="bg-slate-50 rounded-lg p-2.5 border border-slate-100">
+          <div class="font-kids font-bold text-[#0f172a] text-xs mb-1">3. Aprofita els suports</div>
+          <p class="text-xs text-slate-600">Canvia el codi de colors (<em>Clàssic / Base 10</em>), o obre <strong>🧱 Manipulatius</strong> i <strong>🖨️ Fitxes</strong>.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- Pestanyes (el botó "Tot" situat al final) -->
+    <div class="flex flex-wrap gap-2 no-print">
+      <button onclick="setTab('comuns')" id="tab-comuns" class="tab-inactive px-3.5 py-1.5 rounded-xl font-kids font-semibold text-sm border-2 transition cursor-pointer">🌐 Comuns</button>
+      <button onclick="setTab('fitxes')" id="tab-fitxes" class="tab-inactive px-3.5 py-1.5 rounded-xl font-kids font-semibold text-sm border-2 transition cursor-pointer">🖨️ Fitxes</button>
+      <button onclick="setTab('sum')" id="tab-sum" class="tab-inactive px-3.5 py-1.5 rounded-xl font-kids font-semibold text-sm border-2 transition cursor-pointer">➕ Sumes</button>
+      <button onclick="setTab('rest')" id="tab-rest" class="tab-inactive px-3.5 py-1.5 rounded-xl font-kids font-semibold text-sm border-2 transition cursor-pointer">− Restes</button>
+      <button onclick="setTab('mult')" id="tab-mult" class="tab-inactive px-3.5 py-1.5 rounded-xl font-kids font-semibold text-sm border-2 transition cursor-pointer">× Multiplicacions</button>
+      <button onclick="setTab('div')" id="tab-div" class="tab-inactive px-3.5 py-1.5 rounded-xl font-kids font-semibold text-sm border-2 transition cursor-pointer">÷ Divisions</button>
+      <button onclick="setTab('all')" id="tab-all" class="tab-active px-3.5 py-1.5 rounded-xl font-kids font-semibold text-sm border-2 transition cursor-pointer">Tot</button>
+    </div>
+
+    <!-- 1. COMUNS (AGRUPATS PER SUBAPARTATS) -->
+    <section data-cat="comuns" class="guide-section space-y-5">
+      <h2 class="font-kids text-xl font-bold text-slate-800 border-b-2 border-slate-300 pb-1">🌐 1. Botons comuns (a tots els programes)</h2>
+
+      <!-- 1.1 Colors dels números -->
+      <div class="guide-subgroup space-y-2">
+        <div class="flex items-center gap-2">
+          <h3 class="font-kids text-base font-bold text-slate-700 bg-slate-200/80 px-3 py-1 rounded-lg">🎨 Colors dels números (valor posicional)</h3>
+        </div>
+        <p class="text-xs text-slate-600 px-1">Aquests tres botons de la barra superior canvien el codi de colors de les xifres (UM, C, D, U) a tota la pissarra:</p>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="btn-badge bg-[#5bb5b0] text-[#0f172a]">Clàssic</span>
+              <span class="text-xs font-semibold text-slate-500">· UM lila · C verd · D vermell · U blau</span>
+            </div>
+            <p class="text-sm text-slate-700 mt-1">Activa el codi de colors clàssic del valor posicional per diferenciar clarament les unitats, desenes, centenes i unitats de miler.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="btn-badge bg-slate-700 text-white">Base 10</span>
+              <span class="text-xs font-semibold text-slate-500">· UM vermell · C blau · D verd · U groc</span>
+            </div>
+            <p class="text-sm text-slate-700 mt-1">Adapta els colors de les xifres perquè coincideixin amb els blocs físics Base 10 de l'aula.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="btn-badge bg-slate-200 text-slate-800">Sense</span>
+              <span class="text-xs font-semibold text-slate-500">· Tot en gris</span>
+            </div>
+            <p class="text-sm text-slate-700 mt-1">Elimina els colors de les xifres per a quan l'alumnat ja domina la col·locació i el valor posicional.</p>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 1.2 Recursos i documentació -->
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-slate-700 bg-slate-200/80 px-3 py-1 rounded-lg">📚 Recursos i impressió</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <span class="btn-badge bg-amber-400 text-slate-900">👩‍🏫 Per als mestres</span>
+            <p class="text-sm text-slate-700 mt-1">Obre la guia didàctica amb recomanacions per cicles i explicació dels models.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <span class="btn-badge bg-emerald-400 text-slate-900">🖨️ Fitxes</span>
+            <p class="text-sm text-slate-700 mt-1">Obre el generador de fulls A4 imprimibles amb opcions de solucions i blanc i negre.</p>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 1.3 Crear o triar operacions -->
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-slate-700 bg-slate-200/80 px-3 py-1 rounded-lg">🎲 Triar o crear una operació</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <span class="btn-badge bg-emerald-600 text-white">🎲 Aleatòria</span>
+            <p class="text-sm text-slate-700 mt-1">Genera una operació nova a l'atzar dins del nivell actiu.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <span class="btn-badge bg-emerald-600 text-white">🎲 Nova</span>
+            <p class="text-sm text-slate-700 mt-1">Accés ràpid situat al bàner de passos per generar directament una altra operació.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <span class="btn-badge bg-slate-100 text-slate-800 border border-slate-300">✏️ Escriure</span>
+            <p class="text-sm text-slate-700 mt-1">Obre un formulari per introduir manualment els nombres que vulguis posar a la pissarra.</p>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 1.4 Control dels passos -->
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-slate-700 bg-slate-200/80 px-3 py-1 rounded-lg">⏯️ Control dels passos a la pissarra</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">⬅️ Anterior</span>
+            <p class="text-sm text-slate-700 mt-1">Retrocedeix un pas en l'explicació animada.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <span class="btn-badge bg-purple-600 text-white">Pas següent ➡️</span>
+            <p class="text-sm text-slate-700 mt-1">Avança un pas en la resolució guiada de l'operació.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">🔄 Reiniciar</span>
+            <p class="text-sm text-slate-700 mt-1">Torna l'operació actual a l'inici (pas 0).</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-purple-800 border border-purple-300">👁️ Tot</span>
+            <p class="text-sm text-slate-700 mt-1">Mostra de cop tota la resolució completa de l'operació.</p>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 1.5 Suports didàctics -->
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-slate-700 bg-slate-200/80 px-3 py-1 rounded-lg">🧠 Suports didàctics</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <span class="btn-badge bg-sky-100 text-sky-900 border border-sky-400">🤔 Estimació</span>
+            <p class="text-sm text-slate-700 mt-1">Obre el mode per arrodonir i triar el resultat aproximat abans de calcular el valor exacte.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <span class="btn-badge bg-emerald-100 text-emerald-900 border border-emerald-400">🧱 Representació manipulativa</span>
+            <p class="text-sm text-slate-700 mt-1">Obre la finestra amb <strong>Blocs Base 10</strong> i <strong>Regletes Cuisenaire</strong> per visualitzar els nombres.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. GENERADOR DE FITXES -->
+    <section data-cat="fitxes" class="guide-section space-y-2">
+      <h2 class="font-kids text-xl font-bold text-slate-800 border-b-2 border-slate-300 pb-1">🖨️ 2. Generador de Fitxes A4</h2>
+      <ul class="space-y-2 list-none p-0 m-0">
+        <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <span class="btn-badge bg-rose-500 text-white">🧹 Netejar</span>
+          <p class="text-sm text-slate-700 mt-1">Posa tots els comptadors d'operacions de la fitxa a 0.</p>
+        </li>
+        <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <span class="btn-badge bg-emerald-500 text-white">🎲 Generar nova</span>
+          <p class="text-sm text-slate-700 mt-1">Genera nous nombres aleatoris mantenint els nivells i quantitats que has triat.</p>
+        </li>
+        <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <span class="btn-badge bg-teal-400 text-slate-900">🖨️ Imprimir / PDF</span>
+          <p class="text-sm text-slate-700 mt-1">Obre la impressió preparant només els fulls A4 per imprimir o guardar en PDF.</p>
+        </li>
+        <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <span class="btn-badge bg-indigo-50 text-indigo-900 border border-indigo-200">Títol de la fitxa</span>
+          <p class="text-sm text-slate-700 mt-1">Permet personalitzar el títol que apareixerà a la capçalera del full.</p>
+        </li>
+        <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <span class="btn-badge bg-indigo-50 text-indigo-900 border border-indigo-200">Op. / pàgina (4–12)</span>
+          <p class="text-sm text-slate-700 mt-1">Tria quantes operacions vols que càpiguen a cada full A4 (s'ajusta la grandària automàticament).</p>
+        </li>
+        <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <span class="btn-badge bg-indigo-50 text-indigo-900 border border-indigo-200">Columnes (2, 3)</span>
+          <p class="text-sm text-slate-700 mt-1">Configura si les operacions es distribueixen en 2 o 3 columnes.</p>
+        </li>
+        <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <span class="btn-badge bg-slate-100 text-slate-800 border border-slate-300">☑️ Blanc i negre</span>
+          <p class="text-sm text-slate-700 mt-1">Elimina els colors per estalviar tinta a la fotocopiadora.</p>
+        </li>
+        <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <span class="btn-badge bg-slate-100 text-slate-800 border border-slate-300">☑️ Solucions</span>
+          <p class="text-sm text-slate-700 mt-1">Afegeix un full final d'autocorrecció amb totes les operacions resoltes.</p>
+        </li>
+        <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <span class="btn-badge bg-slate-100 text-slate-800 border border-slate-300">Nivell + Quantitat (0–12)</span>
+          <p class="text-sm text-slate-700 mt-1">Permet barrejar diferents models i nivells en una mateixa fitxa.</p>
+        </li>
+        <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <span class="btn-badge bg-indigo-50 text-indigo-800 border border-indigo-200">☑️ Quadres</span>
+          <p class="text-sm text-slate-700 mt-1">Afegeix caselles buides de guia perquè l'alumnat escrigui més ordenat.</p>
+        </li>
+        <li class="guide-item print-item bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+          <span class="btn-badge bg-amber-50 text-amber-800 border border-amber-200">☑️ Ex.</span>
+          <p class="text-sm text-slate-700 mt-1">Inclou un exemple resolt al principi de la fitxa com a model.</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 3. SUMES (AGRUPAT PER MODELS) -->
+    <section data-cat="sum" class="guide-section space-y-4">
+      <h2 class="font-kids text-xl font-bold text-emerald-900 border-b-2 border-emerald-200 pb-1">➕ 3. Botons específics · Aprenem a sumar</h2>
+
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">📊 Nivells</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-emerald-200 p-3 shadow-sm">
+            <span class="btn-badge bg-indigo-50 text-indigo-800 border border-indigo-400">Nivells 1 a 8</span>
+            <p class="text-sm text-slate-700 mt-1">Progressió de 8 nivells des de <code>1+1 x.</code> fins a <code>Reptes 4 x.</code> (portant-ne en tots els ordres).</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-emerald-900 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-lg">🧩 Models de resolució i ajudes</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-emerald-200 p-3 shadow-sm">
+            <span class="btn-badge bg-indigo-600 text-white">Model 1: Descomposició</span>
+            <p class="text-sm text-slate-700 mt-1">Fa visible el valor posicional separant cada ordre (UM, C, D, U) abans de sumar-los.</p>
+            <div class="mt-2 ml-3 pl-3 border-l-2 border-amber-400">
+              <span class="btn-badge bg-amber-100 text-amber-900 border border-amber-400">🔀 Més poc a poc</span>
+              <p class="text-xs text-slate-600 mt-1">Ajuda específica (quan hi ha portades): descompon els resultats parcials que passen de 9 i els torna a agrupar per ordres abans del total.</p>
+            </div>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-emerald-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Model 2: Tradicional</span>
+            <p class="text-sm text-slate-700 mt-1">Resol la suma amb l'algorisme tradicional compacte en vertical, mostrant les portades a la part superior.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-emerald-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Model 3: En arbre (alternatiu)</span>
+            <p class="text-sm text-slate-700 mt-1">Mostra de manera gràfica com els nombres es «trenquen» en branques i es tornen a ajuntar.</p>
+            <div class="mt-2 ml-3 pl-3 border-l-2 border-amber-400">
+              <span class="btn-badge bg-amber-100 text-amber-900 border border-amber-400">🔀 Més poc a poc</span>
+              <p class="text-xs text-slate-600 mt-1">Ajuda específica (en sumes de 2 xifres portant-ne): separa la suma de les unitats ≥ 10 (p. ex. <code>12 = 10 + 2</code>) per ajuntar la desena amb les desenes.</p>
+            </div>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-emerald-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Comparar: M1 + M2</span>
+            <p class="text-sm text-slate-700 mt-1">Mostra Descomposició i Tradicional en paral·lel per facilitar la transició entre els dos models.</p>
+            <div class="mt-2 ml-3 pl-3 border-l-2 border-indigo-400">
+              <span class="btn-badge bg-indigo-100 text-indigo-900 border border-indigo-400">💡 Més explicacions</span>
+              <p class="text-xs text-slate-600 mt-1">Ajuda específica d'aquesta vista: mostra o amaga el requadre central i les fletxes que connecten els dos models.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. RESTES (AGRUPAT PER MODELS) -->
+    <section data-cat="rest" class="guide-section space-y-4">
+      <h2 class="font-kids text-xl font-bold text-rose-900 border-b-2 border-rose-200 pb-1">− 4. Botons específics · Aprenem a restar</h2>
+
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-rose-900 bg-rose-50 border border-rose-200 px-3 py-1 rounded-lg">📊 Nivells</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-rose-200 p-3 shadow-sm">
+            <span class="btn-badge bg-rose-50 text-rose-800 border border-rose-400">Nivells 1 a 8</span>
+            <p class="text-sm text-slate-700 mt-1">Progressió des de <code>1−1</code> fins a reptes amb zeros (ex: <code>1000 − 498</code>).</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-rose-900 bg-rose-50 border border-rose-200 px-3 py-1 rounded-lg">🧩 Models de resolució i ajudes</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-rose-200 p-3 shadow-sm">
+            <span class="btn-badge bg-rose-600 text-white">Model 1: Descomposició</span>
+            <p class="text-sm text-slate-700 mt-1">Mostra els canvis de valor posicional (ex: <code>40+3 → 30+13</code>).</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-rose-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Model 2: Tradicional</span>
+            <p class="text-sm text-slate-700 mt-1">Resol la resta amb l'algorisme tradicional en vertical.</p>
+            <div class="mt-2 ml-3 pl-3 border-l-2 border-emerald-400">
+              <span class="btn-badge bg-emerald-100 text-emerald-900 border border-emerald-400">⬆️ Pujant</span>
+              <p class="text-xs text-slate-600 mt-1">Ajuda específica d'aquest model: activa la pista visual per pensar la resta pujant.</p>
+            </div>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-rose-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Model 3: Pujant</span>
+            <p class="text-sm text-slate-700 mt-1">Calcula la diferència pujant del nombre petit al gran (molt útil amb zeros).</p>
+            <div class="mt-2 ml-3 pl-3 border-l-2 border-sky-400">
+              <span class="btn-badge bg-sky-100 text-sky-900 border border-sky-400">📏 Recta numèrica</span>
+              <p class="text-xs text-slate-600 mt-1">Ajuda específica d'aquest model: mostra una recta numèrica amb els salts fins al resultat.</p>
+            </div>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-rose-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Comparar: M1 + M2</span>
+            <p class="text-sm text-slate-700 mt-1">Mostra Descomposició i Tradicional en paral·lel per comparar-los.</p>
+            <div class="mt-2 ml-3 pl-3 border-l-2 border-rose-400">
+              <span class="btn-badge bg-rose-100 text-rose-900 border border-rose-400">💡 Més explicacions</span>
+              <p class="text-xs text-slate-600 mt-1">Ajuda específica d'aquesta vista: mostra o amaga el text explicatiu que connecta els dos models.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. MULTIPLICACIONS (AGRUPAT PER MODELS) -->
+    <section data-cat="mult" class="guide-section space-y-4">
+      <h2 class="font-kids text-xl font-bold text-amber-900 border-b-2 border-amber-200 pb-1">× 5. Botons específics · Aprenem a multiplicar</h2>
+
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg">📊 Nivells</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-amber-200 p-3 shadow-sm">
+            <span class="btn-badge bg-amber-50 text-amber-800 border border-amber-400">Nivells 1 a 12</span>
+            <p class="text-sm text-slate-700 mt-1">12 nivells progressius des de <code>1×1</code> fins a <code>3×3 portant-ne</code>.</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-amber-900 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg">🧩 Models de resolució i ajudes</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-amber-200 p-3 shadow-sm">
+            <span class="btn-badge bg-amber-600 text-white">Model 1: Graella</span>
+            <p class="text-sm text-slate-700 mt-1">Mostra la multiplicació mitjançant àrees i valor posicional.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-amber-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Model 2: Tradicional</span>
+            <p class="text-sm text-slate-700 mt-1">Resol la multiplicació amb l'algorisme tradicional en vertical.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-amber-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Model 3: Descomposició</span>
+            <p class="text-sm text-slate-700 mt-1">Descompon el nombre per multiplicar (disponible per a multiplicador d'1 xifra).</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-amber-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Model 4: Tauró</span>
+            <p class="text-sm text-slate-700 mt-1">Representa la multiplicació amb arcs visuals en forma de boca de tauró.</p>
+            <div class="mt-2 ml-3 pl-3 border-l-2 border-sky-500">
+              <span class="btn-badge bg-sky-600 text-white">🦈 Dents: ON / OFF</span>
+              <p class="text-xs text-slate-600 mt-1">Ajuda específica d'aquest model: posa o treu l'ull i les dents del dibuix.</p>
+            </div>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-amber-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Comparar: M1 + M2</span>
+            <p class="text-sm text-slate-700 mt-1">Mostra la Graella i el Tradicional en paral·lel.</p>
+            <div class="mt-2 ml-3 pl-3 border-l-2 border-amber-400">
+              <span class="btn-badge bg-amber-100 text-amber-900 border border-amber-400">💡 Més explicacions</span>
+              <p class="text-xs text-slate-600 mt-1">Ajuda específica d'aquesta vista: mostra o amaga el requadre explicatiu central.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. DIVISIONS (AGRUPAT PER MODELS) -->
+    <section data-cat="div" class="guide-section space-y-4">
+      <h2 class="font-kids text-xl font-bold text-purple-900 border-b-2 border-purple-200 pb-1">÷ 6. Botons específics · Aprenem a dividir</h2>
+
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-purple-900 bg-purple-50 border border-purple-200 px-3 py-1 rounded-lg">📊 Divisor i nivells</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-purple-200 p-3 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="btn-badge bg-purple-600 text-white">1 xifra</span>
+              <span class="btn-badge bg-white text-slate-700 border border-slate-300">2 xifres</span>
+            </div>
+            <p class="text-sm text-slate-700 mt-1">Permet triar si el divisor és d'1 o de 2 xifres.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-purple-200 p-3 shadow-sm">
+            <span class="btn-badge bg-purple-50 text-purple-800 border border-purple-300">Nivells 1 a 8</span>
+            <p class="text-sm text-slate-700 mt-1">8 nivells per a 1 xifra i 8 nivells per a 2 xifres (16 en total).</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="guide-subgroup space-y-2">
+        <h3 class="font-kids text-base font-bold text-purple-900 bg-purple-50 border border-purple-200 px-3 py-1 rounded-lg">🧩 Models de resolució i ajudes</h3>
+        <ul class="space-y-2 list-none p-0 m-0">
+          <li class="guide-item print-item bg-white rounded-xl border border-purple-200 p-3 shadow-sm">
+            <span class="btn-badge bg-purple-600 text-white">Model 1: Restes parcials</span>
+            <p class="text-sm text-slate-700 mt-1">Resol la divisió anant restant grups o múltiples fàcils del divisor.</p>
+            <div class="mt-2 ml-3 pl-3 border-l-2 border-purple-400 space-y-1.5">
+              <div>
+                <span class="btn-badge bg-white text-purple-800 border-2 border-purple-400">✋ Trio jo</span>
+                <p class="text-xs text-slate-600 mt-0.5">Permet que l'alumne triï quin nombre vol restar a cada pas.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="btn-badge bg-amber-400 text-slate-900">🪄 Proposa</span>
+                <span class="btn-badge bg-purple-600 text-white">Restar</span>
+              </div>
+              <p class="text-xs text-slate-600">Botons interns del mode <em>Trio jo</em>: <strong>Proposa</strong> suggereix un múltiple fàcil i <strong>Restar</strong> confirma la quantitat triada.</p>
+            </div>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-purple-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Model 2: Tradicional</span>
+            <p class="text-sm text-slate-700 mt-1">Algorisme tradicional de la divisió en caixa.</p>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-purple-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Model 3: Aranya</span>
+            <p class="text-sm text-slate-700 mt-1">Visualitza el repartiment per parts amb potes/branques.</p>
+            <div class="mt-2 ml-3 pl-3 border-l-2 border-purple-400 space-y-1.5">
+              <div>
+                <span class="btn-badge bg-white text-purple-800 border-2 border-purple-400">✋ Trio jo</span>
+                <p class="text-xs text-slate-600 mt-0.5">Permet que l'alumne triï quin nombre vol repartir a cada pota.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span class="btn-badge bg-amber-400 text-slate-900">🪄 Proposa</span>
+                <span class="btn-badge bg-purple-600 text-white">Repartir</span>
+              </div>
+              <p class="text-xs text-slate-600">Botons interns del mode <em>Trio jo</em>: <strong>Proposa</strong> suggereix un nombre fàcil i <strong>Repartir</strong> el col·loca a les potes.</p>
+            </div>
+          </li>
+          <li class="guide-item print-item bg-white rounded-xl border border-purple-200 p-3 shadow-sm">
+            <span class="btn-badge bg-white text-slate-700 border border-slate-300">Comparar: M1 + M2</span>
+            <p class="text-sm text-slate-700 mt-1">Mostra Restes parcials i Tradicional en paral·lel.</p>
+            <div class="mt-2 ml-3 pl-3 border-l-2 border-purple-400">
+              <span class="btn-badge bg-purple-100 text-purple-900 border-2 border-purple-400">💡 Més explicacions</span>
+              <p class="text-xs text-slate-600 mt-1">Ajuda específica d'aquesta vista: mostra o amaga el requadre central que connecta els zeros del Model 1 amb les xifres del Model 2.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Avís quan no hi ha resultats de cerca -->
+    <div id="noResults" class="hidden no-print text-center bg-white rounded-xl border border-slate-200 p-8 shadow-sm">
+      <div class="text-3xl mb-2">🔍</div>
+      <p class="font-kids font-bold text-slate-800 text-base">No s'ha trobat cap botó amb aquesta cerca</p>
+      <p class="text-sm text-slate-500 mt-1">Prova una altra paraula o neteja el cercador per tornar a veure-ho tot.</p>
+      <button onclick="clearSearch()" class="mt-3 px-4 py-1.5 rounded-xl bg-[#0f172a] text-[#5bb5b0] font-kids font-bold text-sm hover:bg-slate-800 transition cursor-pointer">
+        Netejar cerca
+      </button>
+    </div>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 py-4 border-t border-slate-200 bg-white mt-6">
+    Guia d'ús · Programes de Càlcul IEF
+  </footer>
+
+
+  <!-- Botó flotant Tornar a dalt -->
+  <button id="backToTopBtn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+          aria-label="Tornar a dalt"
+          class="no-print fixed bottom-5 right-5 z-40 hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0f172a] text-[#5bb5b0] font-kids font-bold text-sm shadow-lg border border-slate-700 hover:bg-slate-800 transition cursor-pointer">
+    ↑ Tornar a dalt
+  </button>
+
+  <script>
+    let currentTab = 'all';
+
+    function setTab(tab) {
+      currentTab = tab;
+      ['comuns', 'fitxes', 'sum', 'rest', 'mult', 'div', 'all'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (!btn) return;
+        btn.className = (t === tab ? 'tab-active' : 'tab-inactive') +
+          ' px-3.5 py-1.5 rounded-xl font-kids font-semibold text-sm border-2 transition cursor-pointer';
+      });
+      filterItems();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      filterItems();
+      input.focus();
+    }
+
+    function filterItems() {
+      const rawQ = document.getElementById('searchInput').value || '';
+      const q = rawQ.trim().toLowerCase();
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', rawQ.length === 0);
+      }
+      let anyVisible = false;
+      document.querySelectorAll('.guide-section').forEach(sec => {
+        const cat = sec.getAttribute('data-cat');
+        const tabMatch = (currentTab === 'all' || currentTab === cat);
+        let sectionHasVisible = false;
+
+        const subgroups = sec.querySelectorAll('.guide-subgroup');
+        if (subgroups.length > 0) {
+          subgroups.forEach(sg => {
+            let sgVisible = false;
+            sg.querySelectorAll('.guide-item').forEach(item => {
+              const textMatch = !q || item.innerText.toLowerCase().includes(q);
+              if (tabMatch && textMatch) {
+                item.style.display = '';
+                sgVisible = true;
+                sectionHasVisible = true;
+              } else {
+                item.style.display = 'none';
+              }
+            });
+            sg.style.display = sgVisible ? '' : 'none';
+          });
+        } else {
+          sec.querySelectorAll('.guide-item').forEach(item => {
+            const textMatch = !q || item.innerText.toLowerCase().includes(q);
+            if (tabMatch && textMatch) {
+              item.style.display = '';
+              sectionHasVisible = true;
+            } else {
+              item.style.display = 'none';
+            }
+          });
+        }
+
+        if (sectionHasVisible) anyVisible = true;
+        sec.style.display = sectionHasVisible ? '' : 'none';
+      });
+      const noRes = document.getElementById('noResults');
+      if (noRes) {
+        noRes.classList.toggle('hidden', anyVisible);
+      }
+    }
+
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.remove('hidden');
+        backToTopBtn.classList.add('inline-flex');
+      } else {
+        backToTopBtn.classList.add('hidden');
+        backToTopBtn.classList.remove('inline-flex');
+      }
+    });
+  </script>
+</body>
+</html>
