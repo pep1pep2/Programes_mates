@@ -23,6 +23,12 @@
       "icona": "✖️",
       "categoriaId": "cat_1798584266291",
       "fitxer": "Aprenem_a_multiplicar.html"
+    },
+    {
+      "titol": "DIVISIONS",
+      "icona": "➗",
+      "categoriaId": "cat_1798584266291",
+      "fitxer": "Aprenem_a_dividir.html"
     }
   ]
 }
