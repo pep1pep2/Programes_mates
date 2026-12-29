@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matemàtiques i Càlcul - IEF</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 2px, transparent 2px);
+            background-size: 28px 28px;
+        }
+        .btn-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.18);
+        }
+        .card-joc {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+        .card-joc:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 25px -5px rgba(15, 23, 42, 0.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-4 text-slate-800">
+
+    <header class="bg-[#0f172a] text-white rounded-2xl shadow-md px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b-4 border-[#5bb5b0] max-w-6xl w-full mx-auto">
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5 bg-[#1e293b] border border-slate-700/80 px-3 py-1 rounded-xl">
+                <div class="flex flex-col leading-none">
+                    <span class="text-xl sm:text-2xl font-black tracking-wider text-[#5bb5b0]" style="font-family: Arial Black, sans-serif;">IEF</span>
+                    <span class="text-[7px] sm:text-[8px] font-bold tracking-[0.14em] text-white uppercase -mt-0.5">INSTITUT ESCOLA FEIXES</span>
+                </div>
+                <span class="hidden sm:inline-block bg-[#283141] border border-slate-600 text-[#5bb5b0] text-xs font-bold tracking-wider px-2.5 py-0.5 rounded-full uppercase">
+                    MATEMÀTIQUES I CÀLCUL
+                </span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-bold text-[#7ad1cc] tracking-tight">
+                Racó de Programes
+            </h1>
+        </div>
+        <div class="flex items-center gap-2 bg-[#1e293b] border-2 border-[#5bb5b0] px-3 py-1 rounded-xl">
+            <span class="text-sm font-bold text-slate-300">Programes:</span>
+            <span id="comptador-programes" class="text-lg font-bold text-[#7ad1cc]">0</span>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto my-6">
+        <div class="mb-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div id="filtres-categories" class="flex flex-wrap gap-2"></div>
+            <input id="cercador" type="text" placeholder="🔍 Cerca un programa..."
+                oninput="renderitzaContingut()"
+                class="w-full sm:w-64 bg-white border-2 border-slate-300 focus:border-[#5bb5b0] outline-none rounded-xl px-4 py-2 font-medium shadow-sm">
+        </div>
+
+        <div id="estat-carrega" class="bg-white rounded-3xl border-4 border-slate-200 p-8 text-center shadow-sm">
+            <p class="text-xl font-bold text-slate-600 animate-pulse">⏳ Carregant els programes...</p>
+        </div>
+
+        <div id="contenidor-categories" class="hidden space-y-8"></div>
+    </main>
+
+    <footer class="max-w-6xl w-full mx-auto text-center py-3 text-slate-500 text-xs sm:text-sm font-medium">
+        Institut Escola Feixes · Racó interactiu de Matemàtiques
+    </footer>
+
+    <script>
+        let dades = { categories: [], programes: [] };
+        let categoriaActiva = 'totes';
+        const COLORS_BORDE = ['border-sky-300', 'border-emerald-300', 'border-amber-300', 'border-rose-300', 'border-indigo-300', 'border-teal-300'];
+
+        async function carregaDades() {
+            const estatEl = document.getElementById('estat-carrega');
+            try {
+                // Afegim un paràmetre aleatori per evitar que el navegador mostri dades antigues de la memòria
+                const resp = await fetch('dades.json?v=' + Date.now());
+                if (!resp.ok) throw new Error('Encara no s’ha creat dades.json');
+                dades = await resp.json();
+                document.getElementById('comptador-programes').textContent = (dades.programes || []).length;
+                estatEl.classList.add('hidden');
+                document.getElementById('contenidor-categories').classList.remove('hidden');
+                renderitzaFiltres();
+                renderitzaContingut();
+            } catch (err) {
+                estatEl.innerHTML = `
+                    <p class="text-xl font-bold text-slate-700 mb-2">👋 Encara no hi ha programes publicats</p>
+                    <p class="text-slate-500 text-sm">Entra al teu panell d'administració (<b>/admin.html</b>) per afegir el primer programa i organitzar les categories.</p>
+                `;
+            }
+        }
+
+        function renderitzaFiltres() {
+            const cont = document.getElementById('filtres-categories');
+            cont.innerHTML = '';
+            const btnTotes = document.createElement('button');
+            btnTotes.textContent = 'Totes';
+            btnTotes.className = `px-3.5 py-1.5 rounded-xl font-bold text-sm transition ${categoriaActiva === 'totes' ? 'bg-[#0f172a] text-[#7ad1cc] shadow' : 'bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50'}`;
+            btnTotes.onclick = () => { categoriaActiva = 'totes'; renderitzaFiltres(); renderitzaContingut(); };
+            cont.appendChild(btnTotes);
+
+            (dades.categories || []).forEach(cat => {
+                const btn = document.createElement('button');
+                btn.textContent = cat.nom;
+                btn.className = `px-3.5 py-1.5 rounded-xl font-bold text-sm transition ${categoriaActiva === cat.id ? 'bg-[#0f172a] text-[#7ad1cc] shadow' : 'bg-white text-slate-600 border-2 border-slate-200 hover:bg-slate-50'}`;
+                btn.onclick = () => { categoriaActiva = cat.id; renderitzaFiltres(); renderitzaContingut(); };
+                cont.appendChild(btn);
+            });
+        }
+
+        function renderitzaContingut() {
+            const cont = document.getElementById('contenidor-categories');
+            const textCerca = document.getElementById('cercador').value.toLowerCase().trim();
+            cont.innerHTML = '';
+
+            const catsAMostrar = categoriaActiva === 'totes'
+                ? (dades.categories || [])
+                : (dades.categories || []).filter(c => c.id === categoriaActiva);
+
+            let totalMostrats = 0;
+
+            catsAMostrar.forEach(cat => {
+                const progsCat = (dades.programes || []).filter(p =>
+                    p.categoriaId === cat.id &&
+                    (p.titol.toLowerCase().includes(textCerca) || p.fitxer.toLowerCase().includes(textCerca))
+                );
+                if (progsCat.length === 0) return;
+                totalMostrats += progsCat.length;
+
+                const seccio = document.createElement('section');
+                seccio.innerHTML = `
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 mb-3 flex items-center gap-2">
+                        <span class="w-3 h-7 bg-[#5bb5b0] rounded-full inline-block"></span>
+                        ${cat.nom}
+                    </h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+                `;
+                const graella = seccio.querySelector('div');
+
+                progsCat.forEach((prog, idx) => {
+                    const colorBorde = COLORS_BORDE[idx % COLORS_BORDE.length];
+                    const card = document.createElement('a');
+                    card.href = prog.fitxer;
+                    card.className = `card-joc bg-white rounded-3xl border-4 ${colorBorde} p-5 flex flex-col justify-between gap-4 shadow-sm`;
+                    card.innerHTML = `
+                        <div class="flex items-start gap-3">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-3xl shrink-0 border-2 border-slate-200">
+                                ${prog.icona || '🧩'}
+                            </div>
+                            <div>
+                                <h3 class="text-lg sm:text-xl font-bold text-slate-800 leading-snug">${prog.titol}</h3>
+                            </div>
+                        </div>
+                        <div class="btn-3d bg-[#5bb5b0] hover:bg-[#49a39e] text-[#0f172a] font-bold py-2.5 px-4 rounded-2xl text-center border-2 border-[#398682]">
+                            ▶ Obre el programa
+                        </div>
+                    `;
+                    graella.appendChild(card);
+                });
+
+                cont.appendChild(seccio);
+            });
+
+            if (totalMostrats === 0) {
+                cont.innerHTML = `<div class="bg-white rounded-3xl border-4 border-dashed border-slate-300 p-8 text-center text-slate-500 font-bold">No s’ha trobat cap programa que coincideixi.</div>`;
+            }
+        }
+
+        window.onload = carregaDades;
+    </script>
+</body>
+</html>
