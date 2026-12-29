@@ -11,6 +11,12 @@
       "icona": "➕",
       "categoriaId": "cat_1798584266291",
       "fitxer": "Aprenem_a_sumar.html"
+    },
+    {
+      "titol": "RESTES",
+      "icona": "➖",
+      "categoriaId": "cat_1798584266291",
+      "fitxer": "Aprenem_a_restar.html"
     }
   ]
 }
