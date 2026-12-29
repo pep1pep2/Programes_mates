@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panell d'Administració - Mates IEF</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 2px, transparent 2px);
+            background-size: 28px 28px;
+        }
+        .btn-3d {
+            transition: all 0.1s ease;
+            box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-2 sm:p-4 text-slate-800">
+
+    <!-- PANTALLA D'ACCÉS (Només es veu si no hi ha la clau guardada) -->
+    <div id="pantalla-login" class="max-w-md mx-auto mt-16 bg-white rounded-3xl border-4 border-[#5bb5b0] p-6 shadow-xl text-center">
+        <div class="w-16 h-16 bg-[#0f172a] text-[#5bb5b0] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 font-black">IEF</div>
+        <h1 class="text-2xl font-bold text-slate-800 mb-1">Panell d'Administració</h1>
+        <p class="text-sm text-slate-500 mb-5">Introdueix la clau secreta de GitHub una sola vegada. Es quedarà guardada en aquest navegador.</p>
+        
+        <div class="space-y-3 text-left">
+            <div>
+                <label class="text-xs font-bold text-slate-600 uppercase">Usuari de GitHub</label>
+                <input id="inp-usuari" type="text" placeholder="Ex: el-teu-usuari" class="w-full border-2 border-slate-300 focus:border-[#5bb5b0] outline-none rounded-xl px-3 py-2 mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-slate-600 uppercase">Nom del Repositori</label>
+                <input id="inp-repo" type="text" placeholder="Ex: els-meus-programes" class="w-full border-2 border-slate-300 focus:border-[#5bb5b0] outline-none rounded-xl px-3 py-2 mt-1">
+            </div>
+            <div>
+                <label class="text-xs font-bold text-slate-600 uppercase">Clau secreta (Token)</label>
+                <input id="inp-token" type="password" placeholder="ghp_..." class="w-full border-2 border-slate-300 focus:border-[#5bb5b0] outline-none rounded-xl px-3 py-2 mt-1">
+            </div>
+            <button onclick="iniciaSessio()" class="btn-3d w-full bg-[#5bb5b0] hover:bg-[#49a39e] text-[#0f172a] font-bold py-3 rounded-2xl border-2 border-[#398682] mt-2">
+                Entrar al Panell
+            </button>
+        </div>
+    </div>
+
+    <!-- PANELL PRINCIPAL D'ADMINISTRACIÓ -->
+    <div id="panell-admin" class="hidden max-w-6xl mx-auto space-y-6">
+        
+        <!-- Capçalera -->
+        <header class="bg-[#0f172a] text-white rounded-2xl shadow-md px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b-4 border-[#5bb5b0]">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-[#7ad1cc]">⚙️ Editor de la Web de Mates</h1>
+                <p class="text-xs text-slate-400">Organitza les categories, puja programes nous i prem Publicar canvis.</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="index.html" target="_blank" class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-3 py-2 rounded-xl text-xs sm:text-sm">
+                    👁️ Veure web pública
+                </a>
+                <button onclick="publicaCanvis()" id="btn-publica" class="btn-3d bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2 rounded-xl text-sm border-2 border-emerald-700">
+                    💾 Publicar canvis
+                </button>
+                <button onclick="tancaSessio()" title="Tancar sessió i esborrar clau" class="bg-rose-900/60 hover:bg-rose-800 text-rose-200 px-3 py-2 rounded-xl text-xs font-bold">
+                    Sortir
+                </button>
+            </div>
+        </header>
+
+        <!-- Missatge d'estat -->
+        <div id="msg-estat" class="hidden px-4 py-3 rounded-2xl font-bold text-sm text-center border-2"></div>
+
+        <!-- Secció 1: Gestió de Categories -->
+        <section class="bg-white rounded-3xl border-4 border-slate-200 p-4 sm:p-5 shadow-sm">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">1. Categories</h2>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <input id="nova-cat-nom" type="text" placeholder="Ex: Numeració, Càlcul, Geometria..."
+                    class="flex-1 min-w-[200px] border-2 border-slate-300 focus:border-[#5bb5b0] outline-none rounded-xl px-3 py-2">
+                <button onclick="afegeixCategoria()" class="btn-3d bg-[#5bb5b0] hover:bg-[#49a39e] text-[#0f172a] font-bold px-4 py-2 rounded-xl border-2 border-[#398682]">
+                    + Afegir categoria
+                </button>
+            </div>
+            <div id="llista-categories" class="flex flex-wrap gap-2"></div>
+        </section>
+
+        <!-- Secció 2: Afegir nou programa -->
+        <section class="bg-white rounded-3xl border-4 border-sky-200 p-4 sm:p-5 shadow-sm">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">2. Afegir un nou programa (.html)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                <div>
+                    <label class="text-xs font-bold text-slate-500">Títol visible</label>
+                    <input id="nou-prog-titol" type="text" placeholder="Ex: Centenes, Desenes i Unitats" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 mt-1">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500">Categoria</label>
+                    <select id="nou-prog-cat" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 mt-1 bg-white"></select>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500">Icona (Emoji)</label>
+                    <input id="nou-prog-icona" type="text" value="🧱" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 mt-1 text-center">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500">Arxiu HTML del teu ordinador</label>
+                    <input id="nou-prog-fitxer" type="file" accept=".html,.htm" class="w-full text-xs mt-1 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300">
+                </div>
+            </div>
+            <button onclick="afegeixPrograma()" id="btn-afegir-prog" class="btn-3d mt-4 bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2.5 rounded-xl border-2 border-sky-700">
+                ⬆️ Pujar i afegir a la llista
+            </button>
+        </section>
+
+        <!-- Secció 3: Ordenar i editar programes -->
+        <section class="bg-white rounded-3xl border-4 border-emerald-200 p-4 sm:p-5 shadow-sm">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">3. Els teus programes (usa les fletxes per ordenar)</h2>
+            <div id="llista-programes" class="space-y-3"></div>
+        </section>
+
+    </div>
+
+    <script>
+        let config = { usuari: '', repo: '', token: '' };
+        let dades = { categories: [], programes: [] };
+        let dadesSha = null;
+
+        function mostraMsg(text, tipus) {
+            const el = document.getElementById('msg-estat');
+            el.textContent = text;
+            el.className = 'px-4 py-3 rounded-2xl font-bold text-sm text-center border-2 ' +
+                (tipus === 'ok' ? 'bg-emerald-100 border-emerald-400 text-emerald-900' :
+                 tipus === 'error' ? 'bg-rose-100 border-rose-400 text-rose-900' :
+                 'bg-amber-100 border-amber-400 text-amber-900');
+        }
+
+        function autodetectaGitHub() {
+            const host = window.location.hostname;
+            const pathParts = window.location.pathname.split('/').filter(Boolean);
+            if (host.endsWith('.github.io')) {
+                document.getElementById('inp-usuari').value = host.replace('.github.io', '');
+                document.getElementById('inp-repo').value = pathParts[0] || '';
+            }
+        }
+
+        function iniciaSessio() {
+            const usuari = document.getElementById('inp-usuari').value.trim();
+            const repo = document.getElementById('inp-repo').value.trim();
+            const token = document.getElementById('inp-token').value.trim();
+            if (!usuari || !repo || !token) return alert('Omple tots els camps!');
+
+            config = { usuari, repo, token };
+            localStorage.setItem('ief_admin_config', JSON.stringify(config));
+            carregaAdmin();
+        }
+
+        function tancaSessio() {
+            if (confirm('Vols esborrar la clau guardada en aquest navegador?')) {
+                localStorage.removeItem('ief_admin_config');
+                location.reload();
+            }
+        }
+
+        async function apiGitHub(ruta, opcions = {}) {
+            const url = `https://api.github.com/repos/${config.usuari}/${config.repo}/contents/${ruta}`;
+            const resp = await fetch(url, {
+                ...opcions,
+                headers: {
+                    'Authorization': `token ${config.token}`,
+                    'Accept': 'application/vnd.github.v3+json',
+                    ...(opcions.headers || {})
+                }
+            });
+            return resp;
+        }
+
+        function textABase64(str) {
+            return btoa(unescape(encodeURIComponent(str)));
+        }
+        function base64AText(str) {
+            return decodeURIComponent(escape(atob(str.replace(/\s/g, ''))));
+        }
+
+        async function carregaAdmin() {
+            document.getElementById('pantalla-login').classList.add('hidden');
+            document.getElementById('panell-admin').classList.remove('hidden');
+            mostraMsg('⏳ Carregant dades des de GitHub...', 'info');
+
+            try {
+                const resp = await apiGitHub('dades.json?v=' + Date.now());
+                if (resp.ok) {
+                    const json = await resp.json();
+                    dadesSha = json.sha;
+                    dades = JSON.parse(base64AText(json.content));
+                    mostraMsg('✅ Connectat! Ja pots organitzar la web.', 'ok');
+                } else if (resp.status === 404) {
+                    dades = { categories: [{ id: 'cat_general', nom: 'General' }], programes: [] };
+                    dadesSha = null;
+                    mostraMsg('👋 Primer ús: crea categories, puja un programa i prem "Publicar canvis".', 'info');
+                } else {
+                    throw new Error('Clau o nom de repositori incorrectes.');
+                }
+                renderitzaTot();
+            } catch (err) {
+                mostraMsg('❌ Error: ' + err.message, 'error');
+            }
+        }
+
+        function renderitzaTot() {
+            // Categories
+            const llistaCat = document.getElementById('llista-categories');
+            const selectCat = document.getElementById('nou-prog-cat');
+            llistaCat.innerHTML = '';
+            selectCat.innerHTML = '';
+
+            dades.categories.forEach((cat, idx) => {
+                const badge = document.createElement('div');
+                badge.className = 'bg-slate-100 border-2 border-slate-300 rounded-xl px-3 py-1.5 flex items-center gap-2 font-bold text-sm';
+                badge.innerHTML = `
+                    <span>${cat.nom}</span>
+                    <button onclick="esborraCategoria('${cat.id}')" class="text-rose-500 hover:text-rose-700 font-black">✕</button>
+                `;
+                llistaCat.appendChild(badge);
+
+                const opt = document.createElement('option');
+                opt.value = cat.id;
+                opt.textContent = cat.nom;
+                selectCat.appendChild(opt);
+            });
+
+            // Programes
+            const llistaProg = document.getElementById('llista-programes');
+            llistaProg.innerHTML = '';
+            if (dades.programes.length === 0) {
+                llistaProg.innerHTML = '<p class="text-slate-400 font-medium text-sm">Encara no hi ha cap programa a la llista.</p>';
+                return;
+            }
+
+            dades.programes.forEach((p, idx) => {
+                const row = document.createElement('div');
+                row.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3';
+                
+                const opcionsCats = dades.categories.map(c =>
+                    `<option value="${c.id}" ${c.id === p.categoriaId ? 'selected' : ''}>${c.nom}</option>`
+                ).join('');
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+                        <input type="text" value="${p.icona || '🧩'}" onchange="dades.programes[${idx}].icona = this.value" class="w-12 border-2 border-slate-300 rounded-xl px-2 py-1 text-center text-xl">
+                        <input type="text" value="${p.titol}" onchange="dades.programes[${idx}].titol = this.value" class="flex-1 border-2 border-slate-300 rounded-xl px-3 py-1.5 font-bold">
+                        <select onchange="dades.programes[${idx}].categoriaId = this.value" class="border-2 border-slate-300 rounded-xl px-2 py-1.5 bg-white text-sm font-medium">${opcionsCats}</select>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs text-slate-400 mr-2 hidden md:inline">${p.fitxer}</span>
+                        <button onclick="mouPrograma(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="bg-slate-200 hover:bg-slate-300 disabled:opacity-30 px-2.5 py-1.5 rounded-lg font-bold">↑</button>
+                        <button onclick="mouPrograma(${idx}, 1)" ${idx === dades.programes.length - 1 ? 'disabled' : ''} class="bg-slate-200 hover:bg-slate-300 disabled:opacity-30 px-2.5 py-1.5 rounded-lg font-bold">↓</button>
+                        <button onclick="esborraPrograma(${idx})" class="bg-rose-100 hover:bg-rose-200 text-rose-700 px-3 py-1.5 rounded-lg font-bold text-sm">🗑️</button>
+                    </div>
+                `;
+                llistaProg.appendChild(row);
+            });
+        }
+
+        function afegeixCategoria() {
+            const inp = document.getElementById('nova-cat-nom');
+            const nom = inp.value.trim();
+            if (!nom) return;
+            dades.categories.push({ id: 'cat_' + Date.now(), nom });
+            inp.value = '';
+            renderitzaTot();
+            mostraMsg('Recorda prémer "Publicar canvis" per guardar.', 'info');
+        }
+
+        function esborraCategoria(id) {
+            if (!confirm('Segur que vols esborrar aquesta categoria?')) return;
+            dades.categories = dades.categories.filter(c => c.id !== id);
+            renderitzaTot();
+        }
+
+        function mouPrograma(idx, direccio) {
+            const nouIdx = idx + direccio;
+            if (nouIdx < 0 || nouIdx >= dades.programes.length) return;
+            const temp = dades.programes[idx];
+            dades.programes[idx] = dades.programes[nouIdx];
+            dades.programes[nouIdx] = temp;
+            renderitzaTot();
+        }
+
+        function esborraPrograma(idx) {
+            if (!confirm('Vols treure aquest programa de la portada?')) return;
+            dades.programes.splice(idx, 1);
+            renderitzaTot();
+        }
+
+        async function afegeixPrograma() {
+            const titol = document.getElementById('nou-prog-titol').value.trim();
+            const catId = document.getElementById('nou-prog-cat').value;
+            const icona = document.getElementById('nou-prog-icona').value.trim() || '🧩';
+            const inputFitxer = document.getElementById('nou-prog-fitxer');
+            const fitxer = inputFitxer.files[0];
+
+            if (!titol || !fitxer || !catId) {
+                return alert('Escriu un títol, tria una categoria i selecciona un fitxer .html!');
+            }
+
+            const btn = document.getElementById('btn-afegir-prog');
+            btn.disabled = true;
+            btn.textContent = '⏳ Pujant fitxer...';
+
+            try {
+                const contingut = await fitxer.text();
+                const nomFitxer = fitxer.name.replace(/\s+/g, '_');
+
+                // Comprovem si el fitxer ja existeix per obtenir el seu sha
+                let shaExist = null;
+                const check = await apiGitHub(nomFitxer);
+                if (check.ok) shaExist = (await check.json()).sha;
+
+                const body = {
+                    message: `Afegit programa: ${nomFitxer}`,
+                    content: textABase64(contingut)
+                };
+                if (shaExist) body.sha = shaExist;
+
+                const up = await apiGitHub(nomFitxer, { method: 'PUT', body: JSON.stringify(body) });
+                if (!up.ok) throw new Error('No s’ha pogut pujar el fitxer HTML.');
+
+                dades.programes.push({ titol, icona, categoriaId: catId, fitxer: nomFitxer });
+                document.getElementById('nou-prog-titol').value = '';
+                inputFitxer.value = '';
+                renderitzaTot();
+                await publicaCanvis();
+            } catch (err) {
+                mostraMsg('❌ Error en pujar: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '⬆️ Pujar i afegir a la llista';
+            }
+        }
+
+        async function publicaCanvis() {
+            const btn = document.getElementById('btn-publica');
+            btn.disabled = true;
+            mostraMsg('⏳ Guardant canvis a GitHub...', 'info');
+
+            try {
+                const body = {
+                    message: 'Actualització des del panell admin',
+                    content: textABase64(JSON.stringify(dades, null, 2))
+                };
+                if (dadesSha) body.sha = dadesSha;
+
+                const resp = await apiGitHub('dades.json', { method: 'PUT', body: JSON.stringify(body) });
+                if (!resp.ok) throw new Error('No s’ha pogut guardar dades.json');
+
+                const resJson = await resp.json();
+                dadesSha = resJson.content.sha;
+                mostraMsg('✅ Canvis publicats! La web pública s’actualitzarà en uns 30-60 segons.', 'ok');
+            } catch (err) {
+                mostraMsg('❌ Error en publicar: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        window.onload = function() {
+            autodetectaGitHub();
+            const saved = localStorage.getItem('ief_admin_config');
+            if (saved) {
+                config = JSON.parse(saved);
+                carregaAdmin();
+            }
+        };
+    </script>
+</body>
+</html>
