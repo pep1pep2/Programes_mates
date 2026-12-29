@@ -3,6 +3,14 @@
     {
       "id": "cat_1798584266291",
       "nom": "CÀLCUL ESCRIT"
+    },
+    {
+      "id": "cat_1798584526319",
+      "nom": "CÀLCUL MENTAL"
+    },
+    {
+      "id": "cat_1798584674666",
+      "nom": "MOVIMENTS I TRANSFORMACIONS"
     }
   ],
   "programes": [
@@ -35,6 +43,12 @@
       "icona": "🔢",
       "categoriaId": "cat_1798584266291",
       "fitxer": "Guia_d'ús.html"
+    },
+    {
+      "titol": "VISTES DIÈDRIQUES",
+      "icona": "🧩",
+      "categoriaId": "cat_1798584674666",
+      "fitxer": "Vistes_dièdriques.html"
     }
   ]
 }
