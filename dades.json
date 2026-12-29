@@ -17,6 +17,12 @@
       "icona": "➖",
       "categoriaId": "cat_1798584266291",
       "fitxer": "Aprenem_a_restar.html"
+    },
+    {
+      "titol": "MULTIPLICACIONS",
+      "icona": "✖️",
+      "categoriaId": "cat_1798584266291",
+      "fitxer": "Aprenem_a_multiplicar.html"
     }
   ]
 }
