@@ -80,7 +80,6 @@
         async function carregaDades() {
             const estatEl = document.getElementById('estat-carrega');
             try {
-                // Afegim un paràmetre aleatori per evitar que el navegador mostri dades antigues de la memòria
                 const resp = await fetch('dades.json?v=' + Date.now());
                 if (!resp.ok) throw new Error('Encara no s’ha creat dades.json');
                 dades = await resp.json();
@@ -148,10 +147,12 @@
                     const colorBorde = COLORS_BORDE[idx % COLORS_BORDE.length];
                     const card = document.createElement('a');
                     card.href = prog.fitxer;
+                    card.target = '_blank';
+                    card.rel = 'noopener noreferrer';
                     card.className = `card-joc bg-white rounded-3xl border-4 ${colorBorde} p-5 flex flex-col justify-between gap-4 shadow-sm`;
                     card.innerHTML = `
                         <div class="flex items-start gap-3">
-                            <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-3xl shrink-0 border-2 border-slate-200">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-3xl shrink-0 border-2 border-slate-200 font-black text-slate-700">
                                 ${prog.icona || '🧩'}
                             </div>
                             <div>
