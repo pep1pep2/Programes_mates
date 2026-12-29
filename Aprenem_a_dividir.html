@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Divisions · IEF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; user-select: none; }
+    .font-kids { font-family: 'Fredoka', sans-serif; font-variant-numeric: tabular-nums; }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.86) translateY(6px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .step-reveal { animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    /* Clàssic: UM=Lila, C=Verd, D=Vermell, U=Blau */
+    .color-mode .text-um { color: #9333ea; }
+    .color-mode .text-c { color: #16a34a; }
+    .color-mode .text-d { color: #dc2626; }
+    .color-mode .text-u { color: #2563eb; }
+    /* Base 10: UM=Vermell, C=Blau, D=Verd, U=Groc/Ambre */
+    .base10-mode .text-um { color: #dc2626; }
+    .base10-mode .text-c { color: #2563eb; }
+    .base10-mode .text-d { color: #16a34a; }
+    .base10-mode .text-u { color: #ca8a04; }
+    /* Sense color */
+    .mono-mode .text-um, .mono-mode .text-c, .mono-mode .text-d, .mono-mode .text-u { color: #475569; }
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    /* Estils d'impressió per a les fitxes A4 */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    @media print {
+      html, body {
+        background: #fff !important;
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header, main, #teacherModal, #estimationModal, #manipulativeModal, #partialErrorModal, #worksheetModalHeader, #worksheetControls { display: none !important; }
+      #worksheetModal { position: static !important; background: none !important; padding: 0 !important; display: block !important; overflow: visible !important; }
+      #worksheetModalBox { box-shadow: none !important; border: none !important; max-width: 100% !important; max-height: none !important; height: auto !important; border-radius: 0 !important; overflow: visible !important; }
+      #worksheetPreviewArea { display: block !important; padding: 0 !important; background: #fff !important; overflow: visible !important; }
+      .a4-page-wrapper {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        page-break-after: always;
+        break-after: page;
+        display: block !important;
+      }
+      .a4-page-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .a4-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        padding: 12mm !important;
+        border: none !important;
+        box-sizing: border-box !important;
+        transform: none !important;
+      }
+    }
+    #worksheetPreviewArea {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      align-content: center;
+    }
+    .a4-page-wrapper {
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+      border: 1px solid #cbd5e1;
+      background: white;
+    }
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      padding: 12mm;
+      margin: 0;
+      background: white;
+      box-sizing: border-box;
+      color: #0f172a;
+      overflow: hidden;
+      transform-origin: top left;
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col color-mode" id="appBody">
+  <header class="bg-[#0f172a] border-b border-slate-800 shadow-sm shrink-0 z-20">
+    <!-- Línia superior corporativa IEF -->
+    <div class="border-b border-slate-800/80 bg-[#0b1120]/60">
+      <div class="max-w-7xl mx-auto px-3 py-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+        <span class="font-extrabold text-[#5bb5b0] tracking-tight text-xs leading-none">IEF</span>
+        <span class="text-[10px] font-bold text-white tracking-[0.14em] uppercase leading-none">Institut Escola Feixes</span>
+        <span class="hidden sm:inline-block w-1 h-1 rounded-full bg-slate-600"></span>
+        <span class="text-[9px] font-semibold text-[#5bb5b0] bg-slate-800/90 border border-slate-700 px-2 py-0.5 rounded-full tracking-wider uppercase leading-none">Matemàtiques · Càlcul</span>
+      </div>
+    </div>
+    <!-- Barra principal de la capçalera -->
+    <div class="max-w-7xl mx-auto px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-[#5bb5b0] text-[#0f172a] flex items-center justify-center font-kids text-2xl font-bold shadow-sm">÷</div>
+        <div class="flex flex-wrap items-baseline gap-2">
+          <h1 class="font-kids text-lg sm:text-xl font-bold text-white leading-none">Divisions</h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 font-medium leading-none">Divisor d'1 i 2 xifres • Pissarra Digital</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 bg-slate-800/80 px-2.5 py-1 rounded-xl border border-slate-700">
+        <div class="flex items-center gap-1 text-[10px] font-bold">
+          <span id="hdrUM" class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-300">UM</span>
+          <span id="hdrC" class="px-1.5 py-0.5 rounded bg-green-100 text-green-700 border border-green-300">C</span>
+          <span id="hdrD" class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-300">D</span>
+          <span id="hdrU" class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 border border-blue-300">U</span>
+        </div>
+        <div class="flex items-center gap-1 border-l border-slate-700 pl-2">
+          <button onclick="setColorScheme('classic')" id="cs-classic" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-[#5bb5b0] text-[#0f172a] transition cursor-pointer">Clàssic</button>
+          <button onclick="setColorScheme('base10')" id="cs-base10" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition cursor-pointer">Base 10</button>
+          <button onclick="setColorScheme('mono')" id="cs-mono" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition cursor-pointer">Sense</button>
+        </div>
+        <button onclick="toggleTeacherModal()" class="ml-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-900 hover:bg-amber-300 transition cursor-pointer flex items-center gap-1 shadow-sm">
+          <span>👩‍🏫</span> Per als mestres
+        </button>
+        <button onclick="toggleWorksheetModal()" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-400 text-slate-900 hover:bg-emerald-300 transition cursor-pointer flex items-center gap-1 shadow-sm">
+          <span>🖨️</span> Fitxes
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 min-h-0 max-w-7xl w-full mx-auto px-3 py-2 flex flex-col gap-2 overflow-hidden">
+    <!-- Controls compactes -->
+    <section class="bg-white rounded-2xl p-2 sm:p-2.5 shadow-sm border border-slate-200 flex flex-col gap-2 shrink-0">
+      <div class="flex flex-wrap items-stretch justify-between gap-1.5 sm:gap-2">
+        <button id="btnModel1" onclick="setModel(1)" class="flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl font-kids text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer bg-purple-600 text-white border-purple-600 shadow-sm">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4v16m0-12h11M4 12h16M4 17h16"/></svg>
+          <span>Model 1: Restes parcials</span>
+        </button>
+        <button id="btnModel2" onclick="setModel(2)" class="flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl font-kids text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v6h8M4 12h6m-6 5h6"/></svg>
+          <span>Model 2: Tradicional</span>
+        </button>
+        <button id="btnModel3" onclick="setModel(3)" class="flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl font-kids text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v4m-6 0h12m-12 0v8m6-8v8m6-8v8"/></svg>
+          <span>Model 3: Aranya (alternatiu)</span>
+        </button>
+        <button id="btnModel4" onclick="setModel(4)" class="flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl font-kids text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4H5a2 2 0 00-2 2v12a2 2 0 002 2h4m6-16h4a2 2 0 012 2v12a2 2 0 01-2 2h-4m-3-14v16"/></svg>
+          <span>Comparar: M1 + M2</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 overflow-x-auto">
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btnDiv1" onclick="setDivisorDigits(1)" class="px-2 py-0.5 rounded-md text-[10px] font-bold border border-purple-600 bg-purple-600 text-white transition cursor-pointer whitespace-nowrap">1 xifra</button>
+          <button id="btnDiv2" onclick="setDivisorDigits(2)" class="px-2 py-0.5 rounded-md text-[10px] font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">2 xifres</button>
+          <span class="w-px h-4 bg-slate-200 mx-0.5"></span>
+          <div id="levelsContainer" class="flex items-center gap-1 shrink-0"></div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0 ml-auto">
+          <button onclick="generateRandom()" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition cursor-pointer flex items-center gap-1 whitespace-nowrap"><span>🎲</span> Aleatòria</button>
+          <button onclick="toggleCustomModal()" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 transition cursor-pointer flex items-center gap-1 whitespace-nowrap"><span>✏️</span> Escriure</button>
+        </div>
+      </div>
+
+      <div id="customForm" class="hidden bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-center gap-2">
+        <span class="font-semibold text-slate-700 text-xs">Escriu dividend (fins a 9.999) i divisor (de 2 a 99):</span>
+        <input type="number" id="inputNum1" min="2" max="9999" value="37" class="w-24 text-center font-kids text-lg font-bold py-1 px-2 rounded-lg border-2 border-purple-300 focus:outline-none focus:border-purple-600 bg-white">
+        <span class="font-kids text-lg font-bold text-slate-500">:</span>
+        <input type="number" id="inputNum2" min="2" max="99" value="3" class="w-20 text-center font-kids text-lg font-bold py-1 px-2 rounded-lg border-2 border-purple-300 focus:outline-none focus:border-purple-600 bg-white">
+        <button onclick="applyCustomNumbers()" class="px-3.5 py-1.5 rounded-lg bg-purple-600 text-white font-bold text-xs hover:bg-purple-700 transition cursor-pointer shadow-sm">Posar a la pissarra</button>
+        <p id="customError" class="w-full text-center text-red-600 text-xs font-semibold hidden"></p>
+      </div>
+    </section>
+
+    <!-- Banner de passos compacte -->
+    <section class="bg-purple-50 border border-purple-200 rounded-2xl px-3.5 py-1.5 flex flex-col md:flex-row items-center justify-between gap-2 shadow-sm shrink-0">
+      <div class="flex items-center gap-2.5 text-left min-w-0">
+        <div id="stepBadge" class="shrink-0 w-9 h-9 rounded-xl bg-purple-600 text-white font-kids font-bold text-base flex items-center justify-center shadow-sm">0/4</div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="stepTitle" class="font-kids text-base sm:text-lg font-bold text-purple-950 leading-tight">Mirem la divisió inicial</h2>
+            <button onclick="generateRandom()" title="Generar una nova divisió aleatòria d'aquest nivell" class="px-2 py-0.5 rounded-lg font-kids text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition cursor-pointer inline-flex items-center gap-1"><span>🎲</span> Nova</button>
+          </div>
+          <p id="stepDescription" class="text-xs sm:text-sm text-purple-900 font-medium leading-snug">Prem <strong>"Pas següent"</strong> per començar a dividir.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-1.5 shrink-0">
+        <button onclick="prevStep()" id="btnPrev" disabled class="px-2.5 py-1.5 rounded-xl font-bold text-xs bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer flex items-center gap-1">⬅️ Anterior</button>
+        <button onclick="nextStep()" id="btnNext" class="px-4 py-1.5 rounded-xl font-kids font-bold text-sm sm:text-base bg-purple-600 text-white hover:bg-purple-700 shadow-sm disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer flex items-center gap-1.5">Pas següent ➡️</button>
+        <button onclick="resetSteps()" title="Tornar a començar" class="p-1.5 rounded-xl bg-white text-slate-600 border border-slate-300 hover:bg-slate-100 transition cursor-pointer text-xs">🔄</button>
+        <button onclick="showAllSteps()" title="Mostrar tota la resolució" class="px-2.5 py-1.5 rounded-xl font-semibold text-xs bg-white text-purple-800 border border-purple-300 hover:bg-purple-100 transition cursor-pointer">👁️ Tot</button>
+      </div>
+    </section>
+
+    <!-- Pissarra principal -->
+    <section id="boardSection" class="flex-1 min-h-0 bg-white rounded-2xl border-2 border-slate-200 shadow-sm p-2.5 sm:p-4 flex flex-col items-stretch justify-start relative overflow-hidden">
+      <div id="colorLegend" class="absolute top-2 left-3 flex flex-wrap items-center gap-2.5 text-[11px] font-bold opacity-85 z-20 bg-white/80 px-2 py-0.5 rounded-lg">
+        <span id="legendUM" class="hidden items-center gap-1 text-um"><span id="dotUM" class="w-2 h-2 rounded-full bg-purple-600 inline-block"></span> U. Miler</span>
+        <span id="legendC" class="hidden items-center gap-1 text-c"><span id="dotC" class="w-2 h-2 rounded-full bg-green-600 inline-block"></span> Centenes</span>
+        <span id="legendD" class="hidden items-center gap-1 text-d"><span id="dotD" class="w-2 h-2 rounded-full bg-red-600 inline-block"></span> Desenes</span>
+        <span id="legendU" class="flex items-center gap-1 text-u"><span id="dotU" class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span> Unitats</span>
+      </div>
+      <!-- Botó Trio jo (només Model 1 i 3) a la dreta de l'operació -->
+      <div id="trioJoBtnWrapper" class="hidden absolute top-2.5 right-3 z-20">
+        <button id="btnTrioJo" onclick="toggleChooser()" title="Activa o desactiva la barra per triar tu el nombre a cada pas" class="px-3.5 py-2 rounded-xl font-kids text-xs sm:text-sm font-bold bg-white text-purple-800 border-2 border-purple-400 hover:bg-purple-50 shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>✋</span> Trio jo
+        </button>
+      </div>
+      <!-- Botó Més explicacions només a la comparació -->
+      <div id="cmpDetailsBtnWrapper" class="hidden absolute top-2 right-2.5 z-20">
+        <button onclick="toggleCompareDetails()" id="btnCmpDetails" class="px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-purple-100 text-purple-900 border-2 border-purple-400 hover:bg-purple-200 shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>💡</span> <span id="btnCmpDetailsLabel">Més explicacions</span>
+        </button>
+      </div>
+
+      <div id="model1Container" class="w-full max-w-full flex-1 min-h-0 px-1 sm:px-2 flex flex-col items-center justify-between pt-6 sm:pt-4 pb-1 overflow-hidden"></div>
+      <div id="model2Container" class="w-full max-w-full flex-1 min-h-0 px-1 sm:px-2 hidden flex-col items-center justify-center pt-6 sm:pt-4 pb-1 overflow-hidden"></div>
+      <div id="model3Container" class="w-full max-w-full flex-1 min-h-0 px-1 sm:px-2 hidden flex-col items-center justify-between pt-6 sm:pt-4 pb-1 overflow-hidden"></div>
+      <div id="model4Container" class="w-full max-w-full flex-1 min-h-0 px-1 sm:px-2 hidden flex-col lg:flex-row items-center lg:items-start justify-center gap-3 lg:gap-4 pt-6 pb-2 overflow-hidden"></div>
+
+      <!-- Botons d'Estimació i Representació manipulativa -->
+      <div class="w-full flex flex-wrap items-center justify-end gap-1.5 pt-2 shrink-0 z-20">
+        <button onclick="toggleEstimationModal()" id="btnEst" class="px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-sky-100 text-sky-900 border-2 border-sky-400 hover:bg-sky-200 shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>🤔</span> Estimació
+        </button>
+        <button onclick="toggleManipulativeModal()" id="btnManip" class="px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-emerald-100 text-emerald-900 border-2 border-emerald-400 hover:bg-emerald-200 shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>🧱</span> Representació manipulativa
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Mode Estimació -->
+  <div id="estimationModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#0f172a] px-5 py-3.5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🎯</span>
+          <div>
+            <h2 class="font-kids text-lg sm:text-xl font-bold text-white leading-tight">Mode d'Estimació</h2>
+            <p class="text-[11px] text-[#5bb5b0] font-semibold uppercase tracking-wider">Arrodoniment abans de dividir</p>
+          </div>
+        </div>
+        <button onclick="toggleEstimationModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white flex items-center justify-center font-bold text-lg transition cursor-pointer">✕</button>
+      </div>
+      <div id="estimationContent" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-slate-700"></div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between items-center shrink-0">
+        <button onclick="toggleEstExact()" id="btnEstExact" class="px-4 py-1.5 rounded-xl bg-sky-600 text-white font-kids font-bold text-sm hover:bg-sky-700 transition cursor-pointer shadow-sm">👁️ Veure resultat exacte</button>
+        <button onclick="toggleEstimationModal()" class="px-5 py-1.5 rounded-xl bg-slate-200 text-slate-800 font-kids font-bold text-sm hover:bg-slate-300 transition cursor-pointer">Tancar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Representació Manipulativa (Base 10 / Cuisenaire) -->
+  <div id="manipulativeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#0f172a] px-5 py-3.5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🧱</span>
+          <div>
+            <h2 class="font-kids text-lg sm:text-xl font-bold text-white leading-tight">Representació manipulativa</h2>
+            <p class="text-[11px] text-[#5bb5b0] font-semibold uppercase tracking-wider">Blocs Base 10 i Regletes Cuisenaire</p>
+          </div>
+        </div>
+        <button onclick="toggleManipulativeModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white flex items-center justify-center font-bold text-lg transition cursor-pointer">✕</button>
+      </div>
+      <div class="bg-slate-50 px-5 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <button onclick="setManipMode('base10')" id="btnManipBase10" class="px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-emerald-600 text-white border border-emerald-700 cursor-pointer">Blocs Base 10</button>
+          <button onclick="setManipMode('cuisenaire')" id="btnManipCuis" class="px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer">Regletes Cuisenaire</button>
+        </div>
+        <span id="manipSummaryLabel" class="font-kids text-sm font-bold text-slate-700"></span>
+      </div>
+      <div id="manipulativeContent" class="p-5 overflow-y-auto flex-1 bg-white"></div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end shrink-0">
+        <button onclick="toggleManipulativeModal()" class="px-5 py-1.5 rounded-xl bg-emerald-600 text-white font-kids font-bold text-sm hover:bg-emerald-700 transition cursor-pointer shadow-sm">Tancar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Generador de Fitxes A4 imprimibles -->
+  <div id="worksheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-3 overflow-hidden">
+    <div id="worksheetModalBox" class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-[98vw] w-full h-[96vh] max-h-[96vh] flex flex-col overflow-hidden">
+      <div id="worksheetModalHeader" class="bg-[#0f172a] px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🖨️</span>
+          <div>
+            <h2 class="font-kids text-lg sm:text-xl font-bold text-white leading-tight">Generador de Fitxes · Divisions</h2>
+            <p class="text-[11px] text-[#5bb5b0] font-semibold uppercase tracking-wider">16 nivells (1 i 2 xifres) · Fons blanc per a impressió</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="clearWorksheetCounts()" class="px-3.5 py-1.5 rounded-xl bg-rose-500 text-white font-kids font-bold text-xs sm:text-sm hover:bg-rose-600 transition cursor-pointer shadow-sm flex items-center gap-1">🧹 Netejar</button>
+          <button onclick="generateWorksheet()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-white font-kids font-bold text-xs sm:text-sm hover:bg-emerald-600 transition cursor-pointer shadow-sm flex items-center gap-1">🎲 Generar nova</button>
+          <button onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-teal-400 text-slate-900 font-kids font-bold text-xs sm:text-sm hover:bg-teal-300 transition cursor-pointer shadow-sm flex items-center gap-1">🖨️ Imprimir / PDF</button>
+          <button onclick="toggleWorksheetModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white flex items-center justify-center font-bold text-lg transition cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div id="worksheetControls" class="bg-slate-50 px-4 py-3 border-b border-slate-200 shrink-0 text-xs flex flex-wrap lg:flex-nowrap items-start gap-3">
+        <!-- Configuració general -->
+        <div class="flex flex-col gap-2 min-w-[230px] shrink-0">
+          <div class="flex items-end gap-2">
+            <label class="flex flex-col gap-1 font-bold text-slate-700 flex-1">
+              Títol de la fitxa
+              <input type="text" id="wsTitle" value="Fitxa de divisions" oninput="renderWorksheetFromCurrentOps()" class="px-2.5 py-1.5 rounded-lg border-2 border-indigo-200 bg-white font-semibold text-sm focus:outline-none focus:border-indigo-500">
+            </label>
+            <label class="flex flex-col gap-1 font-bold text-slate-700 w-20">
+              Op. / pàgina
+              <select id="wsPerPage" onchange="renderWorksheetFromCurrentOps()" class="px-2 py-1.5 rounded-lg border-2 border-indigo-200 bg-white font-bold text-sm text-center">
+                <option value="4">4</option>
+                <option value="6">6</option>
+                <option value="8" selected>8</option>
+                <option value="10">10</option>
+                <option value="12">12</option>
+              </select>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 font-semibold text-slate-700">
+            <label class="flex items-center gap-1">
+              Columnes:
+              <select id="wsCols" onchange="renderWorksheetFromCurrentOps()" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold">
+                <option value="1">1 columna</option>
+                <option value="2" selected>2 columnes</option>
+                <option value="3">3 columnes</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" id="wsBW" onchange="renderWorksheetFromCurrentOps()" class="w-4 h-4 accent-indigo-600">
+              Blanc i negre
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" id="wsIncludeSolutions" checked onchange="renderWorksheetFromCurrentOps()" class="w-4 h-4 accent-indigo-600">
+              Solucions
+            </label>
+          </div>
+        </div>
+
+        <!-- Targetes per model (M1, M2, M3) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1 w-full">
+          <!-- M1: Restes parcials -->
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col gap-2 shadow-2xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-kids font-bold text-slate-900 text-xs">M1: Restes parcials</span>
+              <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-700">
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM1Boxes" checked onchange="renderWorksheetFromCurrentOps()" class="w-3.5 h-3.5 accent-indigo-600">Quadres</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM1Ex" onchange="generateWorksheet()" class="w-3.5 h-3.5 accent-amber-600">Ex.</label>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="wsM1Level" onchange="generateWorksheet()" class="ws-level-select flex-1 min-w-0 px-1.5 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-[11px]"></select>
+              <select id="wsM1Count" onchange="generateWorksheet()" class="ws-count-select w-12 px-1 py-1 rounded-lg border border-slate-300 bg-white font-bold text-center text-xs"></select>
+            </div>
+          </div>
+
+          <!-- M2: Tradicional -->
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col gap-2 shadow-2xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-kids font-bold text-slate-900 text-xs">M2: Tradicional</span>
+              <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-700">
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM2Boxes" checked onchange="renderWorksheetFromCurrentOps()" class="w-3.5 h-3.5 accent-indigo-600">Quadres</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM2Ex" onchange="generateWorksheet()" class="w-3.5 h-3.5 accent-amber-600">Ex.</label>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="wsM2Level" onchange="generateWorksheet()" class="ws-level-select flex-1 min-w-0 px-1.5 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-[11px]"></select>
+              <select id="wsM2Count" onchange="generateWorksheet()" class="ws-count-select w-12 px-1 py-1 rounded-lg border border-slate-300 bg-white font-bold text-center text-xs"></select>
+            </div>
+          </div>
+
+          <!-- M3: Aranya -->
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col gap-2 shadow-2xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-kids font-bold text-slate-900 text-xs">M3: Aranya</span>
+              <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-700">
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM3Ex" onchange="generateWorksheet()" class="w-3.5 h-3.5 accent-amber-600">Ex.</label>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="wsM3Level" onchange="generateWorksheet()" class="ws-level-select flex-1 min-w-0 px-1.5 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-[11px]"></select>
+              <select id="wsM3Count" onchange="generateWorksheet()" class="ws-count-select w-12 px-1 py-1 rounded-lg border border-slate-300 bg-white font-bold text-center text-xs"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="worksheetPreviewArea" class="p-3 sm:p-4 overflow-auto flex-1 min-h-0 bg-slate-200/70"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Guia per als mestres -->
+  <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#0f172a] px-5 py-3.5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">👩‍🏫</span>
+          <div>
+            <h2 class="font-kids text-lg sm:text-xl font-bold text-white leading-tight">Guia didàctica per als mestres</h2>
+            <p class="text-[11px] text-[#5bb5b0] font-semibold uppercase tracking-wider">De les restes parcials al tradicional · Divisions</p>
+          </div>
+        </div>
+        <button onclick="toggleTeacherModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white flex items-center justify-center font-bold text-lg transition cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-sm text-slate-700 leading-relaxed">
+        <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+          <h3 class="font-kids text-base font-bold text-purple-900 mb-1.5">💡 Un recorregut coherent: del sentit a l'eficàcia</h3>
+          <p class="text-purple-950/90">Aquesta eina vertebra l'aprenentatge de la divisió al voltant de dos models principals que dialoguen entre si: el <strong>Model 1 (Restes parcials)</strong>, que garanteix la comprensió del càlcul, i el <strong>Model 2 (Tradicional)</strong>, que ofereix l'algorisme compacte i ràpid. A més, el <strong>Model 3 (Aranya)</strong> actua com a recurs <em>alternatiu</em> per a l'alumnat que necessita ancorar la idea de repartiment equitatiu de manera molt visual.</p>
+        </div>
+
+        <div>
+          <h3 class="font-kids text-base font-bold text-slate-900 mb-2.5">Els 3 models i la seva funció a l'aula</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <div class="font-kids font-bold text-purple-700 mb-1">1. Restes parcials (M1)</div>
+              <p class="text-xs"><strong>El model de comprensió:</strong> Permet atacar el dividend amb multiplicacions còmodes i familiars (×10, ×20, ×5, ×2...). Evita el bloqueig de buscar la xifra exacta a la primera i reforça la relació inversa entre multiplicació i divisió.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <div class="font-kids font-bold text-purple-700 mb-1">2. Tradicional (M2)</div>
+              <p class="text-xs"><strong>El model d'eficàcia:</strong> L'algorisme compacte amb barret i resta escrita. Es treballa quan l'alumnat ja entén què està restant i sap estimar quantes vegades cap el divisor dins de cada part del dividend.</p>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5">
+              <div class="font-kids font-bold text-amber-800 mb-1">3. Aranya (alternatiu)</div>
+              <p class="text-xs"><strong>Suport visual alternatiu:</strong> Dibuixa una pota per a cada unitat del divisor. És ideal per introduir la divisió o com a estratègia de suport per a alumnes que necessiten <em>veure</em> físicament el repartiment a parts iguals abans de passar a les restes parcials.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+            <h3 class="font-kids text-sm font-bold text-sky-900 mb-1.5">🎯 Ús de l'Estimació</h3>
+            <p class="text-xs text-sky-950/90">Abans de fer el càlcul exacte, premeu <strong>Estimació</strong> perquè l'alumnat arrodoneixi el dividend i estimi el quocient aproximat.</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <h3 class="font-kids text-sm font-bold text-emerald-900 mb-1.5">🧱 Blocs Base 10 i Regletes</h3>
+            <p class="text-xs text-emerald-950/90">Utilitzeu <strong>Representació manipulativa</strong> per visualitzar el repartiment en grups iguals i el residu.</p>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+          <h3 class="font-kids text-base font-bold text-indigo-900 mb-1.5">🖨️ Generador de fitxes A4</h3>
+          <p class="text-xs sm:text-sm text-indigo-950/90">Des del botó <strong>Fitxes</strong> podeu crear fulls imprimibles en A4 (o PDF) combinant operacions de <em>Restes parcials</em>, <em>Tradicional</em> i <em>Aranya</em>, amb nivell propi per a cada model, opció de quadres, exemple resolt, blanc i negre i full de solucions automàtic.</p>
+        </div>
+
+        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+          <h3 class="font-kids text-base font-bold text-amber-900">📌 Aspectes a tenir en compte</h3>
+          <div class="space-y-2 text-xs sm:text-sm text-slate-800">
+            <div>
+              <strong class="text-amber-900">Entendre conceptualment la divisió a primària:</strong>
+              <ul class="list-disc list-inside ml-3 mt-1 space-y-0.5 text-slate-700">
+                <li><strong>Repartiment equitatiu</strong> (<em>Quant toca a cadascú?</em>)</li>
+                <li><strong>Agrupament</strong> (<em>Quants grups puc fer?</em>)</li>
+                <li>També altres models: <strong>distribució rectangular / àrea</strong>, <strong>proporcionalitat</strong> (<em>Quin és el valor d'una unitat?</em>) i <strong>escala inversa</strong> (<em>mida original</em>).</li>
+              </ul>
+            </div>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 list-disc list-inside text-slate-700 pt-1">
+              <li>Treball específic de <strong>càlcul mental</strong>.</li>
+              <li><strong>Comprensió de l'operació</strong> i de les seves propietats.</li>
+              <li>Entendre la <strong>relació entre la multiplicació i la divisió</strong>.</li>
+              <li>Partir de la <strong>manipulació</strong>.</li>
+              <li><strong>Representació gràfica</strong>.</li>
+              <li><strong>Salts a la recta numèrica</strong>.</li>
+              <li><strong>Automatitzar les operacions</strong>.</li>
+              <li><strong>Flexibilitat en les estratègies</strong>.</li>
+              <li><strong>Estimació i comprovació</strong>.</li>
+              <li><strong>Construcció de les taules amb comprensió</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+          <h3 class="font-kids text-base font-bold text-emerald-900 mb-2">Com fer el pas del Model 1 (Restes parcials) al Model 2 (Tradicional)?</h3>
+          <ol class="list-decimal list-inside space-y-1.5 text-emerald-950/90 text-xs sm:text-sm">
+            <li><strong>Partiu de les restes parcials (M1):</strong> Deixeu que l'alumnat triï multiplicacions senzilles i anoti el producte i la resta. Poseu l'èmfasi en la frase <em>"quants grups de [divisor] puc treure d'aquí?"</em>.</li>
+            <li><strong>Afineu les estimacions:</strong> Animeu-los progressivament a triar el múltiple més gran possible a cada pas. Quan a M1 només queden dues o tres restes, l'estructura ja s'assembla molt al càlcul tradicional.</li>
+            <li><strong>Utilitzeu la vista «Comparar: M1 + M2»:</strong> Mostreu els dos models en paral·lel pas a pas. Feu notar que la columna de la dreta de M1 és la suma desplegada de les xifres que a M2 escrivim directament al quocient, i que les restes finals coincideixen sempre.</li>
+            <li><strong>Recorreu a l'Aranya (M3) quan calgui:</strong> Si un alumne perd el sentit del que fa o confon dividend i divisor, torneu momentàniament al <em>Model 3: Aranya (alternatiu)</em> per reconstruir visualment la situació de repartiment.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end shrink-0">
+        <button onclick="toggleTeacherModal()" class="px-5 py-1.5 rounded-xl bg-purple-600 text-white font-kids font-bold text-sm hover:bg-purple-700 transition cursor-pointer shadow-sm">Entesos, tancar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Aviso quan ens passem al triar nombre (Model 1) -->
+  <div id="partialErrorModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border-4 border-red-300 max-w-md w-full p-5 sm:p-6 flex flex-col items-center text-center gap-3 step-reveal">
+      <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-3xl shadow-xs">⚠️</div>
+      <h3 id="partialErrorTitle" class="font-kids text-xl sm:text-2xl font-bold text-red-700 leading-tight">Ui! Ens passem!</h3>
+      <p id="partialErrorMsg" class="text-sm sm:text-base text-slate-700 font-medium leading-relaxed"></p>
+      <button onclick="closePartialErrorModal()" class="mt-1 px-6 py-2 rounded-2xl bg-red-600 text-white font-kids font-bold text-base hover:bg-red-700 shadow-sm transition cursor-pointer">D'acord, ho torno a provar</button>
+    </div>
+  </div>
+
+  <script>
+    const LEVELS_1 = [
+      { id: 'n1', label: '1: Taules (ex)', title: 'Taules exactes (sense residu)' },
+      { id: 'n2', label: '2: Taules (r)', title: 'Taules amb residu' },
+      { id: 'n3', label: '3: 2÷1 (ex)', title: '2 xifres ÷ 1 xifra exacta' },
+      { id: 'n4', label: '4: 2÷1 (r)', title: '2 xifres ÷ 1 xifra amb residu' },
+      { id: 'n5', label: '5: 3÷1 (ex)', title: '3 xifres ÷ 1 xifra exacta' },
+      { id: 'n6', label: '6: 3÷1 (r)', title: '3 xifres ÷ 1 xifra amb residu' },
+      { id: 'n7', label: '7: Zeros', title: 'Zeros al quocient' },
+      { id: 'n8', label: '8: 4÷1 (UM)', title: '4 xifres ÷ 1 xifra (U. Miler)' }
+    ];
+
+    const LEVELS_2 = [
+      { id: 'd2_n1', label: '1: Desena (ex)', title: 'Divisor desena exacta (10, 20...) sense residu' },
+      { id: 'd2_n2', label: '2: Desena (r)', title: 'Divisor desena exacta (10, 20...) amb residu' },
+      { id: 'd2_n3', label: '3: 2÷2 (ex)', title: '2 xifres ÷ 2 xifres exacta' },
+      { id: 'd2_n4', label: '4: 2÷2 (r)', title: '2 xifres ÷ 2 xifres amb residu' },
+      { id: 'd2_n5', label: '5: 3÷2 (ex)', title: '3 xifres ÷ 2 xifres exacta' },
+      { id: 'd2_n6', label: '6: 3÷2 (r)', title: '3 xifres ÷ 2 xifres amb residu' },
+      { id: 'd2_n7', label: '7: Zeros', title: 'Zeros al quocient' },
+      { id: 'd2_n8', label: '8: 4÷2 (UM)', title: '4 xifres ÷ 2 xifres (U. Miler)' }
+    ];
+
+    const _scaleCache = new Map();
+    function getStableScaleKey(id) {
+      return `${id}|${state.model}|${state.dividend}|${state.divisor}|${window.innerWidth}x${window.innerHeight}`;
+    }
+    function clearScaleCache() { _scaleCache.clear(); }
+
+    const state = {
+      model: 1,
+      divDigits: 1,
+      level: 'n4',
+      dividend: 37,
+      divisor: 3,
+      currentStep: 0,
+      maxSteps: 4,
+      colorScheme: 'classic',
+      showCompareDetails: true,
+      partialRounds: [],
+      partialSubDone: [],
+      partialInputError: '',
+      showChooser: false,
+      showEstExact: false,
+      estChosen: null,
+      manipMode: 'base10'
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.addEventListener('resize', () => {
+        clearScaleCache();
+        if (state.model === 4) requestAnimationFrame(() => fitComparePanels());
+        else render();
+        const ws = document.getElementById('worksheetModal');
+        if (ws && !ws.classList.contains('hidden')) requestAnimationFrame(fitWorksheetPages);
+      });
+      renderLevelsUI();
+      render();
+    });
+
+    function setColorScheme(scheme) {
+      state.colorScheme = scheme;
+      const body = document.getElementById('appBody');
+      const legend = document.getElementById('colorLegend');
+      body.classList.remove('color-mode', 'base10-mode', 'mono-mode');
+      if (scheme === 'classic') {
+        body.classList.add('color-mode');
+        legend.classList.remove('hidden');
+        document.getElementById('hdrUM').className = 'px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-300';
+        document.getElementById('hdrC').className = 'px-1.5 py-0.5 rounded bg-green-100 text-green-700 border border-green-300';
+        document.getElementById('hdrD').className = 'px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-300';
+        document.getElementById('hdrU').className = 'px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 border border-blue-300';
+        document.getElementById('dotUM').className = 'w-2 h-2 rounded-full bg-purple-600 inline-block';
+        document.getElementById('dotC').className = 'w-2 h-2 rounded-full bg-green-600 inline-block';
+        document.getElementById('dotD').className = 'w-2 h-2 rounded-full bg-red-600 inline-block';
+        document.getElementById('dotU').className = 'w-2 h-2 rounded-full bg-blue-600 inline-block';
+      } else if (scheme === 'base10') {
+        body.classList.add('base10-mode');
+        legend.classList.remove('hidden');
+        document.getElementById('hdrUM').className = 'px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-300';
+        document.getElementById('hdrC').className = 'px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 border border-blue-300';
+        document.getElementById('hdrD').className = 'px-1.5 py-0.5 rounded bg-green-100 text-green-700 border border-green-300';
+        document.getElementById('hdrU').className = 'px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-600 border border-yellow-300';
+        document.getElementById('dotUM').className = 'w-2 h-2 rounded-full bg-red-600 inline-block';
+        document.getElementById('dotC').className = 'w-2 h-2 rounded-full bg-blue-600 inline-block';
+        document.getElementById('dotD').className = 'w-2 h-2 rounded-full bg-green-600 inline-block';
+        document.getElementById('dotU').className = 'w-2 h-2 rounded-full bg-yellow-400 inline-block';
+      } else {
+        body.classList.add('mono-mode');
+        legend.classList.add('hidden');
+        document.getElementById('hdrUM').className = 'px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 border border-slate-300';
+        document.getElementById('hdrC').className = 'px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 border border-slate-300';
+        document.getElementById('hdrD').className = 'px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 border border-slate-300';
+        document.getElementById('hdrU').className = 'px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 border border-slate-300';
+      }
+      ['classic', 'base10', 'mono'].forEach(s => {
+        const btn = document.getElementById(`cs-${s}`);
+        if (!btn) return;
+        btn.className = s === scheme
+          ? 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-[#5bb5b0] text-[#0f172a] transition cursor-pointer'
+          : 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition cursor-pointer';
+      });
+      render();
+    }
+
+    function syncDivisorButtonsUI() {
+      const b1 = document.getElementById('btnDiv1'), b2 = document.getElementById('btnDiv2');
+      if (state.divDigits === 1) {
+        b1.className = "px-2 py-0.5 rounded-md text-[10px] font-bold border border-purple-600 bg-purple-600 text-white transition cursor-pointer whitespace-nowrap";
+        b2.className = "px-2 py-0.5 rounded-md text-[10px] font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap";
+      } else {
+        b2.className = "px-2 py-0.5 rounded-md text-[10px] font-bold border border-purple-600 bg-purple-600 text-white transition cursor-pointer whitespace-nowrap";
+        b1.className = "px-2 py-0.5 rounded-md text-[10px] font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap";
+      }
+    }
+
+    function setDivisorDigits(digits) {
+      state.divDigits = digits;
+      syncDivisorButtonsUI();
+      state.level = digits === 1 ? 'n4' : 'd2_n5';
+      renderLevelsUI();
+      generateRandom();
+    }
+
+    function renderLevelsUI() {
+      const list = state.divDigits === 1 ? LEVELS_1 : LEVELS_2;
+      const container = document.getElementById('levelsContainer');
+      container.innerHTML = list.map(l => `
+        <button onclick="setLevel('${l.id}')" id="lvl-${l.id}" title="${l.title}" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border ${state.level === l.id ? 'border-2 border-purple-600 bg-purple-50 text-purple-800' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'} transition cursor-pointer whitespace-nowrap">${l.label}</button>
+      `).join('');
+    }
+
+    function setModel(modelNum) {
+      state.model = modelNum;
+      state.currentStep = 0;
+      state.partialRounds = [];
+      state.partialSubDone = [];
+      state.partialInputError = '';
+      clearScaleCache();
+      const base = "flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl font-kids text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer";
+      const activeClass = `${base} bg-purple-600 text-white border-purple-600 shadow-sm`;
+      const inactiveClass = `${base} bg-white text-slate-700 border-slate-200 hover:bg-slate-50`;
+      [1, 2, 3, 4].forEach(num => {
+        const btn = document.getElementById(`btnModel${num}`), cont = document.getElementById(`model${num}Container`);
+        if (num === modelNum) { btn.className = activeClass; cont.classList.remove('hidden'); cont.classList.add('flex'); }
+        else { btn.className = inactiveClass; cont.classList.add('hidden'); cont.classList.remove('flex'); }
+      });
+      render();
+    }
+
+    function setLevel(lvl) {
+      state.level = lvl;
+      renderLevelsUI();
+      generateRandom();
+    }
+
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function getRandomPairForLevel(lvl) {
+      let D, d;
+      switch (lvl) {
+        case 'n1': { d = randInt(2, 9); D = d * randInt(2, 9); break; }
+        case 'n2': { d = randInt(3, 9); D = d * randInt(2, 9) + randInt(1, d - 1); break; }
+        case 'n3': { d = randInt(2, 6); D = d * randInt(11, 24); break; }
+        case 'n4': { d = randInt(2, 7); D = d * randInt(11, 18) + randInt(1, d - 1); break; }
+        case 'n5': { d = randInt(2, 6); D = d * randInt(25, 110); break; }
+        case 'n6': { d = randInt(3, 8); D = d * randInt(25, 95) + randInt(1, d - 1); break; }
+        case 'n7': { d = randInt(2, 6); const c = randInt(1, 3), u = randInt(1, 8); D = d * (c * 100 + u) + (Math.random() < 0.5 ? 0 : randInt(1, d - 1)); break; }
+        case 'n8': { d = randInt(3, 8); D = d * randInt(210, 620) + (Math.random() < 0.5 ? 0 : randInt(1, d - 1)); break; }
+        case 'd2_n1': { d = randInt(1, 6) * 10; D = d * randInt(3, 18); break; }
+        case 'd2_n2': { d = randInt(1, 6) * 10; D = d * randInt(3, 18) + randInt(1, d - 1); break; }
+        case 'd2_n3': { d = randInt(11, 28); D = d * randInt(2, Math.min(4, Math.floor(99 / d))); break; }
+        case 'd2_n4': { d = randInt(11, 28); const qm = Math.max(2, Math.floor(98 / d)); D = d * randInt(2, qm) + randInt(1, d - 1); if (D > 99) D = d * 2 + randInt(1, d - 1); break; }
+        case 'd2_n5': { d = randInt(11, 35); D = d * randInt(11, 26); break; }
+        case 'd2_n6': { d = randInt(12, 45); D = d * randInt(11, 21) + randInt(1, d - 1); break; }
+        case 'd2_n7': { d = randInt(12, 32); const c = randInt(1, 2), u = randInt(1, 8); D = d * (c * 100 + u) + randInt(0, d - 1); break; }
+        case 'd2_n8': default: { d = randInt(12, 48); D = d * randInt(45, 160) + randInt(0, d - 1); break; }
+      }
+      return { D, d };
+    }
+
+    function generateRandom() {
+      const { D, d } = getRandomPairForLevel(state.level);
+      state.dividend = D; state.divisor = d; state.currentStep = 0; state.partialRounds = []; state.partialSubDone = []; state.partialInputError = ''; clearScaleCache(); document.getElementById('customForm').classList.add('hidden'); render();
+    }
+
+    function toggleTeacherModal() {
+      const m = document.getElementById('teacherModal');
+      if (m) m.classList.toggle('hidden');
+    }
+
+    // --- MODE ESTIMACIÓ ---
+    let _estStep = 0;
+    function roundToLeadingOrder(n) {
+      if (n < 10) return n;
+      const pow = Math.pow(10, String(n).length - 1);
+      return Math.round(n / pow) * pow;
+    }
+
+    function getOrderLabel(n) {
+      if (n < 10) return 'unitat';
+      if (n < 100) return 'desena';
+      if (n < 1000) return 'centena';
+      return 'unitat de miler';
+    }
+
+    function getEstRoundStep(q) {
+      if (q >= 500) return 100;
+      if (q >= 100) return 20;
+      if (q >= 50) return 10;
+      if (q >= 15) return 5;
+      return 2;
+    }
+
+    function buildEstOptions(D, d) {
+      const realQ = Math.floor(D / d);
+      const step = getEstRoundStep(realQ);
+      const best = Math.max(0, Math.round(realQ / step) * step);
+      let start = best - step * 2;
+      if (start < 0) start = 0;
+      const opts = [];
+      for (let i = 0; i < 5; i++) opts.push(start + i * step);
+      return { opts, best, realQ, step };
+    }
+
+    function toggleEstimationModal() {
+      const m = document.getElementById('estimationModal');
+      if (!m) return;
+      const willOpen = m.classList.contains('hidden');
+      if (willOpen) {
+        state.showEstExact = false;
+        state.estChosen = null;
+        _estStep = 0;
+        renderEstimationContent();
+      }
+      m.classList.toggle('hidden');
+    }
+
+    function checkEstimationChoice(chosen, best, realQ) {
+      state.estChosen = { chosen, best, realQ };
+      renderEstimationContent();
+    }
+
+    function setEstStep(st) {
+      _estStep = st;
+      if (st >= 3) state.showEstExact = true;
+      renderEstimationContent();
+    }
+
+    function toggleEstExact() {
+      state.showEstExact = !state.showEstExact;
+      _estStep = state.showEstExact ? 3 : 2;
+      renderEstimationContent();
+    }
+
+    function renderEstimationContent() {
+      const D = state.dividend, d = state.divisor;
+      const exactQ = Math.floor(D / d), rem = D % d;
+      const rD = roundToLeadingOrder(D), rd = d >= 10 ? roundToLeadingOrder(d) : d;
+      const est = Math.round(rD / rd);
+      const diff = Math.abs(exactQ - est);
+      const btn = document.getElementById('btnEstExact');
+      if (btn) btn.textContent = state.showEstExact ? '🙈 Amagar resultat exacte' : '👁️ Veure resultat exacte';
+
+      const diffDir = exactQ === est ? 'exacta' : (est > exactQ ? 'una mica més alta' : 'una mica més baixa');
+      const container = document.getElementById('estimationContent');
+      if (_estStep === 0) {
+        const { opts, best, realQ } = buildEstOptions(D, d);
+        const fbHtml = state.estChosen
+          ? (state.estChosen.chosen === state.estChosen.best
+            ? `<div class="step-reveal p-3 rounded-2xl text-sm font-semibold border bg-emerald-50 border-emerald-300 text-emerald-900">
+                 🎉 <strong>Molt ben estimat!</strong> El quocient s'apropa molt a <strong>${fmtNum(state.estChosen.best)}</strong> (la divisió exacta dona <strong>${fmtNum(state.estChosen.realQ)}</strong>${rem > 0 ? ` i residu <strong>${rem}</strong>` : ''}).
+               </div>`
+            : `<div class="step-reveal p-3 rounded-2xl text-sm font-semibold border bg-amber-50 border-amber-300 text-amber-900">
+                 💡 <strong>Quasi!</strong> L'opció més propera era <strong>≈ ${fmtNum(state.estChosen.best)}</strong>. Ara pots veure el pas a pas per comprovar-ho!
+               </div>`)
+          : '';
+        container.innerHTML = `
+          <div class="text-center space-y-4">
+            <p class="text-sm text-slate-600 font-medium">Més o menys, quin creus que serà el quocient d'aquesta divisió?</p>
+            <div class="font-kids text-4xl font-bold text-slate-800 bg-slate-50 border-2 border-slate-200 rounded-2xl py-3">
+              ${formatColoredNumber(D)} <span class="text-slate-400">:</span> ${formatColoredNumber(d)} ≈ ?
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              ${opts.map(val => {
+                const isChosen = state.estChosen && state.estChosen.chosen === val;
+                const isCorrect = state.estChosen && val === best;
+                const cls = isCorrect
+                  ? 'border-emerald-500 bg-emerald-100 text-emerald-900 ring-2 ring-emerald-300'
+                  : (isChosen
+                    ? 'border-amber-500 bg-amber-100 text-amber-900'
+                    : 'border-sky-200 bg-sky-50 hover:bg-sky-100 hover:border-sky-400 text-sky-900');
+                return `<button onclick="checkEstimationChoice(${val}, ${best}, ${realQ})" class="py-3 px-2 rounded-2xl border-2 ${cls} font-kids text-lg sm:text-xl font-bold transition cursor-pointer shadow-xs">≈ ${fmtNum(val)}</button>`;
+              }).join('')}
+            </div>
+            ${fbHtml}
+            <div class="pt-1 flex justify-center">
+              <button onclick="setEstStep(1)" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-kids font-bold text-sm hover:bg-sky-700 transition cursor-pointer shadow-sm">
+                Veure explicació pas a pas ➡️
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Divisió original</div>
+          <div class="font-kids text-3xl sm:text-4xl font-bold text-slate-800">${formatColoredNumber(D)} : ${formatColoredNumber(d)}</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <button onclick="setEstStep(0)" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${_estStep === 0 ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-500'}">0. Triar (5 opcions)</button>
+          <button onclick="setEstStep(1)" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${_estStep >= 1 ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-500'}">1. Arrodonim</button>
+          <button onclick="setEstStep(2)" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${_estStep >= 2 ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-500'}">2. Estimació</button>
+          <button onclick="setEstStep(3)" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${state.showEstExact ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'}">3. Comprovació</button>
+        </div>
+
+        <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 space-y-2 text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Pas 1: Arrodonim el dividend a la ${getOrderLabel(D)} més propera</div>
+          <div class="flex flex-wrap items-center justify-center gap-3 font-kids text-2xl sm:text-3xl font-bold">
+            <span class="px-3 py-1 rounded-xl bg-white border-2 border-sky-300 text-sky-900">${fmtNum(D)} <span class="text-sky-500">→</span> ${fmtNum(rD)}</span>
+            <span class="text-slate-400">:</span>
+            <span class="px-3 py-1 rounded-xl bg-white border-2 border-sky-300 text-sky-900">${fmtNum(d)}${d >= 10 ? ` <span class="text-sky-500">→</span> ${fmtNum(rd)}` : ''}</span>
+          </div>
+          <p class="text-xs text-sky-800/90">Utilitzem nombres fàcils de dividir mentalment per saber aproximadament quin quocient obtindrem.</p>
+        </div>
+
+        ${_estStep >= 2 ? `
+          <div class="step-reveal bg-sky-100 border-2 border-sky-400 rounded-2xl p-4 text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-1">Pas 2: Quocient estimat</div>
+            <div class="font-kids text-3xl sm:text-4xl font-bold text-sky-950">${fmtNum(rD)} : ${fmtNum(rd)} ≈ ${fmtNum(est)}</div>
+          </div>
+        ` : `
+          <div class="text-center">
+            <button onclick="setEstStep(2)" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-kids font-bold text-sm hover:bg-sky-700 transition cursor-pointer shadow-sm">Mostra l'estimació ➡️</button>
+          </div>
+        `}
+
+        ${state.showEstExact ? `
+          <div class="step-reveal bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 text-center space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Pas 3: Comparem amb el resultat exacte</div>
+            <div class="flex flex-wrap items-center justify-center gap-3 font-kids text-xl sm:text-2xl font-bold mt-1">
+              <span class="px-3 py-1 rounded-xl bg-white border border-sky-300 text-sky-900">Estimat: ${fmtNum(est)}</span>
+              <span class="px-3 py-1 rounded-xl bg-white border border-emerald-400 text-emerald-900">Exacte: ${fmtNum(exactQ)} (R: ${rem})</span>
+              <span class="px-3 py-1 rounded-xl bg-white border border-amber-300 text-amber-900">Diferència: ${fmtNum(diff)}</span>
+            </div>
+            <p class="text-xs text-emerald-800 pt-1">L'estimació és <strong>${diffDir}</strong> que el quocient real (${fmtNum(exactQ)}).</p>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // --- REPRESENTACIÓ MANIPULATIVA (Base 10 i Cuisenaire) ---
+    function toggleManipulativeModal() {
+      const m = document.getElementById('manipulativeModal');
+      if (!m) return;
+      if (m.classList.contains('hidden')) renderManipulativeContent();
+      m.classList.toggle('hidden');
+    }
+
+    function setManipMode(mode) {
+      state.manipMode = mode;
+      const b10 = document.getElementById('btnManipBase10');
+      const bc = document.getElementById('btnManipCuis');
+      if (mode === 'base10') {
+        b10.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-emerald-600 text-white border border-emerald-700 cursor-pointer';
+        bc.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer';
+      } else {
+        bc.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-emerald-600 text-white border border-emerald-700 cursor-pointer';
+        b10.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer';
+      }
+      renderManipulativeContent();
+    }
+
+    function renderManipulativeContent() {
+      const D = state.dividend, d = state.divisor, q = Math.floor(D / d), r = D % d;
+      const container = document.getElementById('manipulativeContent');
+      const lbl = document.getElementById('manipSummaryLabel');
+      lbl.textContent = `${fmtNum(D)} : ${d} = ${fmtNum(q)} (R: ${r})`;
+
+      if (d > 12 || q > 399) {
+        container.innerHTML = `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center max-w-lg mx-auto">
+            <div class="text-3xl mb-2">🧱</div>
+            <h3 class="font-kids text-lg font-bold text-amber-900 mb-1">Aquesta divisió és massa gran per dibuixar tots els grups</h3>
+            <p class="text-xs sm:text-sm text-amber-900/90">Els blocs Base 10 i les regletes Cuisenaire són ideals per als nivells inicials (fins a divisor <strong>12</strong> i quocient <strong>399</strong>). Prova una divisió més petita o fes servir el <strong>Model 1 (Restes parcials)</strong>!</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.manipMode === 'base10') {
+        const c = Math.floor(q / 100), dec = Math.floor((q % 100) / 10), u = q % 10;
+        let groupsHTML = '';
+        for (let g = 0; g < d; g++) {
+          let blocks = '';
+          for (let i = 0; i < c; i++) blocks += `<div title="100" class="w-8 h-8 rounded bg-blue-500 border border-blue-700 shadow-xs"></div>`;
+          for (let i = 0; i < dec; i++) blocks += `<div title="10" class="w-2.5 h-8 rounded-xs bg-emerald-500 border border-emerald-700 shadow-xs"></div>`;
+          for (let i = 0; i < u; i++) blocks += `<div title="1" class="w-2.5 h-2.5 rounded-xs bg-yellow-400 border border-yellow-600 shadow-xs"></div>`;
+          groupsHTML += `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex flex-col items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase text-slate-400">Grup ${g + 1} (${q})</span>
+              <div class="flex flex-wrap items-end justify-center gap-1">${blocks}</div>
+            </div>`;
+        }
+        const remHTML = r > 0 ? `<div class="mt-3 bg-amber-50 border border-amber-300 rounded-xl p-2.5 flex items-center justify-center gap-2"><span class="text-xs font-bold text-amber-900">Residu (${r}):</span>${'<div class="w-2.5 h-2.5 rounded-xs bg-yellow-400 border border-yellow-600 shadow-xs"></div>'.repeat(Math.min(r, 20))}</div>` : '';
+        container.innerHTML = `
+          <div class="text-center mb-4">
+            <p class="text-sm font-semibold text-slate-600">Repartim <strong>${fmtNum(D)}</strong> en <strong>${d} grups iguals</strong> de <strong>${fmtNum(q)}</strong> blocs Base 10 (blaus = centenes, verds = desenes, grocs = unitats).</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">${groupsHTML}</div>
+          ${remHTML}
+          <div class="mt-4 bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-center font-kids text-lg font-bold text-emerald-900">
+            ${fmtNum(D)} : ${d} = ${fmtNum(q)} ${r > 0 ? `(Residu: ${r})` : '(Exacta)'}
+          </div>
+        `;
+      } else {
+        const cuisColors = {
+          1: { bg: '#f8fafc', border: '#94a3b8', text: '#0f172a' },
+          2: { bg: '#ef4444', border: '#b91c1c', text: '#fff' },
+          3: { bg: '#84cc16', border: '#4d7c0f', text: '#fff' },
+          4: { bg: '#ec4899', border: '#be185d', text: '#fff' },
+          5: { bg: '#facc15', border: '#ca8a04', text: '#0f172a' },
+          6: { bg: '#15803d', border: '#14532d', text: '#fff' },
+          7: { bg: '#1e293b', border: '#0f172a', text: '#fff' },
+          8: { bg: '#92400e', border: '#78350f', text: '#fff' },
+          9: { bg: '#2563eb', border: '#1d4ed8', text: '#fff' },
+          10: { bg: '#f97316', border: '#c2410c', text: '#fff' }
+        };
+        if (q > 10) {
+          container.innerHTML = `
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center max-w-lg mx-auto">
+              <div class="text-3xl mb-2">📏</div>
+              <h3 class="font-kids text-lg font-bold text-amber-900 mb-1">Les regletes Cuisenaire van de l'1 al 10</h3>
+              <p class="text-xs sm:text-sm text-amber-900/90">El quocient és <strong>${q}</strong>. Per representar nombres més grans que 10 fes servir la pestanya de <strong>Blocs Base 10</strong> o canvia al nivell 1 o 2 (taules).</p>
+            </div>`;
+          return;
+        }
+        const col = cuisColors[q] || cuisColors[1];
+        const totalUnits = D;
+        const unitSegs = (val, bg, border, text) => {
+          let segs = '';
+          for (let i = 0; i < val; i++) {
+            segs += `<div class="flex-1 h-full border-r last:border-r-0 border-white/25"></div>`;
+          }
+          return `<div class="relative h-9 sm:h-10 rounded-lg border-2 flex items-center overflow-hidden shadow-xs" style="width:${(val / totalUnits) * 100}%; background:${bg}; border-color:${border}; color:${text};">
+            <div class="absolute inset-0 flex pointer-events-none">${segs}</div>
+            <span class="relative z-10 w-full text-center font-kids font-bold text-sm sm:text-base drop-shadow-xs">${val}</span>
+          </div>`;
+        };
+
+        // Barra superior representant el total (D) en blocs de 10 + unitats si > 10
+        let topBarHTML = '';
+        let remTop = D;
+        while (remTop > 0) {
+          const chunk = Math.min(10, remTop);
+          const cCol = cuisColors[chunk] || cuisColors[1];
+          topBarHTML += unitSegs(chunk, cCol.bg, cCol.border, cCol.text);
+          remTop -= chunk;
+        }
+
+        // Barra inferior: d regletes iguals de valor q posades una al costat de l'altra sota el total (i el residu r si n'hi ha)
+        let bottomBarHTML = '';
+        for (let g = 0; g < d; g++) {
+          bottomBarHTML += unitSegs(q, col.bg, col.border, col.text);
+        }
+        if (r > 0) {
+          const rSegs = Array.from({ length: r }, () => `<div class="flex-1 h-full border-r last:border-r-0 border-amber-900/15"></div>`).join('');
+          bottomBarHTML += `<div class="relative h-9 sm:h-10 rounded-lg border-2 border-dashed border-amber-500 flex items-center overflow-hidden shadow-xs" style="width:${(r / totalUnits) * 100}%; background:#fef3c7; color:#92400e;" title="Residu: ${r}">
+            <div class="absolute inset-0 flex pointer-events-none">${rSegs}</div>
+            <span class="relative z-10 w-full text-center font-kids font-bold text-sm sm:text-base drop-shadow-xs">R:${r}</span>
+          </div>`;
+        }
+
+        const labelText = d === 2
+          ? `Si partim <strong>${fmtNum(D)}</strong> per la <strong>meitat</strong> (2 parts iguals), cada regleta val <strong>${q}</strong>${r > 0 ? ` i en sobren <strong>${r}</strong>` : ''}.`
+          : `Comparem el total (<strong>${fmtNum(D)}</strong>) a dalt amb <strong>${d} regletes iguals</strong> de valor <strong>${q}</strong> a sota${r > 0 ? ` + residu <strong>${r}</strong>` : ''}.`;
+
+        container.innerHTML = `
+          <div class="text-center mb-4">
+            <p class="text-sm font-semibold text-slate-600">${labelText}</p>
+          </div>
+          <div class="max-w-2xl mx-auto space-y-2 py-2 px-1">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total (${fmtNum(D)})</div>
+              <div class="w-full flex items-center gap-0.5 bg-slate-100 p-1 rounded-xl border border-slate-200">${topBarHTML}</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Repartit en ${d} parts iguals ${r > 0 ? `+ residu (${r})` : ''}</div>
+              <div class="w-full flex items-center gap-0.5 bg-emerald-50/70 p-1 rounded-xl border border-emerald-200">${bottomBarHTML}</div>
+            </div>
+          </div>
+          <div class="mt-4 bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-center font-kids text-lg font-bold text-emerald-900">
+            ${fmtNum(D)} : ${d} = ${fmtNum(q)} ${r > 0 ? `(Residu: ${r})` : '(Exacta)'}
+          </div>
+        `;
+      }
+    }
+
+    // --- GENERADOR DE FITXES A4 ---
+    let _wsInitialized = false;
+    let _wsCurrentOps = [];
+
+    const WS_LEVEL_OPTIONS = [
+      ...LEVELS_1.map(l => [l.id, `1x · ${l.label}`]),
+      ...LEVELS_2.map(l => [l.id, `2x · ${l.label}`])
+    ];
+
+    function initWorksheetControls() {
+      if (_wsInitialized) return;
+      _wsInitialized = true;
+      document.querySelectorAll('.ws-level-select').forEach(sel => {
+        sel.innerHTML = WS_LEVEL_OPTIONS.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
+        sel.value = state.level;
+      });
+      document.querySelectorAll('.ws-count-select').forEach(sel => {
+        sel.innerHTML = Array.from({ length: 13 }, (_, i) => `<option value="${i}">${i}</option>`).join('');
+        sel.value = '0';
+      });
+    }
+
+    function clearWorksheetCounts() {
+      document.querySelectorAll('.ws-count-select').forEach(sel => { sel.value = '0'; });
+      ['wsM1Ex', 'wsM2Ex', 'wsM3Ex'].forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+      generateWorksheet();
+    }
+
+    function wsFmtNum(num, isBW) {
+      if (isBW) return fmtNum(num);
+      const str = String(Math.abs(Math.trunc(Number(num) || 0)));
+      const mapClassic = { um: '#9333ea', c: '#16a34a', d: '#dc2626', u: '#2563eb' };
+      const mapBase10  = { um: '#dc2626', c: '#2563eb', d: '#16a34a', u: '#ca8a04' };
+      const m = state.colorScheme === 'base10' ? mapBase10 : mapClassic;
+      const len = str.length;
+      if (len === 1) return `<span style="color:${m.u}">${str[0]}</span>`;
+      if (len === 2) return `<span style="color:${m.d}">${str[0]}</span><span style="color:${m.u}">${str[1]}</span>`;
+      if (len === 3) return `<span style="color:${m.c}">${str[0]}</span><span style="color:${m.d}">${str[1]}</span><span style="color:${m.u}">${str[2]}</span>`;
+      const milers = str.slice(0, len - 3);
+      const rest = str.slice(len - 3);
+      return `<span style="color:${m.um}">${milers}</span><span style="color:#94a3b8">.</span><span style="color:${m.c}">${rest[0]}</span><span style="color:${m.d}">${rest[1]}</span><span style="color:${m.u}">${rest[2]}</span>`;
+    }
+
+    function toggleWorksheetModal() {
+      const m = document.getElementById('worksheetModal');
+      if (!m) return;
+      const willOpen = m.classList.contains('hidden');
+      if (willOpen) {
+        initWorksheetControls();
+        if (_wsCurrentOps.length === 0) generateWorksheet();
+      }
+      m.classList.toggle('hidden');
+      if (willOpen) requestAnimationFrame(fitWorksheetPages);
+    }
+
+    function generateWorksheet() {
+      initWorksheetControls();
+      const models = [
+        { key: 'partial', lvlId: 'wsM1Level', cntId: 'wsM1Count', exId: 'wsM1Ex' },
+        { key: 'trad',    lvlId: 'wsM2Level', cntId: 'wsM2Count', exId: 'wsM2Ex' },
+        { key: 'spider',  lvlId: 'wsM3Level', cntId: 'wsM3Count', exId: 'wsM3Ex' }
+      ];
+      const ops = [];
+      models.forEach(m => {
+        const rawCnt = parseInt(document.getElementById(m.cntId).value, 10) || 0;
+        const exChecked = document.getElementById(m.exId) ? document.getElementById(m.exId).checked : false;
+        const totalCnt = rawCnt + (exChecked ? 1 : 0);
+        const lvl = document.getElementById(m.lvlId).value || 'n4';
+        for (let i = 0; i < totalCnt; i++) {
+          const pair = getRandomPairForLevel(lvl);
+          ops.push({ model: m.key, ...pair, q: Math.floor(pair.D / pair.d), r: pair.D % pair.d, modelIdx: i, isEx: exChecked && i === 0 });
+        }
+      });
+      _wsCurrentOps = ops;
+      renderWorksheetFromCurrentOps();
+    }
+
+    function renderWorksheetCard(op, globalIdx, isBW, modelOpts, forceSolved = false, cols = 2) {
+      const { showBoxes, showEx } = modelOpts;
+      const isEx = showEx && op.modelIdx === 0;
+      const isSolved = forceSolved || isEx;
+      const borderCls = isEx ? 'border-amber-400 bg-amber-50/30' : 'border-slate-300 bg-white';
+      const isCompact = cols === 3;
+      const lineColor = isBW ? '#334155' : '#f59e0b';
+      const totalBoxCls = isBW
+        ? 'border-2 border-slate-700 bg-white'
+        : (isSolved ? 'border-2 border-amber-400 bg-amber-50' : 'border-2 border-amber-400 bg-white');
+
+      if (op.model === 'partial') {
+        const rounds = getDivisionRounds(op.D, op.d);
+        let gridRowsHTML = '';
+        if (isSolved) {
+          rounds.forEach((rnd, idx) => {
+            const topDividend = idx === 0 ? op.D : rounds[idx - 1].remaining;
+            if (idx === 0) {
+              gridRowsHTML += `
+                <div></div>
+                <div class="text-right pr-2 py-0.5 whitespace-nowrap">${wsFmtNum(topDividend, isBW)}</div>
+                <div style="background:${lineColor}" class="h-full w-full"></div>
+                <div class="pl-2 py-0.5" style="border-bottom:2px solid ${lineColor}">${wsFmtNum(op.d, isBW)}</div>
+              `;
+            } else {
+              gridRowsHTML += `
+                <div></div>
+                <div class="text-right pr-2 py-0.5 whitespace-nowrap">${wsFmtNum(topDividend, isBW)}</div>
+                <div style="background:${lineColor}" class="h-full w-full"></div>
+                <div class="pl-2 py-0.5"></div>
+              `;
+            }
+            gridRowsHTML += `
+              <div class="text-slate-600 text-center">−</div>
+              <div class="text-right pr-2 py-0.5" style="border-bottom:2px solid ${lineColor}">${wsFmtNum(rnd.totalRound, isBW)}</div>
+              <div style="background:${lineColor}" class="h-full w-full"></div>
+              <div class="pl-2 py-0.5 flex items-center justify-between gap-1.5" style="border-bottom:2px solid ${lineColor}">
+                <span class="whitespace-nowrap">${wsFmtNum(rnd.perLeg, isBW)}</span>
+                <span class="text-slate-600 ${isCompact ? 'text-[9px]' : 'text-[11px]'} whitespace-nowrap">(${fmtNum(rnd.perLeg)}×${op.d}=${fmtNum(rnd.totalRound)})</span>
+              </div>
+            `;
+            if (idx === rounds.length - 1) {
+              gridRowsHTML += `
+                <div></div>
+                <div class="text-right pr-2 py-1 whitespace-nowrap font-bold">${wsFmtNum(rnd.remaining, isBW)}</div>
+                <div style="background:${lineColor}" class="h-full w-full"></div>
+                <div class="pl-2 py-1">
+                  <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg ${totalBoxCls} ${isCompact ? 'text-[10px]' : 'text-xs'} whitespace-nowrap">
+                    <span>${fmtNum(op.D)}:${op.d}=</span>
+                    <strong>${wsFmtNum(op.q, isBW)}</strong>
+                    <span class="ml-0.5">R ${wsFmtNum(op.r, isBW)}</span>
+                  </div>
+                </div>
+              `;
+            }
+          });
+        } else {
+          const blankRows = Math.max(2, Math.min(rounds.length, 4));
+          gridRowsHTML += `
+            <div></div>
+            <div class="text-right pr-2 py-0.5 whitespace-nowrap">${wsFmtNum(op.D, isBW)}</div>
+            <div style="background:${lineColor}" class="h-full w-full"></div>
+            <div class="pl-2 py-0.5" style="border-bottom:2px solid ${lineColor}">${wsFmtNum(op.d, isBW)}</div>
+          `;
+          for (let i = 0; i < blankRows; i++) {
+            gridRowsHTML += `
+              <div class="text-slate-400 text-center">${showBoxes ? '−' : ''}</div>
+              <div class="pr-2 py-1 flex justify-end">${showBoxes ? `<span class="inline-block w-12 h-5 border border-slate-300 rounded bg-white"></span>` : `<span class="inline-block w-12 h-5"></span>`}</div>
+              <div style="background:${lineColor}" class="h-full w-full"></div>
+              <div class="pl-2 py-1 flex items-center gap-1">${showBoxes ? `<span class="inline-block w-8 h-5 border border-slate-300 rounded bg-white"></span>` : `<span class="inline-block w-8 h-5"></span>`}</div>
+            `;
+          }
+          gridRowsHTML += `
+            <div></div>
+            <div class="pr-2 py-1 flex justify-end">${showBoxes ? `<span class="inline-block w-10 h-5 border border-slate-400 rounded bg-white"></span>` : `<span class="inline-block w-10 h-5"></span>`}</div>
+            <div style="background:${lineColor}" class="h-full w-full"></div>
+            <div class="pl-2 py-1 text-[10px] font-bold text-slate-600 flex items-center gap-1">
+              ${showBoxes
+                ? `<span>Q:</span><span class="inline-block w-9 h-5 border border-slate-400 rounded bg-white"></span><span>R:</span><span class="inline-block w-7 h-5 border border-slate-400 rounded bg-white"></span>`
+                : `<span class="inline-block w-16 h-5"></span>`}
+            </div>
+          `;
+        }
+        return `
+          <div class="border ${borderCls} rounded-xl ${isCompact ? 'p-2' : 'p-3'} flex items-center justify-center overflow-hidden h-full">
+            <div class="grid items-stretch font-kids ${isCompact ? 'text-xs' : 'text-sm'} font-bold" style="grid-template-columns: 1rem auto 2.5px auto;">
+              ${gridRowsHTML}
+            </div>
+          </div>`;
+      } else if (op.model === 'trad') {
+        const trad = getTraditionalDivData(op.D, op.d);
+        const numDigits = trad.digits.length;
+        const colW = isCompact ? 'w-5' : 'w-6';
+        const txtCls = isCompact ? 'text-sm' : 'text-lg';
+        const colColors = isBW ? {} : (state.colorScheme === 'base10'
+          ? { 0: '#ca8a04', 1: '#16a34a', 2: '#2563eb', 3: '#dc2626' }
+          : { 0: '#2563eb', 1: '#dc2626', 2: '#16a34a', 3: '#9333ea' });
+
+        const dividendCells = trad.digits.map((dig, idx) => {
+          const placeIdx = numDigits - 1 - idx;
+          const colorStyle = isBW ? '' : `color:${colColors[placeIdx] || '#9333ea'};`;
+          const isFirstHat = (idx < trad.firstTakeLen);
+          let hatClass = '';
+          if (isSolved && isFirstHat) {
+            hatClass = `border-t-2 ${isBW ? 'border-slate-700' : 'border-purple-600'} pt-0.5 `;
+            if (idx === 0) hatClass += 'rounded-tl-md ';
+            if (idx === trad.firstTakeLen - 1) hatClass += 'rounded-tr-md ';
+          }
+          return `<div class="${colW} text-center ${hatClass}" style="${colorStyle}">${dig}</div>`;
+        }).join('');
+
+        let leftRowsHTML = `<div class="flex items-center"><div class="w-4"></div><div class="flex items-center">${dividendCells}</div></div>`;
+        if (isSolved) {
+          trad.blocks.forEach((b, bIdx) => {
+            const prodStr = String(b.prod);
+            const prodStartCol = b.endColIdx - prodStr.length + 1;
+            const prodCells = Array.from({ length: numDigits }, (_, col) => {
+              const pIdx = col - prodStartCol;
+              const isUnder = (col >= prodStartCol && col <= b.endColIdx);
+              return `<div class="${colW} text-center ${isUnder ? 'border-b-2 border-slate-700 pb-0.5' : ''}">${pIdx >= 0 && pIdx < prodStr.length ? prodStr[pIdx] : ''}</div>`;
+            }).join('');
+            leftRowsHTML += `<div class="flex items-center"><div class="w-4 text-center text-slate-600">−</div><div class="flex items-center">${prodCells}</div></div>`;
+
+            const isLast = (bIdx === trad.blocks.length - 1);
+            if (!isLast) {
+              const remStr = String(b.rem).padStart(String(b.currentVal).length, '0');
+              const remStartCol = b.endColIdx - remStr.length + 1;
+              const nextCol = b.endColIdx + 1;
+              const nextRowCells = Array.from({ length: numDigits }, (_, col) => {
+                if (col >= remStartCol && col <= b.endColIdx) return `<div class="${colW} text-center">${remStr[col - remStartCol]}</div>`;
+                if (col === nextCol) return `<div class="${colW} text-center">${b.nextDigit}</div>`;
+                return `<div class="${colW}"></div>`;
+              }).join('');
+              leftRowsHTML += `<div class="flex items-center pt-0.5"><div class="w-4"></div><div class="flex items-center">${nextRowCells}</div></div>`;
+            } else {
+              const remStr = String(b.rem);
+              const remStartCol = b.endColIdx - remStr.length + 1;
+              const finalRemCells = Array.from({ length: numDigits }, (_, col) => {
+                if (col >= remStartCol && col <= b.endColIdx) {
+                  return `<div class="${colW} flex flex-col items-center"><span style="${isBW ? '' : `color:${colColors[2]}`}">${remStr[col - remStartCol]}</span><svg class="w-5 h-2 text-slate-800 -mt-0.5" viewBox="0 0 36 12" fill="none"><path d="M2 2 Q 18 12 34 2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div>`;
+                }
+                return `<div class="${colW}"></div>`;
+              }).join('');
+              leftRowsHTML += `<div class="flex items-start pt-0.5"><div class="w-4"></div><div class="flex items-start">${finalRemCells}</div></div>`;
+            }
+          });
+        } else if (showBoxes) {
+          leftRowsHTML += `<div class="flex items-center mt-1"><div class="w-4"></div><div class="w-full h-20 border border-dashed border-slate-300 rounded-md bg-white"></div></div>`;
+        } else {
+          leftRowsHTML += `<div class="h-20"></div>`;
+        }
+
+        const qDigitsHTML = isSolved
+          ? trad.blocks.map((b, bIdx) => {
+              const qPlace = trad.blocks.length - 1 - bIdx;
+              const colorStyle = isBW ? '' : `color:${colColors[qPlace] || '#2563eb'};`;
+              return `<span style="${colorStyle}">${b.qDigit}</span>`;
+            }).join('')
+          : (showBoxes ? `<span class="inline-block w-12 h-6 border border-slate-300 rounded bg-white"></span>` : '');
+
+        return `
+          <div class="border ${borderCls} rounded-xl ${isCompact ? 'p-2' : 'p-3.5'} flex ${isSolved ? 'items-center' : 'items-start pt-4'} justify-center h-full">
+            <div class="flex items-start justify-center font-kids ${txtCls} font-bold select-none">
+              <div class="flex flex-col">${leftRowsHTML}</div>
+              <div class="flex flex-col ml-1.5">
+                <div class="border-l-[3px] border-b-[3px] border-slate-800 ${isCompact ? 'px-2.5' : 'px-3.5'} py-0.5 text-center min-w-[2.6rem]">${wsFmtNum(op.d, isBW)}</div>
+                <div class="${isCompact ? 'px-2' : 'px-3'} py-1.5 text-center tracking-wider min-h-[2rem] flex items-center justify-center">${qDigitsHTML}</div>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        const rounds = getDivisionRounds(op.D, op.d);
+        const visualCount = Math.min(op.d, 10);
+        const legCols = Array.from({ length: visualCount }, (_, idx) => {
+          const isFirstLeg = (idx === 0);
+          const cells = isSolved
+            ? rounds.map(rnd => `<div class="h-4 flex items-center justify-center font-kids text-[11px] font-bold leading-none">${wsFmtNum(rnd.perLeg, isBW)}</div>`).join('')
+            : `<div class="h-10"></div>`;
+          return `
+            <div class="flex flex-col items-center w-6 shrink-0">
+              <div class="w-0.5 h-2.5 bg-slate-700"></div>
+              <div class="${isFirstLeg && isSolved ? 'border border-slate-700 rounded-md px-0.5 bg-purple-50/60' : ''} w-full flex flex-col items-center">
+                ${cells}
+              </div>
+              ${isFirstLeg && isSolved ? `<div class="w-full border-t-2 border-slate-800 mt-0.5 pt-0.5 text-center font-kids text-xs font-bold">${wsFmtNum(op.q, isBW)}</div>` : ''}
+            </div>`;
+        }).join('');
+
+        const rightSummaryRows = isSolved
+          ? rounds.map((rnd, idx) => {
+              const isLast = (idx === rounds.length - 1);
+              return `<div class="h-4 flex items-center gap-1 font-kids text-[10px] font-bold whitespace-nowrap"><span class="text-slate-500">=</span><span>${wsFmtNum(rnd.totalRound, isBW)}</span><span class="text-slate-400">→</span><span class="${isLast ? 'px-1 rounded-full border border-slate-800 bg-amber-50' : 'underline'}">${wsFmtNum(rnd.remaining, isBW)}</span></div>`;
+            }).join('')
+          : '';
+
+        return `
+          <div class="border ${borderCls} rounded-xl ${isCompact ? 'p-2' : 'p-2.5'} flex flex-col items-center ${isSolved ? 'justify-center' : 'justify-start pt-3'} h-full overflow-hidden">
+            <div class="flex items-start justify-center gap-2">
+              <div class="flex flex-col items-center shrink-0">
+                <div class="flex items-center gap-1.5 font-kids ${isCompact ? 'text-sm' : 'text-base'} font-bold">
+                  <span>${wsFmtNum(op.D, isBW)}</span>
+                  <span class="text-slate-500">:</span>
+                  <span>${wsFmtNum(op.d, isBW)}</span>
+                  ${isSolved ? `<span class="text-slate-500">=</span><span class="px-1.5 rounded ${totalBoxCls} text-xs">${wsFmtNum(op.q, isBW)}</span><span class="text-[10px]">R:${wsFmtNum(op.r, isBW)}</span>` : ''}
+                </div>
+                <div class="w-0.5 h-2.5 bg-slate-700 mt-1"></div>
+                <div class="relative inline-flex flex-col items-center">
+                  <div class="absolute top-0 left-3 right-3 border-t-2 border-slate-700"></div>
+                  <div class="flex items-start justify-center gap-0.5">${legCols}</div>
+                </div>
+                ${op.d > 10 ? `<div class="text-[9px] text-slate-400 mt-0.5">(${op.d} potes en total)</div>` : ''}
+              </div>
+              ${isSolved ? `<div class="flex flex-col pt-9 shrink-0">${rightSummaryRows}</div>` : ''}
+            </div>
+          </div>`;
+      }
+    }
+
+    function renderWorksheetFromCurrentOps() {
+      const area = document.getElementById('worksheetPreviewArea');
+      if (!area) return;
+      if (_wsCurrentOps.length === 0) {
+        area.innerHTML = `<div class="a4-page-wrapper"><div class="a4-page flex flex-col items-center justify-center text-center text-slate-500">
+          <div class="text-5xl mb-3">📝</div>
+          <h3 class="font-kids text-xl font-bold text-slate-700 mb-1">Cap operació seleccionada</h3>
+          <p class="text-sm">Tria quantes operacions vols de cada model (<strong>M1, M2 o M3</strong>) a la barra superior.</p>
+        </div></div>`;
+        requestAnimationFrame(fitWorksheetPages);
+        return;
+      }
+
+      const title = (document.getElementById('wsTitle').value || 'Fitxa de divisions').trim();
+      const perPage = parseInt(document.getElementById('wsPerPage').value, 10) || 8;
+      const cols = parseInt(document.getElementById('wsCols').value, 10) || 2;
+      const isBW = document.getElementById('wsBW').checked;
+      const includeSolutions = document.getElementById('wsIncludeSolutions').checked;
+
+      const modelOptsMap = {
+        partial: { showBoxes: document.getElementById('wsM1Boxes').checked, showEx: document.getElementById('wsM1Ex').checked },
+        trad:    { showBoxes: document.getElementById('wsM2Boxes').checked, showEx: document.getElementById('wsM2Ex').checked },
+        spider:  { showBoxes: false, showEx: document.getElementById('wsM3Ex').checked }
+      };
+
+      const colsClass = cols === 1 ? 'grid-cols-1' : (cols === 3 ? 'grid-cols-3' : 'grid-cols-2');
+      let pagesHTML = '';
+      for (let start = 0; start < _wsCurrentOps.length; start += perPage) {
+        const slice = _wsCurrentOps.slice(start, start + perPage);
+        const cardsHTML = slice.map((op, i) => renderWorksheetCard(op, start + i, isBW, modelOptsMap[op.model], false, cols)).join('');
+        pagesHTML += `
+          <div class="a4-page-wrapper"><div class="a4-page flex flex-col">
+            <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-4">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Institut Escola Feixes · Matemàtiques</div>
+                <h1 class="font-kids text-2xl font-bold text-slate-900">${title}</h1>
+              </div>
+              <div class="text-xs font-semibold text-slate-700 text-left space-y-1 min-w-[160px]">
+                <div>Nom:</div>
+                <div>Data:</div>
+              </div>
+            </div>
+            <div class="grid ${colsClass} gap-3 flex-1 auto-rows-fr">${cardsHTML}</div>
+          </div></div>
+        `;
+      }
+
+      let solutionsPage = '';
+      if (includeSolutions) {
+        for (let start = 0; start < _wsCurrentOps.length; start += perPage) {
+          const slice = _wsCurrentOps.slice(start, start + perPage);
+          const solvedCardsHTML = slice
+            .map((op, i) => renderWorksheetCard(op, start + i, isBW, modelOptsMap[op.model], true, cols))
+            .join('');
+          solutionsPage += `
+            <div class="a4-page-wrapper"><div class="a4-page flex flex-col">
+              <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-4">
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Institut Escola Feixes · Full de correcció</div>
+                  <h1 class="font-kids text-2xl font-bold text-slate-900">Solucions: ${title}</h1>
+                </div>
+                <div class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                  Autocorrecció
+                </div>
+              </div>
+              <div class="grid ${colsClass} gap-3 flex-1 auto-rows-fr">${solvedCardsHTML}</div>
+            </div></div>`;
+        }
+      }
+
+      area.innerHTML = pagesHTML + solutionsPage;
+      requestAnimationFrame(fitWorksheetPages);
+    }
+
+    function fitWorksheetPages() {
+      const area = document.getElementById('worksheetPreviewArea');
+      if (!area) return;
+      const wrappers = area.querySelectorAll('.a4-page-wrapper');
+      if (!wrappers.length) return;
+      const mmToPx = 96 / 25.4;
+      const pageW = 210 * mmToPx;
+      const pageH = 297 * mmToPx;
+      const availW = Math.max(200, area.clientWidth - 28);
+      const availH = Math.max(200, area.clientHeight - 28);
+      const gap = 16;
+      const count = wrappers.length;
+      const cols = Math.min(count, Math.max(1, count));
+      let bestScale = 0.2;
+      for (let c = 1; c <= count; c++) {
+        const r = Math.ceil(count / c);
+        const sW = (availW - gap * (c - 1)) / (c * pageW);
+        const sH = (availH - gap * (r - 1)) / (r * pageH);
+        const s = Math.min(sW, sH, 1.0);
+        if (s > bestScale) bestScale = s;
+      }
+      wrappers.forEach(w => {
+        w.style.width = `${Math.floor(pageW * bestScale)}px`;
+        w.style.height = `${Math.floor(pageH * bestScale)}px`;
+        const page = w.querySelector('.a4-page');
+        if (page) page.style.transform = `scale(${bestScale})`;
+      });
+    }
+
+    function toggleCustomModal() {
+      const form = document.getElementById('customForm'); form.classList.toggle('hidden');
+      document.getElementById('inputNum1').value = state.dividend; document.getElementById('inputNum2').value = state.divisor; document.getElementById('customError').classList.add('hidden');
+    }
+
+    function applyCustomNumbers() {
+      const v1 = parseInt(document.getElementById('inputNum1').value, 10), v2 = parseInt(document.getElementById('inputNum2').value, 10), err = document.getElementById('customError');
+      if (isNaN(v1) || isNaN(v2) || v1 < 2 || v1 > 9999 || v2 < 2 || v2 > 99) { err.textContent = "Introdueix un dividend entre 2 i 9.999 i un divisor entre 2 i 99."; err.classList.remove('hidden'); return; }
+      if (v1 < v2) { err.textContent = "El dividend ha de ser més gran o igual que el divisor."; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden'); state.dividend = v1; state.divisor = v2;
+      state.divDigits = v2 >= 10 ? 2 : 1;
+      syncDivisorButtonsUI();
+      renderLevelsUI();
+      state.currentStep = 0; state.partialRounds = []; state.partialSubDone = []; state.partialInputError = ''; clearScaleCache(); document.getElementById('customForm').classList.add('hidden'); render();
+    }
+
+    function toggleChooser() {
+      state.showChooser = !state.showChooser;
+      state.partialInputError = '';
+      render();
+    }
+
+    function syncChooserButton() {
+      const wrap = document.getElementById('trioJoBtnWrapper');
+      const btn = document.getElementById('btnTrioJo');
+      if (!wrap || !btn) return;
+      if (state.model === 1 || state.model === 3) {
+        wrap.classList.remove('hidden');
+        if (state.showChooser) {
+          btn.className = 'px-3.5 py-2 rounded-xl font-kids text-xs sm:text-sm font-bold bg-purple-600 text-white border-2 border-purple-700 hover:bg-purple-700 shadow-sm transition cursor-pointer flex items-center gap-1.5';
+          btn.innerHTML = '<span>✋</span> Trio jo: ON';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl font-kids text-xs sm:text-sm font-bold bg-white text-purple-800 border-2 border-purple-400 hover:bg-purple-50 shadow-sm transition cursor-pointer flex items-center gap-1.5';
+          btn.innerHTML = '<span>✋</span> Trio jo';
+        }
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function toggleCompareDetails() { state.showCompareDetails = !state.showCompareDetails; render(); }
+
+    function syncCompareDetailsButton() {
+      const wrap = document.getElementById('cmpDetailsBtnWrapper');
+      const btn = document.getElementById('btnCmpDetails');
+      const lbl = document.getElementById('btnCmpDetailsLabel');
+      if (!wrap || !btn || !lbl) return;
+      if (state.model === 4) {
+        wrap.classList.remove('hidden');
+        if (state.showCompareDetails) {
+          btn.className = 'px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-purple-600 text-white border-2 border-purple-700 hover:bg-purple-700 shadow-sm transition cursor-pointer flex items-center gap-1.5';
+          lbl.textContent = 'Més explicacions: ON';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-purple-100 text-purple-900 border-2 border-purple-400 hover:bg-purple-200 shadow-sm transition cursor-pointer flex items-center gap-1.5';
+          lbl.textContent = 'Més explicacions';
+        }
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function getAutoNextMultiple(rem, d) {
+      const scales = [1000, 500, 400, 300, 200, 100, 50, 40, 30, 20, 10, 5, 2, 1];
+      let chosen = 1;
+      for (let sc of scales) {
+        if (sc * d <= rem) { chosen = sc; break; }
+      }
+      if (chosen < 10 && Math.floor(rem / d) > chosen) {
+        chosen = Math.floor(rem / d);
+      }
+      return chosen;
+    }
+
+    function getCurrentPartialRemaining() {
+      if (state.partialRounds.length === 0) return state.dividend;
+      return state.partialRounds[state.partialRounds.length - 1].remaining;
+    }
+
+    function showPartialErrorModal(title, htmlMsg) {
+      state.partialInputError = htmlMsg;
+      const modal = document.getElementById('partialErrorModal');
+      const titleEl = document.getElementById('partialErrorTitle');
+      const msgEl = document.getElementById('partialErrorMsg');
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.innerHTML = htmlMsg;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closePartialErrorModal() {
+      const modal = document.getElementById('partialErrorModal');
+      if (modal) modal.classList.add('hidden');
+      state.partialInputError = '';
+      const inp = document.getElementById('partialCustomInput');
+      if (inp) { inp.focus(); inp.select(); }
+    }
+
+    function addPartialRound(val) {
+      const d = state.divisor;
+      const rem = getCurrentPartialRemaining();
+      const n = parseInt(val, 10);
+      if (isNaN(n) || n <= 0) {
+        showPartialErrorModal('Escriu un nombre', 'Per poder repartir, primer escriu un nombre més gran que 0!');
+        return;
+      }
+      const prod = n * d;
+      if (prod > rem) {
+        showPartialErrorModal(
+          'Ui! Ens passem!',
+          `No en tenim tants! <strong>${fmtNum(n)} × ${d} = ${fmtNum(prod)}</strong>, però només ens queden <strong>${fmtNum(rem)}</strong>.<br><span class="text-xs sm:text-sm text-slate-500 mt-1 inline-block">Prova un nombre més petit!</span>`
+        );
+        return;
+      }
+      state.partialInputError = '';
+      state.partialRounds.push({ perLeg: n, totalRound: prod, remaining: rem - prod });
+      if (state.model === 3) {
+        state.partialSubDone.push(true);
+        state.currentStep = state.partialRounds.length + 1;
+      } else {
+        state.partialSubDone.push(false);
+        state.currentStep = state.partialRounds.length * 2 - 1;
+      }
+      render();
+    }
+
+    function submitCustomPartial() {
+      const inp = document.getElementById('partialCustomInput');
+      if (!inp) return;
+      addPartialRound(inp.value);
+    }
+
+    function proposeAutoPartial() {
+      const rem = getCurrentPartialRemaining();
+      if (rem < state.divisor) return;
+      const chosen = getAutoNextMultiple(rem, state.divisor);
+      addPartialRound(chosen);
+    }
+
+    function nextStep() {
+      if (state.model === 3) {
+        state.partialInputError = '';
+        if (state.currentStep === 0) {
+          state.currentStep = 1;
+          render();
+          return;
+        }
+        const rem = getCurrentPartialRemaining();
+        if (rem >= state.divisor) {
+          proposeAutoPartial();
+          return;
+        }
+        state.currentStep = state.partialRounds.length + 2;
+        render();
+        return;
+      }
+      if (state.model === 1) {
+        state.partialInputError = '';
+        const nRounds = state.partialRounds.length;
+        if (nRounds > 0 && !state.partialSubDone[nRounds - 1]) {
+          state.partialSubDone[nRounds - 1] = true;
+          state.currentStep = nRounds * 2;
+          render();
+          return;
+        }
+        const rem = getCurrentPartialRemaining();
+        if (rem >= state.divisor) {
+          proposeAutoPartial();
+          return;
+        } else {
+          state.currentStep = nRounds * 2 + 1;
+          render();
+          return;
+        }
+      }
+      if (state.currentStep < state.maxSteps) { state.currentStep++; render(); }
+    }
+    function prevStep() {
+      if (state.model === 3) {
+        state.partialInputError = '';
+        const nRounds = state.partialRounds.length;
+        if (state.currentStep > nRounds + 1) {
+          state.currentStep = nRounds + 1;
+          render();
+          return;
+        }
+        if (nRounds > 0) {
+          state.partialRounds.pop();
+          state.partialSubDone.pop();
+          state.currentStep = state.partialRounds.length + 1;
+          render();
+          return;
+        }
+        if (state.currentStep > 0) state.currentStep = 0;
+        render();
+        return;
+      }
+      if (state.model === 1) {
+        state.partialInputError = '';
+        const nRounds = state.partialRounds.length;
+        if (nRounds === 0) { state.currentStep = 0; render(); return; }
+        if (state.currentStep > nRounds * 2) {
+          state.currentStep = nRounds * 2;
+          render();
+          return;
+        }
+        if (state.partialSubDone[nRounds - 1]) {
+          state.partialSubDone[nRounds - 1] = false;
+          state.currentStep = nRounds * 2 - 1;
+          render();
+          return;
+        }
+        state.partialRounds.pop();
+        state.partialSubDone.pop();
+        state.currentStep = state.partialRounds.length * 2;
+        render();
+        return;
+      }
+      if (state.currentStep > 0) { state.currentStep--; render(); }
+    }
+    function resetSteps() { state.currentStep = 0; state.partialRounds = []; state.partialSubDone = []; state.partialInputError = ''; clearScaleCache(); render(); }
+    function showAllSteps() {
+      if (state.model === 1 || state.model === 3) {
+        state.partialInputError = '';
+        for (let i = 0; i < state.partialSubDone.length; i++) state.partialSubDone[i] = true;
+        let rem = getCurrentPartialRemaining();
+        while (rem >= state.divisor) {
+          const ch = getAutoNextMultiple(rem, state.divisor);
+          const prod = ch * state.divisor;
+          rem -= prod;
+          state.partialRounds.push({ perLeg: ch, totalRound: prod, remaining: rem });
+          state.partialSubDone.push(true);
+        }
+        state.currentStep = state.model === 3 ? state.partialRounds.length + 2 : state.partialRounds.length * 2 + 1;
+        render();
+        return;
+      }
+      state.currentStep = state.maxSteps;
+      render();
+    }
+
+    function formatColoredNumber(num) {
+      const str = String(num);
+      if (str.length === 4) return `<span class="text-um inline-block">${str[0]}</span><span class="text-slate-400">.</span><span class="text-c inline-block">${str[1]}</span><span class="text-d inline-block">${str[2]}</span><span class="text-u inline-block">${str[3]}</span>`;
+      if (str.length === 3) return `<span class="text-c inline-block">${str[0]}</span><span class="text-d inline-block">${str[1]}</span><span class="text-u inline-block">${str[2]}</span>`;
+      if (str.length === 2) return `<span class="text-d inline-block">${str[0]}</span><span class="text-u inline-block">${str[1]}</span>`;
+      return `<span class="text-u inline-block">${str[0]}</span>`;
+    }
+    function fmtNum(num) { return num >= 1000 ? num.toLocaleString('ca-ES') : String(num); }
+
+    function getDivisionRounds(D, d) {
+      const rounds = [];
+      let rem = D;
+      if (D === 158 && d === 3) {
+        return [
+          { perLeg: 10, totalRound: 30, remaining: 128 },
+          { perLeg: 20, totalRound: 60, remaining: 68 },
+          { perLeg: 20, totalRound: 60, remaining: 8 },
+          { perLeg: 2, totalRound: 6, remaining: 2 }
+        ];
+      }
+      const scales = [500, 400, 300, 200, 100, 50, 40, 30, 20, 10, 5, 2, 1];
+      while (rem >= d) {
+        let chosen = 1;
+        for (let sc of scales) {
+          if (sc * d <= rem) { chosen = sc; break; }
+        }
+        if (chosen < 10 && Math.floor(rem / d) > chosen) {
+          chosen = Math.floor(rem / d);
+        }
+        const totalRound = chosen * d;
+        rem -= totalRound;
+        rounds.push({ perLeg: chosen, totalRound, remaining: rem });
+      }
+      return rounds;
+    }
+
+    function getTraditionalDivData(D, d) {
+      const digits = String(D).split('').map(Number);
+      let firstTakeLen = 1;
+      let currentVal = digits[0];
+      while (currentVal < d && firstTakeLen < digits.length) {
+        currentVal = currentVal * 10 + digits[firstTakeLen];
+        firstTakeLen++;
+      }
+      const blocks = [];
+      let idx = firstTakeLen - 1;
+      while (idx < digits.length) {
+        const qDigit = Math.floor(currentVal / d);
+        const prod = qDigit * d;
+        const rem = currentVal - prod;
+        const nextDigit = (idx + 1 < digits.length) ? digits[idx + 1] : null;
+        blocks.push({
+          endColIdx: idx,
+          currentVal,
+          qDigit,
+          prod,
+          rem,
+          nextDigit,
+          nextCombined: nextDigit !== null ? rem * 10 + nextDigit : null
+        });
+        if (nextDigit !== null) currentVal = rem * 10 + nextDigit;
+        idx++;
+      }
+      const steps = [{ type: 'hat', takeLen: firstTakeLen, initialVal: blocks[0].currentVal }];
+      blocks.forEach((b, bIdx) => {
+        steps.push({ type: 'mult_q', blockIdx: bIdx, block: b });
+        steps.push({ type: 'sub_rem', blockIdx: bIdx, block: b, isLast: bIdx === blocks.length - 1 });
+      });
+      return { D, d, digits, firstTakeLen, blocks, steps, quotient: Math.floor(D / d), remainder: D % d };
+    }
+
+    function getCompareTimeline(rounds, trad, D, d) {
+      const m1Max = rounds.length * 2 + 1;
+      const m2Max = trad.steps.length;
+      const q = Math.floor(D / d), r = D % d;
+      const placeNames = ['unitats', 'desenes', 'centenes', 'u. de miler'];
+      const placeShort = ['U', 'D', 'C', 'UM'];
+      const placeValues = [1, 10, 100, 1000];
+      const numBlocks = trad.blocks.length;
+
+      const tl = [{
+        m1Step: 0, m2Step: 0,
+        title: `És la mateixa divisió! (${fmtNum(D)} : ${d})`,
+        desc: `Tots dos costats repartiran <strong>${fmtNum(D)}</strong> entre <strong>${d}</strong> exactament igual. El Model 1 ho escriu amb <strong>tots els zeros</strong> i el Model 2 <strong>estalvia els zeros</strong>.`,
+        bridgeHtml: `
+          <div class="text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-100 border border-purple-300 px-2.5 py-0.5 rounded-full mb-1.5">El secret</div>
+          <div class="text-xs text-slate-700 font-semibold leading-snug text-center">
+            <div class="mb-1"><strong>M1 (esquerra):</strong> escriu el valor sencer (amb zeros).</div>
+            <div><strong>M2 (dreta):</strong> estalvia els zeros gràcies al lloc!</div>
+          </div>
+        `
+      }];
+
+      const totalPairs = Math.max(m1Max, m2Max);
+      for (let i = 1; i <= totalPairs; i++) {
+        const m1s = Math.min(m1Max, Math.round((i / totalPairs) * m1Max));
+        const m2s = Math.min(m2Max, Math.round((i / totalPairs) * m2Max));
+        if (tl[tl.length - 1].m1Step === m1s && tl[tl.length - 1].m2Step === m2s) continue;
+        const isFinal = (m1s === m1Max && m2s === m2Max);
+
+        let stepTitle = `Pas ${tl.length}: Mateix pas als dos costats`;
+        let stepDesc = `Compara l'esquerra i la dreta: el càlcul és idèntic!`;
+        let bridge = '';
+
+        if (isFinal) {
+          const sumTxt = rounds.map(x => fmtNum(x.perLeg)).join(' + ');
+          stepTitle = `Mateix resultat final: ${fmtNum(q)} i residu ${r}!`;
+          stepDesc = `A l'esquerra sumem els trossos (<strong>${sumTxt} = ${fmtNum(q)}</strong>). A la dreta les xifres ja estan col·locades formant <strong>${fmtNum(q)}</strong>. I als dos costats sobren <strong>${r}</strong>!`;
+          bridge = `
+            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full mb-1.5">Comprovat: són iguals!</div>
+            <div class="flex flex-col gap-1 text-xs font-semibold text-emerald-900 w-full">
+              <div class="bg-white/90 rounded-lg px-2 py-1 border border-emerald-200 text-center">
+                <span class="font-kids text-base font-bold">← ${fmtNum(q)} = ${fmtNum(q)} →</span>
+              </div>
+              <div class="text-[11px] text-emerald-800 text-center">${sumTxt} = <strong>${fmtNum(q)}</strong></div>
+              <div class="bg-amber-50 rounded-lg px-2 py-0.5 border border-amber-200 text-amber-800 text-[11px] font-bold text-center">
+                Residu: ${r} als dos costats
+              </div>
+            </div>
+          `;
+        } else if (m2s >= 1) {
+          const st = trad.steps[m2s - 1];
+          if (st.type === 'hat') {
+            const pIdx = numBlocks - 1;
+            const pName = placeNames[pIdx] || 'xifres';
+            const pVal = placeValues[pIdx] || 1;
+            const fullVal = st.initialVal * pVal;
+            const restOfNum = D - fullVal;
+            stepTitle = `Barret a ${st.initialVal} = estem repartint ${fmtNum(fullVal)}`;
+            stepDesc = `Al Model 2 posem el barret al <strong>${st.initialVal}</strong> perquè comencem per les <strong>${pName}</strong> (${st.initialVal} ${pName} = <strong>${fmtNum(fullVal)}</strong>). De moment deixem les ${fmtNum(restOfNum)} restants per després!`;
+            bridge = `
+              <div class="text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-100 border border-purple-300 px-2.5 py-0.5 rounded-full mb-1.5">Mateix començament</div>
+              <div class="flex flex-col gap-1 text-xs font-semibold text-slate-800 w-full text-center">
+                <div class="bg-white/90 rounded-lg px-2 py-1 border border-purple-200">
+                  <strong>${st.initialVal}</strong> ${pName} = <strong>${fmtNum(fullVal)}</strong>
+                </div>
+                <div class="text-[11px] text-slate-600">El Model 2 agafa primer aquest tros del <strong>${fmtNum(D)}</strong>!</div>
+              </div>
+            `;
+          } else if (st.type === 'mult_q') {
+            const b = st.block;
+            const pIdx = numBlocks - 1 - st.blockIdx;
+            const pName = placeNames[pIdx] || 'unitats';
+            const pVal = placeValues[pIdx] || 1;
+            const pSh = placeShort[pIdx] || 'U';
+            const realQ = b.qDigit * pVal;
+            const realProd = b.prod * pVal;
+            if (pVal > 1) {
+              stepTitle = `Mateix repartiment: ${fmtNum(realQ)} = ${b.qDigit} ${pName}`;
+              stepDesc = `Tots dos costats repartim <strong>${b.qDigit} ${pName}</strong> a cada un! Al Model 1 ho escrivim amb el zero (<strong>${fmtNum(realQ)}</strong> i <strong>−${fmtNum(realProd)}</strong>). Al Model 2 no cal el zero: escrivim <strong>${b.qDigit}</strong> i <strong>−${b.prod}</strong> a la columna de les <strong>${pName} (${pSh})</strong>!`;
+              bridge = `
+                <div class="text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-100 border border-purple-300 px-2.5 py-0.5 rounded-full mb-1.5">Mateix valor, menys zeros!</div>
+                <div class="flex flex-col gap-1.5 text-xs font-semibold text-slate-800 w-full">
+                  <div class="bg-white/90 rounded-lg px-2 py-1 border border-purple-200 text-center">
+                    <div class="text-[10px] text-slate-500 uppercase font-bold">Repartim a cada un</div>
+                    <div class="font-kids text-sm font-bold text-purple-900">← ${fmtNum(realQ)} &nbsp;=&nbsp; ${b.qDigit} ${pSh} →</div>
+                  </div>
+                  <div class="bg-white/90 rounded-lg px-2 py-1 border border-purple-200 text-center">
+                    <div class="text-[10px] text-slate-500 uppercase font-bold">Treiem del total (${b.qDigit} × ${d} = ${b.prod})</div>
+                    <div class="font-kids text-sm font-bold text-slate-700">← −${fmtNum(realProd)} &nbsp;=&nbsp; −${b.prod} ${pSh} →</div>
+                  </div>
+                  <div class="text-[11px] text-purple-900 text-center">El <strong>${b.qDigit}</strong> val <strong>${fmtNum(realQ)}</strong> perquè són <strong>${pName}</strong>!</div>
+                </div>
+              `;
+            } else {
+              stepTitle = `Últim pas (unitats): repartim ${b.qDigit} a cada un`;
+              stepDesc = `Ara ja estem a les <strong>unitats</strong>, així que no hi ha cap zero amagat! Tant al Model 1 com al Model 2 posem un <strong>${b.qDigit}</strong> i restem <strong>${b.prod}</strong> (${b.qDigit} × ${d} = ${b.prod}).`;
+              bridge = `
+                <div class="text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-100 border border-purple-300 px-2.5 py-0.5 rounded-full mb-1.5">Ara sí: idèntics!</div>
+                <div class="flex flex-col gap-1.5 text-xs font-semibold text-slate-800 w-full">
+                  <div class="bg-white/90 rounded-lg px-2 py-1 border border-purple-200 text-center">
+                    <div class="text-[10px] text-slate-500 uppercase font-bold">Repartim a cada un</div>
+                    <div class="font-kids text-sm font-bold text-purple-900">← ${b.qDigit} &nbsp;=&nbsp; ${b.qDigit} →</div>
+                  </div>
+                  <div class="bg-white/90 rounded-lg px-2 py-1 border border-purple-200 text-center">
+                    <div class="text-[10px] text-slate-500 uppercase font-bold">Treiem del total (${b.qDigit} × ${d} = ${b.prod})</div>
+                    <div class="font-kids text-sm font-bold text-slate-700">← −${b.prod} &nbsp;=&nbsp; −${b.prod} →</div>
+                  </div>
+                  <div class="text-[11px] text-purple-900 text-center">Sense zeros amagats: són <strong>unitats</strong>!</div>
+                </div>
+              `;
+            }
+          } else {
+            const b = st.block;
+            if (!st.isLast) {
+              stepTitle = `Ens queda exactament el mateix: ${b.nextCombined}`;
+              stepDesc = `Mira el que queda per repartir: al Model 2 fem <strong>${b.currentVal} − ${b.prod} = ${b.rem}</strong> i baixem el <strong>${b.nextDigit}</strong> → <strong>${b.nextCombined}</strong>. És el mateix número que ens espera al Model 1!`;
+              bridge = `
+                <div class="text-[10px] font-bold uppercase tracking-wider text-purple-700 bg-purple-100 border border-purple-300 px-2.5 py-0.5 rounded-full mb-1.5">Ens queda el mateix!</div>
+                <div class="flex flex-col gap-1 text-xs font-semibold text-slate-800 w-full text-center">
+                  <div class="bg-white/90 rounded-lg px-2 py-1 border border-purple-200 font-kids text-sm font-bold text-purple-900">
+                    ← Queden ${b.nextCombined} →
+                  </div>
+                  <div class="text-[11px] text-slate-600">${b.currentVal} − ${b.prod} = <strong>${b.rem}</strong><br>baixem el <strong>${b.nextDigit}</strong> → <strong>${b.nextCombined}</strong></div>
+                </div>
+              `;
+            } else {
+              stepTitle = `Sobra el mateix als dos costats: ${b.rem}`;
+              stepDesc = `Com que <strong>${b.rem}</strong> és més petit que el divisor (<strong>${d}</strong>), ja no podem repartir més. Tant el Model 1 com el Model 2 s'aturen aquí amb residu <strong>${b.rem}</strong>!`;
+              bridge = `
+                <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full mb-1.5">Mateix residu!</div>
+                <div class="bg-white/90 rounded-lg px-2 py-1 border border-amber-200 font-kids text-sm font-bold text-amber-800 text-center">
+                  ← Sobra ${b.rem} →
+                </div>
+                <div class="text-[11px] text-amber-800 mt-1 text-center">${b.rem} &lt; ${d}, ja no podem repartir!</div>
+              `;
+            }
+          }
+        }
+
+        tl.push({ m1Step: m1s, m2Step: m2s, title: stepTitle, desc: stepDesc, bridgeHtml: bridge });
+      }
+      return tl;
+    }
+
+    function updatePedagogicalBanner() {
+      const badge = document.getElementById('stepBadge'), title = document.getElementById('stepTitle'), desc = document.getElementById('stepDescription');
+      const D = state.dividend, d = state.divisor, q = Math.floor(D / d), r = D % d;
+      const toggleLegend = (id, show) => { const el = document.getElementById(id); if (!el) return; if (show) { el.classList.remove('hidden'); el.classList.add('flex'); } else { el.classList.add('hidden'); el.classList.remove('flex'); } };
+      toggleLegend('legendUM', D >= 1000); toggleLegend('legendC', D >= 100); toggleLegend('legendD', D >= 10 || d >= 10);
+
+      if (state.model === 1) {
+        const nRounds = state.partialRounds.length;
+        const lastSubDone = nRounds === 0 || state.partialSubDone[nRounds - 1];
+        const rem = getCurrentPartialRemaining();
+        const isFinal = lastSubDone && rem < d && state.currentStep > nRounds * 2;
+        badge.textContent = isFinal ? '✓' : `Pas ${state.currentStep}`;
+        if (state.currentStep === 0) {
+          title.textContent = `Divisió per restes parcials: ${fmtNum(D)} : ${d}`;
+          desc.innerHTML = `Escriu el nombre que vulguis provar, toca un botó ràpid o prem <strong>"Pas següent ➡️"</strong> perquè ho proposi el programa.`;
+        } else if (!lastSubDone) {
+          const rnd = state.partialRounds[nRounds - 1];
+          title.textContent = `Provem amb ${fmtNum(rnd.perLeg)} (${fmtNum(rnd.perLeg)} × ${d} = ${fmtNum(rnd.totalRound)})`;
+          desc.innerHTML = `Prem <strong>"Pas següent ➡️"</strong> per fer la resta, o <strong>"⬅️ Anterior"</strong> per provar un altre nombre.`;
+        } else if (rem >= d) {
+          const rnd = state.partialRounds[nRounds - 1];
+          const prevRem = nRounds === 1 ? D : state.partialRounds[nRounds - 2].remaining;
+          title.textContent = `Resta feta: ${fmtNum(prevRem)} − ${fmtNum(rnd.totalRound)} = ${fmtNum(rnd.remaining)}`;
+          desc.innerHTML = `Encara queden <strong>${fmtNum(rem)}</strong>. Tria un altre nombre, prem <strong>"🪄 Proposa"</strong> o <strong>"Pas següent ➡️"</strong>.`;
+        } else if (!isFinal) {
+          title.textContent = `Ja no es pot repartir més! (Queden ${fmtNum(rem)})`;
+          desc.innerHTML = `Prem <strong>"Pas següent ➡️"</strong> per sumar tots els quocients parcials i veure el resultat final.`;
+        } else {
+          const sumTxt = state.partialRounds.map(x => fmtNum(x.perLeg)).join(' + ');
+          title.textContent = `Resultat final: ${fmtNum(D)} : ${d} = ${fmtNum(q)} (R: ${r})`;
+          desc.innerHTML = `Sumem la columna dreta (<strong>${sumTxt} = ${fmtNum(q)}</strong>). Tots els camins porten al mateix resultat!`;
+        }
+        document.getElementById('btnPrev').disabled = (state.currentStep === 0);
+        document.getElementById('btnNext').disabled = isFinal;
+        return;
+      } else if (state.model === 2) {
+        const trad = getTraditionalDivData(D, d);
+        state.maxSteps = trad.steps.length;
+        if (state.currentStep > state.maxSteps) state.currentStep = state.maxSteps;
+        badge.textContent = `${state.currentStep}/${state.maxSteps}`;
+        if (state.currentStep === 0) {
+          title.textContent = `Divisió tradicional amb resta: ${fmtNum(D)} : ${d}`;
+          desc.innerHTML = `Comencem per l'esquerra del dividend. Prem <strong>"Pas següent ➡️"</strong> per posar el barret inicial.`;
+        } else {
+          const st = trad.steps[state.currentStep - 1];
+          if (st.type === 'hat') {
+            title.textContent = `Pas 1: Posem el barret inicial (${st.initialVal})`;
+            desc.innerHTML = `Agafem <strong>${st.initialVal}</strong> (${st.takeLen} ${st.takeLen === 1 ? 'xifra' : 'xifres'}) perquè sigui més gran o igual que el divisor (<strong>${d}</strong>).`;
+          } else if (st.type === 'mult_q') {
+            const b = st.block;
+            title.textContent = `Pas ${state.currentStep}: Quantes vegades cap el ${d} dins el ${b.currentVal}?`;
+            desc.innerHTML = `Hi cap <strong>${b.qDigit}</strong> vegades (${b.qDigit} × ${d} = <strong>${b.prod}</strong>). Escrivim el <strong>${b.qDigit}</strong> al quocient i posem <strong>− ${b.prod}</strong> a sota.`;
+          } else {
+            const b = st.block;
+            if (!st.isLast) {
+              title.textContent = `Pas ${state.currentStep}: Restem i baixem la xifra següent (${b.nextDigit})`;
+              desc.innerHTML = `Restem <strong>${b.currentVal} − ${b.prod} = ${b.rem}</strong> i baixem el <strong>${b.nextDigit}</strong> per formar el <strong>${b.nextCombined}</strong>.`;
+            } else {
+              title.textContent = `Pas ${state.currentStep}: Última resta i tanquem el residu (${b.rem})`;
+              desc.innerHTML = `Restem <strong>${b.currentVal} − ${b.prod} = ${b.rem}</strong>, tanquem el residu amb l'arc i obtenim <strong>${fmtNum(trad.quotient)}</strong>!`;
+            }
+          }
+        }
+      } else if (state.model === 3) {
+        const nRounds = state.partialRounds.length;
+        const rem = getCurrentPartialRemaining();
+        const isFinal = (state.currentStep >= 1 && rem < d && state.currentStep > nRounds + 1);
+        badge.textContent = isFinal ? '✓' : `Pas ${state.currentStep}`;
+        if (state.currentStep === 0) {
+          title.textContent = `Divisió en aranya (alternatiu): ${fmtNum(D)} : ${d}`;
+          desc.innerHTML = `Volem repartir <strong>${fmtNum(D)}</strong> en <strong>${d} grups iguals</strong>. Prem <strong>"Pas següent ➡️"</strong> o activa <strong>"✋ Trio jo"</strong>.`;
+        } else if (state.currentStep === 1 && nRounds === 0) {
+          title.textContent = `Pas 1: Dibuixem les ${d} potes de l'aranya`;
+          desc.innerHTML = `Subratllem el divisor (<strong>${d}</strong>) i dibuixem les <strong>${d} potes</strong> de l'aranya. Tria un nombre amb <strong>"✋ Trio jo"</strong> o prem <strong>"Pas següent ➡️"</strong>.`;
+        } else if (!isFinal && rem >= d) {
+          const rnd = state.partialRounds[nRounds - 1];
+          const prevRem = nRounds === 1 ? D : state.partialRounds[nRounds - 2].remaining;
+          title.textContent = `Repartim ${fmtNum(rnd.perLeg)} a cada pota`;
+          desc.innerHTML = `De <strong>${fmtNum(prevRem)}</strong>, posem <strong>${fmtNum(rnd.perLeg)}</strong> a cada pota (${fmtNum(rnd.perLeg)} × ${d} = <strong>${fmtNum(rnd.totalRound)}</strong>). Encara queden <strong>${fmtNum(rnd.remaining)}</strong>.`;
+        } else if (!isFinal) {
+          title.textContent = `Ja no podem repartir més! (Queden ${fmtNum(rem)})`;
+          desc.innerHTML = `Prem <strong>"Pas següent ➡️"</strong> per sumar una pota i veure el resultat final.`;
+        } else {
+          const sumTxt = state.partialRounds.map(x => fmtNum(x.perLeg)).join(' + ');
+          title.textContent = `Resultat final: ${fmtNum(D)} : ${d} = ${fmtNum(q)} (R: ${r})`;
+          desc.innerHTML = `Sumem una pota (<strong>${sumTxt} = ${fmtNum(q)}</strong>). Tots els camins porten al mateix resultat!`;
+        }
+        document.getElementById('btnPrev').disabled = (state.currentStep === 0);
+        document.getElementById('btnNext').disabled = isFinal;
+        return;
+      } else {
+        const rounds = getDivisionRounds(D, d);
+        const trad = getTraditionalDivData(D, d);
+        const tl = getCompareTimeline(rounds, trad, D, d);
+        state.maxSteps = tl.length - 1;
+        if (state.currentStep > state.maxSteps) state.currentStep = state.maxSteps;
+        badge.textContent = `${state.currentStep}/${state.maxSteps}`;
+        const cur = tl[state.currentStep];
+        title.textContent = cur.title;
+        desc.innerHTML = cur.desc;
+      }
+      document.getElementById('btnPrev').disabled = (state.currentStep === 0);
+      document.getElementById('btnNext').disabled = (state.currentStep === state.maxSteps);
+    }
+
+    function applyRealFitScale(wrapId, maxScale = 1.35) {
+      requestAnimationFrame(() => {
+        const wrap = document.getElementById(wrapId);
+        const board = document.getElementById('boardSection');
+        if (!wrap || !board) return;
+        const parent = wrap.parentElement;
+        if (!parent) return;
+
+        wrap.style.transform = 'scale(1)';
+        wrap.style.transformOrigin = 'top center';
+
+        const bottomEl = parent.nextElementSibling;
+        const bottomH = (bottomEl && bottomEl.offsetHeight) ? bottomEl.offsetHeight + 12 : 0;
+
+        const availW = Math.max(200, board.clientWidth - 36);
+        const availH = Math.max(160, board.clientHeight - 48 - bottomH);
+
+        const natW = Math.max(wrap.scrollWidth, wrap.offsetWidth);
+        const natH = Math.max(wrap.scrollHeight, wrap.offsetHeight);
+        if (natW <= 0 || natH <= 0) return;
+
+        const s = Math.max(0.28, Math.min(maxScale, availW / natW, availH / natH));
+        wrap.style.transform = `scale(${s})`;
+        parent.style.height = `${Math.ceil(natH * s) + 8}px`;
+      });
+    }
+
+    function render() {
+      syncCompareDetailsButton();
+      syncChooserButton();
+      updatePedagogicalBanner();
+      if (state.model === 1) renderPartialModel(document.getElementById('model1Container'));
+      else if (state.model === 2) renderTraditionalModel(document.getElementById('model2Container'));
+      else if (state.model === 3) renderSpiderModel(document.getElementById('model3Container'));
+      else renderCompareModel();
+    }
+
+    function renderSpiderModel(container) {
+      const D = state.dividend, d = state.divisor, q = Math.floor(D / d), r = D % d;
+      const rounds = state.partialRounds;
+      const s = state.currentStep;
+      const showLegs = (s >= 1);
+      const visibleRoundsCount = rounds.length;
+      const rem = getCurrentPartialRemaining();
+      const showFinal = (showLegs && rem < d && s > rounds.length + 1);
+      const canChoose = (state.showChooser && showLegs && rem >= d);
+      const showCannotShare = (showLegs && rem < d && !showFinal);
+
+      const isManyLegs = (d >= 10);
+      const isSuperManyLegs = (d >= 22);
+      const legWidthClass = isSuperManyLegs ? 'w-6 sm:w-7' : isManyLegs ? 'w-8 sm:w-10' : 'w-12 sm:w-16';
+      const barInsetClass = isSuperManyLegs ? 'left-3 right-3 sm:left-3.5 sm:right-3.5' : isManyLegs ? 'left-4 right-4 sm:left-5 sm:right-5' : 'left-6 right-6 sm:left-8 sm:right-8';
+      const legTextClass = isSuperManyLegs ? 'text-xs sm:text-sm' : isManyLegs ? 'text-base sm:text-xl' : 'text-2xl sm:text-3xl';
+      const legGapClass = isSuperManyLegs ? 'gap-0.5' : isManyLegs ? 'gap-1 sm:gap-1.5' : 'gap-2 sm:gap-3';
+      const rowHeightClass = isManyLegs ? 'h-7 sm:h-8' : 'h-9 sm:h-10';
+
+      const visualLegs = Array.from({ length: d }, (_, i) => i + 1);
+
+      const legCols = visualLegs.map((legLabel, idx) => {
+        const isFirstLeg = (idx === 0);
+        const cells = rounds.slice(0, visibleRoundsCount).map(rnd => `
+          <div class="step-reveal ${rowHeightClass} flex items-center justify-center font-kids ${legTextClass} font-bold leading-none">${formatColoredNumber(rnd.perLeg)}</div>
+        `).join('');
+        return `
+          <div class="flex flex-col items-center ${legWidthClass} shrink-0">
+            <div class="w-0.5 ${isManyLegs ? 'h-3.5' : 'h-5'} bg-slate-700"></div>
+            <div class="${isFirstLeg && showFinal ? 'border-2 border-slate-700 rounded-xl px-1 py-0.5 bg-purple-50/60' : 'py-0.5'} w-full flex flex-col items-center">
+              ${cells || `<div class="${rowHeightClass}"></div>`}
+            </div>
+            ${isFirstLeg && showFinal ? `
+              <div class="step-reveal w-full border-t-4 border-slate-800 mt-1.5 pt-1 text-center font-kids ${isManyLegs ? 'text-lg sm:text-2xl' : 'text-2xl sm:text-4xl'} font-bold">
+                ${formatColoredNumber(q)}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const rightSummaryRows = rounds.slice(0, visibleRoundsCount).map((rnd, idx) => {
+        const isLastRound = (idx === rounds.length - 1 && rem < d);
+        return `
+          <div class="step-reveal ${rowHeightClass} flex items-center gap-1.5 sm:gap-2.5 font-kids ${isManyLegs ? 'text-base sm:text-2xl' : 'text-xl sm:text-3xl'} font-bold whitespace-nowrap">
+            <span class="text-slate-500">=</span>
+            <span>${formatColoredNumber(rnd.totalRound)}</span>
+            <span class="text-slate-400">→</span>
+            <span class="${isLastRound ? 'px-2 py-0.5 rounded-full border-2 border-slate-800 bg-amber-50' : 'underline decoration-2 underline-offset-4'}">
+              ${formatColoredNumber(rnd.remaining)}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="w-full max-w-full flex justify-center items-start overflow-hidden">
+          <div id="m3-scale-wrap" class="inline-flex flex-col items-center font-kids select-none py-2 px-3 origin-top">
+            <div class="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-4 lg:gap-5">
+              <div class="flex flex-col items-center shrink-0">
+                <div class="w-full grid items-start text-3xl sm:text-5xl font-bold" style="grid-template-columns: 1fr auto 1fr;">
+                  <div class="text-right pr-3 tracking-wider">${formatColoredNumber(D)}</div>
+                  <div class="flex flex-col items-center">
+                    <span class="text-slate-500">:</span>
+                    ${showLegs ? '<div class="step-reveal w-0.5 h-6 bg-slate-700 mt-1"></div>' : '<div class="h-7"></div>'}
+                  </div>
+                  <div class="pl-3 flex flex-wrap items-center gap-2 sm:gap-3">
+                    <span class="${showLegs ? 'underline decoration-4 decoration-slate-800 underline-offset-8' : ''}">${formatColoredNumber(d)}</span>
+                    ${showFinal ? `
+                      <span class="step-reveal text-slate-500">=</span>
+                      <span class="step-reveal px-3 py-0.5 rounded-2xl bg-amber-50 border-2 border-amber-400">${formatColoredNumber(q)}</span>
+                      <span class="step-reveal ml-1 text-2xl sm:text-4xl text-slate-700">R: ${formatColoredNumber(r)}</span>
+                    ` : ''}
+                  </div>
+                </div>
+
+                ${showLegs ? `
+                  <div class="step-reveal relative inline-flex flex-col items-center">
+                    <div class="absolute top-0 ${barInsetClass} border-t-2 border-slate-700"></div>
+                    <div class="flex items-start justify-center ${legGapClass}">
+                      ${legCols}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+
+              ${(showLegs && visibleRoundsCount > 0) ? `
+                <div class="flex flex-col justify-end lg:self-start ${isManyLegs ? 'lg:pt-[5.8rem]' : 'lg:pt-[6.4rem]'} shrink-0">
+                  ${rightSummaryRows}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+        ${canChoose ? (() => {
+          const quickOptions = [500, 400, 300, 200, 100, 50, 20, 10, 5, 2, 1].filter(x => x * d <= rem).slice(0, 6);
+          return `
+            <div class="w-full flex justify-center mt-auto pt-2 shrink-0">
+              <div class="bg-purple-50/90 border-2 border-purple-200 rounded-2xl px-3.5 py-2 flex flex-col items-center gap-1.5 shadow-xs">
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <span class="text-xs sm:text-sm font-bold text-purple-950">Quants en vols posar a cada pota (${d} potes) de ${fmtNum(rem)}?</span>
+                  <input type="number" id="partialCustomInput" min="1" placeholder="Ex: ${getAutoNextMultiple(rem, d)}" onkeydown="if(event.key==='Enter') submitCustomPartial()" class="w-24 text-center font-kids text-lg font-bold py-0.5 px-2 rounded-xl border-2 border-purple-400 focus:outline-none focus:border-purple-700 bg-white text-slate-900">
+                  <button onclick="submitCustomPartial()" class="px-3 py-1 rounded-xl bg-purple-600 text-white font-kids font-bold text-xs sm:text-sm hover:bg-purple-700 transition cursor-pointer shadow-xs">Repartir</button>
+                  <button onclick="proposeAutoPartial()" class="px-3 py-1 rounded-xl bg-amber-400 text-slate-900 font-kids font-bold text-xs sm:text-sm hover:bg-amber-300 transition cursor-pointer shadow-xs flex items-center gap-1">🪄 Proposa</button>
+                </div>
+                ${quickOptions.length > 0 ? `
+                  <div class="flex flex-wrap items-center justify-center gap-1.5">
+                    <span class="text-[11px] font-semibold text-purple-800 mr-0.5">Ràpids:</span>
+                    ${quickOptions.map(val => `<button onclick="addPartialRound(${val})" class="px-2 py-0.5 rounded-lg bg-white border border-purple-300 text-purple-900 font-kids font-bold text-xs hover:bg-purple-100 transition cursor-pointer">${val}</button>`).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        })() : (showCannotShare ? `
+          <div class="w-full flex justify-center mt-auto pt-2 shrink-0">
+            <div class="step-reveal bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-2 flex flex-wrap items-center justify-center gap-2 shadow-xs text-center">
+              <span class="text-lg">🛑</span>
+              <span class="font-kids text-sm sm:text-base font-bold text-amber-900">Ja no podem repartir més!</span>
+              <span class="text-xs sm:text-sm font-medium text-amber-800">Només en queden <strong>${fmtNum(rem)}</strong> per a <strong>${d}</strong> potes (${fmtNum(rem)} &lt; ${d}).</span>
+            </div>
+          </div>
+        ` : '')}
+      `;
+      applyRealFitScale('m3-scale-wrap', 1.35);
+    }
+
+    function renderPartialModel(targetEl, customStep = null) {
+      const isCompare = customStep !== null;
+      const D = state.dividend, d = state.divisor, q = Math.floor(D / d), r = D % d;
+
+      if (isCompare) {
+        const rounds = getDivisionRounds(D, d);
+        const s = customStep;
+        const showFinal = (s >= rounds.length * 2 + 1);
+        let gridRowsHTML = '';
+        rounds.forEach((rnd, idx) => {
+          const stepMult = idx * 2 + 1;
+          const stepSub = idx * 2 + 2;
+          const showMult = (s >= stepMult);
+          const showSub = (s >= stepSub);
+          const topDividend = idx === 0 ? D : rounds[idx - 1].remaining;
+          if (idx === 0) {
+            gridRowsHTML += `
+              <div></div>
+              <div class="text-right pr-3 py-1 whitespace-nowrap">${formatColoredNumber(topDividend)}</div>
+              <div class="bg-amber-500 h-full w-full"></div>
+              <div class="pl-3 py-1 border-b-2 border-amber-500">${formatColoredNumber(d)}</div>
+            `;
+          } else {
+            const prevSubDone = (s >= idx * 2);
+            if (!prevSubDone) return;
+            gridRowsHTML += `
+              <div></div>
+              <div class="step-reveal text-right pr-3 py-1 whitespace-nowrap">${formatColoredNumber(topDividend)}</div>
+              <div class="bg-amber-500 h-full w-full"></div>
+              <div class="pl-3 py-1"></div>
+            `;
+          }
+          gridRowsHTML += `
+            <div class="text-slate-600 text-center">${showMult ? '<span class="step-reveal">−</span>' : ''}</div>
+            <div class="text-right pr-3 py-1 ${showMult ? 'border-b-2 border-amber-500' : ''}">
+              ${showMult ? `<span class="step-reveal">${formatColoredNumber(rnd.totalRound)}</span>` : '<span class="opacity-0">0</span>'}
+            </div>
+            <div class="bg-amber-500 h-full w-full"></div>
+            <div class="pl-3 py-1 flex items-center justify-between gap-4 ${showMult ? 'border-b-2 border-amber-500' : ''}">
+              ${showMult ? `
+                <span class="step-reveal text-u whitespace-nowrap shrink-0">${formatColoredNumber(rnd.perLeg)}</span>
+                <span class="step-reveal text-slate-700 text-xl sm:text-3xl whitespace-nowrap">(${fmtNum(rnd.perLeg)} × ${d} = ${fmtNum(rnd.totalRound)})</span>
+              ` : '<span class="opacity-0">0</span>'}
+            </div>
+          `;
+          if (idx === rounds.length - 1 && showSub) {
+            gridRowsHTML += `
+              <div></div>
+              <div class="step-reveal text-right pr-3 py-1.5 text-c whitespace-nowrap">${formatColoredNumber(rnd.remaining)}</div>
+              <div class="bg-amber-500 h-full w-full"></div>
+              <div class="pl-3 py-1.5">
+                ${showFinal ? `
+                  <div class="step-reveal inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-amber-50 border-2 border-amber-400 whitespace-nowrap">
+                    <span>${fmtNum(D)} : ${d} =</span>
+                    <span class="text-u">${fmtNum(q)}</span>
+                    <span class="ml-1">R</span>
+                    <span class="text-c">${r}</span>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }
+        });
+        targetEl.innerHTML = `
+          <div class="w-full max-w-full overflow-hidden flex justify-center">
+            <div class="py-2 flex flex-col items-center justify-center origin-top">
+              <div class="grid items-stretch font-kids text-2xl sm:text-4xl font-bold" style="grid-template-columns: 2rem 6.5rem 3px minmax(15rem, auto);">
+                ${gridRowsHTML}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const rounds = state.partialRounds;
+      const nRounds = rounds.length;
+      const lastSubDone = nRounds === 0 || state.partialSubDone[nRounds - 1];
+      const rem = getCurrentPartialRemaining();
+      const showFinal = lastSubDone && rem < d && state.currentStep > nRounds * 2;
+      const canChoose = state.showChooser && lastSubDone && rem >= d;
+      const showCannotShare = lastSubDone && rem < d && !showFinal;
+
+      let gridRowsHTML = '';
+      if (nRounds === 0) {
+        gridRowsHTML += `
+          <div></div>
+          <div class="text-right pr-3 py-1 whitespace-nowrap">${formatColoredNumber(D)}</div>
+          <div class="bg-amber-500 h-full w-full"></div>
+          <div class="pl-3 py-1 border-b-2 border-amber-500">${formatColoredNumber(d)}</div>
+        `;
+      } else {
+        rounds.forEach((rnd, idx) => {
+          const topDividend = idx === 0 ? D : rounds[idx - 1].remaining;
+          const subDone = state.partialSubDone[idx];
+          if (idx === 0) {
+            gridRowsHTML += `
+              <div></div>
+              <div class="text-right pr-3 py-1 whitespace-nowrap">${formatColoredNumber(topDividend)}</div>
+              <div class="bg-amber-500 h-full w-full"></div>
+              <div class="pl-3 py-1 border-b-2 border-amber-500">${formatColoredNumber(d)}</div>
+            `;
+          } else {
+            gridRowsHTML += `
+              <div></div>
+              <div class="step-reveal text-right pr-3 py-1 whitespace-nowrap">${formatColoredNumber(topDividend)}</div>
+              <div class="bg-amber-500 h-full w-full"></div>
+              <div class="pl-3 py-1"></div>
+            `;
+          }
+          gridRowsHTML += `
+            <div class="text-slate-600 text-center"><span class="step-reveal">−</span></div>
+            <div class="text-right pr-3 py-1 border-b-2 border-amber-500">
+              <span class="step-reveal">${formatColoredNumber(rnd.totalRound)}</span>
+            </div>
+            <div class="bg-amber-500 h-full w-full"></div>
+            <div class="pl-3 py-1 flex items-center justify-between gap-4 border-b-2 border-amber-500">
+              <span class="step-reveal text-u whitespace-nowrap shrink-0">${formatColoredNumber(rnd.perLeg)}</span>
+              <span class="step-reveal text-slate-700 text-xl sm:text-3xl whitespace-nowrap">(${fmtNum(rnd.perLeg)} × ${d} = ${fmtNum(rnd.totalRound)})</span>
+            </div>
+          `;
+          if (idx === nRounds - 1 && subDone) {
+            gridRowsHTML += `
+              <div></div>
+              <div class="step-reveal text-right pr-3 py-1.5 text-c whitespace-nowrap">${formatColoredNumber(rnd.remaining)}</div>
+              <div class="bg-amber-500 h-full w-full"></div>
+              <div class="pl-3 py-1.5">
+                ${showFinal ? `
+                  <div class="step-reveal inline-flex items-center gap-2 px-3 py-1 rounded-2xl bg-amber-50 border-2 border-amber-400 whitespace-nowrap">
+                    <span>${fmtNum(D)} : ${d} =</span>
+                    <span class="text-u">${fmtNum(q)}</span>
+                    <span class="ml-1">R</span>
+                    <span class="text-c">${r}</span>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }
+        });
+      }
+
+      const quickOptions = [500, 400, 300, 200, 100, 50, 20, 10, 5, 2, 1].filter(x => x * d <= rem).slice(0, 6);
+      const bottomHTML = canChoose ? `
+        <div class="bg-purple-50/90 border-2 border-purple-200 rounded-2xl px-3.5 py-2 flex flex-col items-center gap-1.5 shadow-xs">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span class="text-xs sm:text-sm font-bold text-purple-950">Quants grups de ${d} vols treure de ${fmtNum(rem)}?</span>
+            <input type="number" id="partialCustomInput" min="1" placeholder="Ex: ${getAutoNextMultiple(rem, d)}" onkeydown="if(event.key==='Enter') submitCustomPartial()" class="w-24 text-center font-kids text-lg font-bold py-0.5 px-2 rounded-xl border-2 border-purple-400 focus:outline-none focus:border-purple-700 bg-white text-slate-900">
+            <button onclick="submitCustomPartial()" class="px-3 py-1 rounded-xl bg-purple-600 text-white font-kids font-bold text-xs sm:text-sm hover:bg-purple-700 transition cursor-pointer shadow-xs">Restar</button>
+            <button onclick="proposeAutoPartial()" class="px-3 py-1 rounded-xl bg-amber-400 text-slate-900 font-kids font-bold text-xs sm:text-sm hover:bg-amber-300 transition cursor-pointer shadow-xs flex items-center gap-1">🪄 Proposa</button>
+          </div>
+          ${quickOptions.length > 0 ? `
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <span class="text-[11px] font-semibold text-purple-800 mr-0.5">Ràpids:</span>
+              ${quickOptions.map(val => `<button onclick="addPartialRound(${val})" class="px-2 py-0.5 rounded-lg bg-white border border-purple-300 text-purple-900 font-kids font-bold text-xs hover:bg-purple-100 transition cursor-pointer">${val}</button>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      ` : (showCannotShare ? `
+        <div class="step-reveal bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-2 flex flex-wrap items-center justify-center gap-2 shadow-xs text-center">
+          <span class="text-lg">🛑</span>
+          <span class="font-kids text-sm sm:text-base font-bold text-amber-900">Ja no podem repartir més!</span>
+          <span class="text-xs sm:text-sm font-medium text-amber-800">Només en queden <strong>${fmtNum(rem)}</strong> i el divisor és <strong>${d}</strong> (${fmtNum(rem)} &lt; ${d}).</span>
+        </div>
+      ` : '');
+
+      targetEl.innerHTML = `
+        <div id="m1-scale-holder" class="w-full flex justify-center items-start overflow-hidden pt-1">
+          <div id="m1-scale-wrap" class="py-1 flex flex-col items-center justify-start origin-top">
+            <div class="grid items-stretch font-kids text-2xl sm:text-4xl font-bold" style="grid-template-columns: 2rem 6.5rem 3px minmax(15rem, auto);">
+              ${gridRowsHTML}
+            </div>
+          </div>
+        </div>
+        ${bottomHTML ? `<div class="w-full flex justify-center mt-auto pt-2 shrink-0">${bottomHTML}</div>` : ''}
+      `;
+      applyRealFitScale('m1-scale-wrap', 1.38);
+    }
+
+    function renderTraditionalModel(targetEl, customStep = null) {
+      const isCompare = customStep !== null;
+      const D = state.dividend, d = state.divisor;
+      const trad = getTraditionalDivData(D, d);
+      const s = isCompare ? customStep : state.currentStep;
+      const numDigits = trad.digits.length;
+      const colKeys = ['u', 'd', 'c', 'um'];
+
+      const showHat = (s >= 1);
+      const multDoneSet = new Set();
+      const subDoneSet = new Set();
+      for (let i = 1; i <= s; i++) {
+        const st = trad.steps[i - 1];
+        if (st.type === 'mult_q') multDoneSet.add(st.blockIdx);
+        if (st.type === 'sub_rem') subDoneSet.add(st.blockIdx);
+      }
+
+      const dividendCells = trad.digits.map((dig, idx) => {
+        const placeIdx = numDigits - 1 - idx;
+        const k = colKeys[placeIdx] || 'um';
+        const isFirstHat = (idx < trad.firstTakeLen);
+        let hatClass = '';
+        if (showHat && isFirstHat) {
+          hatClass = 'border-t-4 border-purple-600 pt-0.5 ';
+          if (idx === 0) hatClass += 'rounded-tl-xl ';
+          if (idx === trad.firstTakeLen - 1) hatClass += 'rounded-tr-xl ';
+        }
+        return `<div class="w-10 sm:w-12 text-center ${hatClass} text-${k}">${dig}</div>`;
+      }).join('');
+
+      let leftRowsHTML = `
+        <div class="flex items-center">
+          <div class="w-7 sm:w-9"></div>
+          <div class="flex items-center">${dividendCells}</div>
+        </div>
+      `;
+
+      trad.blocks.forEach((b, bIdx) => {
+        if (!multDoneSet.has(bIdx)) return;
+        const prodStr = String(b.prod);
+        const prodStartCol = b.endColIdx - prodStr.length + 1;
+        const prodCells = Array.from({ length: numDigits }, (_, col) => {
+          const pIdx = col - prodStartCol;
+          const placeIdx = numDigits - 1 - col;
+          const k = colKeys[placeIdx] || 'um';
+          const isUnder = (col >= prodStartCol && col <= b.endColIdx);
+          return `<div class="w-10 sm:w-12 text-center ${isUnder ? 'border-b-2 border-slate-700 pb-0.5' : ''} text-${k}">${pIdx >= 0 && pIdx < prodStr.length ? prodStr[pIdx] : ''}</div>`;
+        }).join('');
+
+        leftRowsHTML += `
+          <div class="step-reveal flex items-center">
+            <div class="w-7 sm:w-9 text-center text-slate-600">−</div>
+            <div class="flex items-center">${prodCells}</div>
+          </div>
+        `;
+
+        if (subDoneSet.has(bIdx)) {
+          const isLast = (bIdx === trad.blocks.length - 1);
+          if (!isLast) {
+            const remStr = String(b.rem).padStart(String(b.currentVal).length, '0');
+            const remStartCol = b.endColIdx - remStr.length + 1;
+            const nextCol = b.endColIdx + 1;
+            const nextRowCells = Array.from({ length: numDigits }, (_, col) => {
+              const placeIdx = numDigits - 1 - col;
+              const k = colKeys[placeIdx] || 'um';
+              if (col >= remStartCol && col <= b.endColIdx) {
+                const rChar = remStr[col - remStartCol];
+                return `<div class="w-10 sm:w-12 text-center text-${k}">${rChar}</div>`;
+              }
+              if (col === nextCol) {
+                return `<div class="w-10 sm:w-12 text-center text-${k}">${b.nextDigit}</div>`;
+              }
+              return `<div class="w-10 sm:w-12"></div>`;
+            }).join('');
+            leftRowsHTML += `
+              <div class="step-reveal flex items-center pt-0.5">
+                <div class="w-7 sm:w-9"></div>
+                <div class="flex items-center">${nextRowCells}</div>
+              </div>
+            `;
+          } else {
+            const remStr = String(b.rem);
+            const remStartCol = b.endColIdx - remStr.length + 1;
+            const finalRemCells = Array.from({ length: numDigits }, (_, col) => {
+              if (col >= remStartCol && col <= b.endColIdx) {
+                return `
+                  <div class="w-10 sm:w-12 flex flex-col items-center">
+                    <span class="text-c">${remStr[col - remStartCol]}</span>
+                    <svg class="w-8 h-3 text-slate-800 -mt-1" viewBox="0 0 36 12" fill="none"><path d="M2 2 Q 18 12 34 2" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+                  </div>
+                `;
+              }
+              return `<div class="w-10 sm:w-12"></div>`;
+            }).join('');
+            leftRowsHTML += `
+              <div class="step-reveal flex items-start pt-0.5">
+                <div class="w-7 sm:w-9"></div>
+                <div class="flex items-start">${finalRemCells}</div>
+              </div>
+            `;
+          }
+        }
+      });
+
+      const qDigitsHTML = trad.blocks.map((b, bIdx) => {
+        if (!multDoneSet.has(bIdx)) return '';
+        const qPlace = trad.blocks.length - 1 - bIdx;
+        const k = colKeys[qPlace] || 'u';
+        return `<span class="step-reveal inline-block text-${k}">${b.qDigit}</span>`;
+      }).join('');
+
+      targetEl.innerHTML = `
+        <div class="w-full max-w-full flex justify-center items-start overflow-hidden">
+          <div id="${isCompare ? '' : 'm2-scale-wrap'}" class="flex items-start justify-center font-kids text-3xl sm:text-5xl font-bold select-none py-2 origin-top">
+            <div class="flex flex-col">
+              ${leftRowsHTML}
+            </div>
+            <div class="flex flex-col ml-2">
+              <div class="border-l-4 border-b-4 border-slate-800 px-5 sm:px-7 py-1 text-center min-w-[4.5rem] sm:min-w-[5.5rem]">
+                ${formatColoredNumber(d)}
+              </div>
+              <div class="px-5 sm:px-7 py-2 text-center tracking-wider min-h-[3.5rem] flex items-center justify-center">
+                ${qDigitsHTML}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      if (!isCompare) applyRealFitScale('m2-scale-wrap', 1.45);
+    }
+
+    function fitComparePanels() {
+      const board = document.getElementById('boardSection');
+      const availH = board ? Math.max(150, board.clientHeight - 88) : 340;
+      const fitOne = (cardId, innerId, maxScale) => {
+        const card = document.getElementById(cardId);
+        const inner = document.getElementById(innerId);
+        if (!card || !inner) return;
+        inner.style.transform = 'scale(1)';
+        inner.style.width = 'max-content';
+        const availW = Math.max(120, card.clientWidth - 28);
+        const naturalW = Math.max(inner.scrollWidth, inner.offsetWidth);
+        const naturalH = Math.max(inner.scrollHeight, inner.offsetHeight);
+        if (naturalW <= 0 || naturalH <= 0) return;
+        const s = Math.max(0.25, Math.min(maxScale, availW / naturalW, availH / naturalH));
+        inner.style.transform = `scale(${s})`;
+        inner.style.transformOrigin = 'top center';
+        const holder = inner.parentElement;
+        if (holder) holder.style.height = `${Math.ceil(naturalH * s) + 14}px`;
+      };
+      fitOne('cmp-m1-card', 'cmp-m1-inner', 1.18);
+      fitOne('cmp-m2-card', 'cmp-m2-inner', 1.22);
+    }
+
+    function renderCompareModel() {
+      const container = document.getElementById('model4Container');
+      const D = state.dividend, d = state.divisor;
+      const rounds = getDivisionRounds(D, d);
+      const trad = getTraditionalDivData(D, d);
+      const tl = getCompareTimeline(rounds, trad, D, d);
+      const cur = tl[Math.min(state.currentStep, tl.length - 1)];
+
+      const m1Temp = document.createElement('div');
+      renderPartialModel(m1Temp, cur.m1Step);
+
+      const m2Temp = document.createElement('div');
+      renderTraditionalModel(m2Temp, cur.m2Step);
+
+      container.innerHTML = `
+        <div class="w-full flex flex-col lg:flex-row items-stretch justify-between gap-4 lg:gap-5 px-2 sm:px-3 pt-2 pb-2 overflow-hidden">
+          <div id="cmp-m1-card" class="flex flex-col items-center w-full lg:w-auto flex-1 min-w-0 bg-slate-50/70 rounded-2xl border border-slate-200 p-2 sm:p-3 overflow-hidden">
+            <div class="text-xs font-bold uppercase tracking-wider text-purple-800 bg-purple-50 border border-purple-200 px-3 py-1 rounded-full mb-1.5">Model 1 · Restes parcials</div>
+            <div class="w-full flex justify-center items-start overflow-hidden pt-1">
+              <div id="cmp-m1-inner" class="flex justify-center">${m1Temp.innerHTML}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-center justify-center self-center shrink-0">
+            ${(state.showCompareDetails && cur.bridgeHtml)
+              ? `<div class="step-reveal bg-purple-50/95 border-2 border-purple-300 rounded-2xl px-3 py-2.5 shadow-md flex flex-col items-center justify-center min-w-[165px] max-w-[230px] text-center">${cur.bridgeHtml}</div>`
+              : `<div class="hidden lg:flex self-stretch w-px h-24 border-l-2 border-dashed border-slate-300"></div>`}
+          </div>
+
+          <div id="cmp-m2-card" class="flex flex-col items-center w-full lg:w-auto flex-1 min-w-0 bg-slate-50/70 rounded-2xl border border-slate-200 p-2 sm:p-3 overflow-hidden">
+            <div class="text-xs font-bold uppercase tracking-wider text-purple-800 bg-purple-50 border border-purple-200 px-3 py-1 rounded-full mb-1.5">Model 2 · Tradicional</div>
+            <div class="w-full flex justify-center items-start overflow-hidden pt-1">
+              <div id="cmp-m2-inner" class="flex justify-center">${m2Temp.innerHTML}</div>
+            </div>
+          </div>
+        </div>`;
+
+      requestAnimationFrame(() => fitComparePanels());
+    }
+  </script>
+</body>
+</html>
