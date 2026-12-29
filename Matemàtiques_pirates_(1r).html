@@ -182,12 +182,463 @@
         .ocean-wave {
             animation: waveMove 3.2s ease-in-out infinite;
         }
+    
+                /* =========================================================
+           AJUST ESTRICTE A 100vh SENSE SCROLL (TOT DINS LA PANTALLA)
+           ========================================================= */
+        html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            height: 100vh !important;
+            max-height: 100vh !important;
+            overflow: hidden !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+
+        /* Capçalera superior compacta en una sola línia */
+        header.wood-panel {
+            flex: 0 0 auto !important;
+            padding: 4px 10px !important;
+            border-width: 0 0 3px 0 !important;
+            position: relative !important;
+        }
+        header.wood-panel > div {
+            gap: 6px !important;
+            flex-wrap: nowrap !important;
+        }
+        header.wood-panel h1 {
+            font-size: 1.1rem !important;
+            line-height: 1 !important;
+            white-space: nowrap;
+        }
+        header.wood-panel p {
+            display: none !important;
+        }
+        header.wood-panel nav {
+            gap: 4px !important;
+            flex-wrap: wrap !important;
+            justify-content: flex-end;
+        }
+        header.wood-panel nav button,
+        #btn-sound {
+            padding: 3px 7px !important;
+            font-size: 0.72rem !important;
+            line-height: 1.1 !important;
+            border-width: 2px !important;
+            border-radius: 0.5rem !important;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.35) !important;
+            white-space: nowrap;
+        }
+
+        /* Contenidor principal que ocupa exactament l'alçada restant */
+        main {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 6px 10px 8px 10px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            overflow: hidden !important;
+            box-sizing: border-box !important;
+        }
+        main > section:not(.hidden) {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 0 !important;
+            overflow: hidden !important;
+        }
+        main > section > .parchment {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            height: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 8px 14px !important;
+            border-width: 4px !important;
+            border-radius: 1.1rem !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
+        }
+
+        /* Capçaleres internes netes i compactes */
+        main > section > .parchment > div:first-child {
+            flex: 0 0 auto !important;
+            margin-bottom: 6px !important;
+            padding-bottom: 5px !important;
+            gap: 6px !important;
+        }
+        main > section > .parchment > div:first-child h2 {
+            font-size: clamp(1.1rem, 2.2vh, 1.4rem) !important;
+            line-height: 1.05 !important;
+        }
+        main > section > .parchment > div:first-child p {
+            font-size: clamp(0.7rem, 1.3vh, 0.82rem) !important;
+            line-height: 1.1 !important;
+            margin-top: 1px !important;
+        }
+        main > section > .parchment > div:first-child button,
+        main > section > .parchment > div:first-child .bg-amber-900 {
+            padding: 3px 9px !important;
+            font-size: 0.76rem !important;
+            border-radius: 0.6rem !important;
+        }
+
+        /* =========================================================
+           JOC 0: COMPTEM (QUADRE BLANC AJUSTAT A LA PANTALLA)
+           ========================================================= */
+        #count-controls-bar {
+            flex: 0 0 auto !important;
+            gap: 6px !important;
+            margin-bottom: 6px !important;
+        }
+        #count-controls-bar > div {
+            padding: 6px 8px !important;
+        }
+        #count-controls-bar span {
+            margin-bottom: 3px !important;
+        }
+        #count-controls-bar button {
+            padding: 4px 8px !important;
+            font-size: 0.75rem !important;
+        }
+        #section-count .parchment > div:last-child {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 6px !important;
+            border-width: 6px !important;
+            overflow: hidden !important;
+        }
+        #count-big-number {
+            font-size: clamp(120px, 38vh, 340px) !important;
+            line-height: 0.88 !important;
+            letter-spacing: -0.03em;
+        }
+
+        /* =========================================================
+           JOC 1: EL TAULÓ (RECTA 0-20 SENCERA SENSE SCROLL)
+           ========================================================= */
+        #section-plank .parchment {
+            justify-content: space-between !important;
+        }
+        #section-plank .bg-amber-950.rounded-2xl {
+            flex: 0 0 auto !important;
+            padding: 6px 12px !important;
+            margin-bottom: 6px !important;
+        }
+        #plank-status {
+            font-size: clamp(1rem, 2.2vh, 1.3rem) !important;
+        }
+        #section-plank .bg-gradient-to-b {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            padding: 8px 10px !important;
+            overflow: hidden !important;
+        }
+        #plank-arcs {
+            height: clamp(44px, 10vh, 95px) !important;
+        }
+        #plank-numbers > button > div:first-child {
+            height: clamp(48px, 11vh, 92px) !important;
+        }
+        #plank-numbers > button > div:last-child {
+            height: clamp(38px, 7.5vh, 64px) !important;
+            font-size: clamp(0.9rem, 1.6vw, 1.5rem) !important;
+        }
+        #section-plank .mt-2\.5.bg-amber-900\/20 {
+            flex: 0 0 auto !important;
+            margin-top: 6px !important;
+            padding: 6px !important;
+        }
+        #section-plank .mt-2\.5.bg-amber-900\/20 button {
+            padding: 6px 12px !important;
+            font-size: clamp(0.9rem, 1.8vh, 1.1rem) !important;
+        }
+
+        /* =========================================================
+           JOC 2: CAPSA ADDITIVA (PART-PART-TOT)
+           ========================================================= */
+        #chest-story-banner {
+            flex: 0 0 auto !important;
+            padding: 6px 12px !important;
+            margin-bottom: 6px !important;
+        }
+        #chest-story-text {
+            font-size: clamp(0.85rem, 1.8vh, 1rem) !important;
+        }
+        #section-chest .max-w-5xl {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            max-width: 1200px !important;
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-evenly !important;
+            overflow: hidden !important;
+        }
+        #chest-whole-box, #chest-part1-box, #chest-part2-box {
+            padding: 6px 10px !important;
+        }
+        #chest-whole-coins, #chest-part1-coins, #chest-part2-coins {
+            min-height: clamp(46px, 9.5vh, 92px) !important;
+            padding: 4px !important;
+        }
+        #section-chest .h-8.sm\:h-10 {
+            height: clamp(18px, 4vh, 34px) !important;
+        }
+        #chest-maribel-avatar svg, #chest-helena-avatar svg {
+            width: clamp(64px, 10vh, 96px) !important;
+            height: clamp(74px, 12vh, 112px) !important;
+        }
+        #chest-equations {
+            font-size: clamp(0.95rem, 2vh, 1.35rem) !important;
+        }
+
+        /* =========================================================
+           JOC 3: MÀQUINA DE TUBS (Y)
+           ========================================================= */
+        #section-machine .max-w-4xl {
+            flex: 0 0 auto !important;
+            margin-bottom: 6px !important;
+        }
+        #mach-pirate1-card, #mach-pirate2-card {
+            padding: 4px 10px !important;
+        }
+        #mach-pirate1-avatar, #mach-pirate2-avatar,
+        #mach-pirate1-avatar svg, #mach-pirate2-avatar svg {
+            width: clamp(48px, 7.5vh, 64px) !important;
+            height: clamp(56px, 9vh, 74px) !important;
+        }
+        #section-machine .max-w-3xl {
+            max-width: 960px !important;
+            width: 100% !important;
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            overflow: hidden !important;
+        }
+        #machine-y-svg {
+            height: clamp(115px, 23vh, 195px) !important;
+        }
+        #machine-tray-balls {
+            min-height: clamp(48px, 9vh, 78px) !important;
+            padding: 6px !important;
+        }
+        #machine-question-panel {
+            flex: 0 0 auto !important;
+            padding: 6px 10px !important;
+            margin-top: 6px !important;
+        }
+        #machine-status-text {
+            font-size: clamp(0.95rem, 2vh, 1.25rem) !important;
+        }
+        #machine-options-grid {
+            margin-top: 6px !important;
+        }
+        #machine-options-grid button {
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
+            font-size: clamp(1.3rem, 2.8vh, 1.85rem) !important;
+        }
+
+        /* =========================================================
+           JOC 4: ESCOLTA ELS PIRATES (2x3 PIRATES SENCERS)
+           ========================================================= */
+        #section-listen .bg-gradient-to-r {
+            flex: 0 0 auto !important;
+            padding: 5px 12px !important;
+            margin-bottom: 6px !important;
+            border-width: 3px !important;
+            border-radius: 0.9rem !important;
+            gap: 8px !important;
+        }
+        #section-listen .bg-gradient-to-r button.w-16 {
+            width: 44px !important;
+            height: 44px !important;
+            font-size: 1.45rem !important;
+            border-width: 3px !important;
+            border-radius: 0.7rem !important;
+        }
+        #listen-feedback {
+            font-size: clamp(0.95rem, 2vh, 1.2rem) !important;
+            line-height: 1.1 !important;
+        }
+        #section-listen .bg-gradient-to-r button.px-4.py-3 {
+            padding: 5px 10px !important;
+            font-size: 0.82rem !important;
+        }
+        #pirates-grid {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            display: grid !important;
+            grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            max-width: 1180px !important;
+            width: 100% !important;
+            overflow: hidden !important;
+        }
+        #pirates-grid > button {
+            min-height: 0 !important;
+            height: 100% !important;
+            padding: 4px 8px !important;
+            border-width: 3px !important;
+            border-radius: 1rem !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: space-between !important;
+            overflow: hidden !important;
+        }
+        #pirates-grid > button > div:first-child {
+            flex: 0 0 auto !important;
+            margin-bottom: 0 !important;
+        }
+        #pirates-grid > button > div:first-child span {
+            font-size: 0.76rem !important;
+            padding: 1px 8px !important;
+        }
+        #pirates-grid .pirate-alive {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            overflow: hidden !important;
+        }
+        #pirates-grid svg {
+            height: 100% !important;
+            max-height: clamp(72px, 19vh, 155px) !important;
+            width: auto !important;
+        }
+        #pirates-grid > button > div:last-child {
+            flex: 0 0 auto !important;
+            padding: 3px 10px !important;
+            margin-top: 2px !important;
+            border-width: 2px !important;
+            border-radius: 0.75rem !important;
+        }
+        #pirates-grid > button > div:last-child span.text-4xl,
+        #pirates-grid > button > div:last-child span.text-5xl {
+            font-size: clamp(1.5rem, 3.6vh, 2.5rem) !important;
+            line-height: 1 !important;
+        }
+
+        /* =========================================================
+           JOC 5: EL COFRE DEL BOTÍ
+           ========================================================= */
+        #section-loot .grid.lg\:grid-cols-12 {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            gap: 8px !important;
+            margin-bottom: 6px !important;
+            overflow: hidden !important;
+        }
+        #loot-pirate-1-btn, #loot-pirate-2-btn {
+            padding: 6px 8px !important;
+            min-height: 0 !important;
+        }
+        #loot-pirate-1-avatar, #loot-pirate-2-avatar {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+        }
+        #loot-pirate-1-avatar svg, #loot-pirate-2-avatar svg {
+            height: clamp(74px, 16vh, 145px) !important;
+            width: auto !important;
+        }
+        #loot-chest-visual svg {
+            height: clamp(76px, 16vh, 140px) !important;
+            width: auto !important;
+        }
+        #loot-question-panel {
+            flex: 0 0 auto !important;
+            padding: 6px 12px !important;
+        }
+        #loot-status-text {
+            font-size: clamp(0.95rem, 2vh, 1.25rem) !important;
+            margin-bottom: 4px !important;
+        }
+        #loot-options-grid button {
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
+            font-size: clamp(1.3rem, 2.8vh, 1.85rem) !important;
+        }
+
+        /* =========================================================
+           JOC 6: EL REGLE PIRATA
+           ========================================================= */
+        #section-ruler .parchment {
+            justify-content: space-between !important;
+        }
+        #section-ruler .bg-gradient-to-r {
+            flex: 0 0 auto !important;
+            padding: 8px 12px !important;
+            margin-bottom: 6px !important;
+        }
+        #ruler-pirate-avatar svg {
+            height: clamp(70px, 14vh, 125px) !important;
+            width: auto !important;
+        }
+        #section-ruler .bg-amber-900\/20 {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            padding: 8px !important;
+            overflow: hidden !important;
+        }
+        #ruler-arcs-svg {
+            height: clamp(40px, 9vh, 75px) !important;
+        }
+        #ruler-ticks-grid > button {
+            min-height: clamp(44px, 8.5vh, 72px) !important;
+        }
+
+        /* =========================================================
+           TRIPULACIÓ (2x4 COMPACTE)
+           ========================================================= */
+        #crew-gallery-grid {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            display: grid !important;
+            grid-template-rows: repeat(2, minmax(0, 1fr)) !important;
+            gap: 8px !important;
+            overflow: hidden !important;
+        }
+        #crew-gallery-grid > button {
+            min-height: 0 !important;
+            height: 100% !important;
+            padding: 6px 8px !important;
+            overflow: hidden !important;
+        }
+        #crew-gallery-grid .pirate-alive {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+        }
+        #crew-gallery-grid svg {
+            height: 100% !important;
+            max-height: clamp(72px, 19vh, 150px) !important;
+            width: auto !important;
+        }
+
     </style>
 </head>
-<body class="text-slate-800 pb-8">
+<body class="text-slate-800 pb-2">
 
     <!-- CAPÇALERA PRINCIPAL -->
-    <header class="wood-panel text-amber-100 py-3 px-4 sticky top-0 z-30">
+    <header class="wood-panel text-amber-100 py-1.5 px-3 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <span class="text-3xl sm:text-4xl">🏴‍☠️</span>
@@ -199,32 +650,32 @@
 
             <!-- Pestanyes de navegació -->
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="toggleSound()" id="btn-sound" class="btn-3d bg-amber-700 hover:bg-amber-600 text-amber-100 px-3 py-2 rounded-xl font-bold text-sm border-2 border-amber-400" title="Activa/Desactiva el so">
+                <button onclick="toggleSound()" id="btn-sound" class="btn-3d bg-amber-700 hover:bg-amber-600 text-amber-100 px-2.5 py-1 rounded-xl font-bold text-xs border-2 border-amber-400" title="Activa/Desactiva el so">
                     🔊 So: SÍ
                 </button>
                 <nav class="flex flex-wrap gap-1.5 sm:gap-2">
-                    <button id="tab-count" onclick="switchTab('count')" class="btn-3d bg-amber-500 text-amber-950 border-2 border-amber-300 px-3 sm:px-4 py-2 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 transition">
+                    <button id="tab-count" onclick="switchTab('count')" class="btn-3d bg-amber-500 text-amber-950 border-2 border-amber-300 px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 transition">
                         <span>⏱️</span> 0. Comptem (0-20)
                     </button>
-                    <button id="tab-plank" onclick="switchTab('plank')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-3 sm:px-4 py-2 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 transition">
+                    <button id="tab-plank" onclick="switchTab('plank')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 transition">
                         <span>🧭</span> 1. El Tauló (0-20)
                     </button>
-                    <button id="tab-chest" onclick="switchTab('chest')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-3 sm:px-4 py-2 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 transition">
+                    <button id="tab-chest" onclick="switchTab('chest')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 transition">
                         <span>📦</span> 2. Capsa Additiva
                     </button>
-                    <button id="tab-machine" onclick="switchTab('machine')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-3 sm:px-4 py-2 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 transition">
+                    <button id="tab-machine" onclick="switchTab('machine')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 transition">
                         <span>🧪</span> 3. Màquina de Tubs
                     </button>
-                    <button id="tab-listen" onclick="switchTab('listen')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-3 sm:px-4 py-2 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 transition">
+                    <button id="tab-listen" onclick="switchTab('listen')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 transition">
                         <span>🔊</span> 4. Escolta els Pirates
                     </button>
-                    <button id="tab-loot" onclick="switchTab('loot')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-3 sm:px-4 py-2 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 transition">
+                    <button id="tab-loot" onclick="switchTab('loot')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 transition">
                         <span>💰</span> 5. El Cofre del Botí
                     </button>
-                    <button id="tab-ruler" onclick="switchTab('ruler')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-3 sm:px-4 py-2 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 transition">
+                    <button id="tab-ruler" onclick="switchTab('ruler')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 transition">
                         <span>📏</span> 6. El Regle (10 i 20)
                     </button>
-                    <button id="tab-crew" onclick="switchTab('crew')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-3 sm:px-4 py-2 rounded-xl font-bold text-sm sm:text-base flex items-center gap-1.5 transition">
+                    <button id="tab-crew" onclick="switchTab('crew')" class="btn-3d bg-amber-800 hover:bg-amber-700 text-amber-100 border-2 border-amber-500 px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 transition">
                         <span>🏴‍☠️</span> Tripulació
                     </button>
                 </nav>
@@ -232,14 +683,14 @@
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-3 sm:px-6 mt-5">
+    <main class="max-w-7xl mx-auto px-2 sm:px-4 mt-2">
 
         <!-- ========================================== -->
         <!-- SECCIÓ 0: COMPTEM ENDAVANT I ENDARRERE     -->
         <!-- ========================================== -->
         <section id="section-count" class="space-y-5">
-            <div class="parchment rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-amber-800">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-amber-800/30">
+            <div class="parchment rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-amber-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b-2 border-amber-800/30">
                     <div>
                         <h2 class="pirate-font text-2xl sm:text-3xl text-amber-950">⏱️ Comptem amb els Pirates (del 0 al 20)</h2>
                         <p class="text-amber-900 text-sm sm:text-base">Tria si comptem endavant o endarrere, de quant en quant i la velocitat del cronòmetre!</p>
@@ -269,9 +720,9 @@
                 </div>
 
                 <!-- Controls de direcció, inici i salt (ocultables durant el compteig perquè només es vegi el número) -->
-                <div id="count-controls-bar" class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-5">
+                <div id="count-controls-bar" class="grid grid-cols-1 lg:grid-cols-3 gap-2.5 mb-2.5">
                     <!-- Direcció: Endavant o Endarrere -->
-                    <div class="bg-amber-950/90 text-amber-100 rounded-2xl p-3.5 border-2 border-amber-600 flex flex-col items-center justify-center">
+                    <div class="bg-amber-950/90 text-amber-100 rounded-2xl p-2 border-2 border-amber-600 flex flex-col items-center justify-center">
                         <span class="text-xs uppercase tracking-wider text-amber-300 font-bold mb-2">1. Direcció del compteig</span>
                         <div class="flex flex-wrap justify-center gap-2">
                             <button id="count-dir-forward" onclick="setCountDirection('forward')" class="btn-3d bg-emerald-600 text-white px-3.5 py-2 rounded-xl font-bold text-sm sm:text-base border-2 border-emerald-900 ring-4 ring-yellow-300">
@@ -284,7 +735,7 @@
                     </div>
 
                     <!-- Número d'inici: On comencem? -->
-                    <div class="bg-amber-950/90 text-amber-100 rounded-2xl p-3.5 border-2 border-amber-600 flex flex-col items-center justify-center">
+                    <div class="bg-amber-950/90 text-amber-100 rounded-2xl p-2 border-2 border-amber-600 flex flex-col items-center justify-center">
                         <span class="text-xs uppercase tracking-wider text-amber-300 font-bold mb-2">2. On comencem? (0 al 20)</span>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="changeCountStart(-1)" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white w-10 h-10 rounded-xl font-bold text-xl border border-rose-900">-</button>
@@ -316,7 +767,7 @@
                     </div>
 
                     <!-- Pas del compteig: d'1 en 1, de 2 en 2, de 3 en 3, de 4 en 4, de 5 en 5 -->
-                    <div class="bg-amber-950/90 text-amber-100 rounded-2xl p-3.5 border-2 border-amber-600 flex flex-col items-center justify-center">
+                    <div class="bg-amber-950/90 text-amber-100 rounded-2xl p-2 border-2 border-amber-600 flex flex-col items-center justify-center">
                         <span class="text-xs uppercase tracking-wider text-amber-300 font-bold mb-2">3. De quant en quant comptem?</span>
                         <div class="flex flex-wrap justify-center gap-1.5">
                             <button id="count-step-1" onclick="setCountStep(1)" class="btn-3d bg-sky-600 text-white px-3 py-2 rounded-xl font-bold text-xs sm:text-sm border-2 border-sky-900 ring-4 ring-yellow-300">d'1 en 1</button>
@@ -329,8 +780,8 @@
                 </div>
 
                 <!-- PANTALLA NETA AMB NOMÉS EL NÚMERO EN GRAN -->
-                <div class="bg-white rounded-3xl border-8 border-amber-950 shadow-2xl min-h-[360px] sm:min-h-[430px] w-full flex flex-col items-center justify-center relative p-6">
-                    <div id="count-big-number" class="coin-pop text-[160px] sm:text-[240px] md:text-[300px] font-extrabold text-amber-950 leading-none select-none">
+                <div class="bg-white rounded-3xl border-8 border-amber-950 shadow-2xl min-h-[200px] sm:min-h-[260px] w-full flex flex-col items-center justify-center relative p-3">
+                    <div id="count-big-number" class="coin-pop text-[120px] sm:text-[170px] md:text-[200px] font-extrabold text-amber-950 leading-none select-none">
                         0
                     </div>
                 </div>
@@ -341,8 +792,8 @@
         <!-- SECCIÓ 1: EL TAULÓ DELS PIRATES (RECTA)    -->
         <!-- ========================================== -->
         <section id="section-plank" class="hidden space-y-5">
-            <div class="parchment rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-amber-800">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-amber-800/30">
+            <div class="parchment rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-amber-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b-2 border-amber-800/30">
                     <div>
                         <h2 class="pirate-font text-2xl sm:text-3xl text-amber-950">🧭 El Tauló dels Pirates (Recta del 0 al 20)</h2>
                         <p class="text-amber-900 text-sm sm:text-base">Toca qualsevol casella o fes saltar el pirata endavant (+) i endarrere (-).</p>
@@ -354,7 +805,7 @@
                 </div>
 
                 <!-- Panell superior d'estat -->
-                <div class="bg-amber-950 text-amber-100 rounded-2xl p-3 sm:p-4 mb-4 border-2 border-amber-500 flex flex-wrap items-center justify-between gap-3">
+                <div class="bg-amber-950 text-amber-100 rounded-2xl p-2 sm:p-2.5 mb-2.5 border-2 border-amber-500 flex flex-wrap items-center justify-between gap-3">
                     <div id="plank-status" class="text-lg sm:text-2xl font-bold">
                         El pirata és al número <span class="text-yellow-400 text-3xl">5</span>
                     </div>
@@ -365,8 +816,8 @@
                 </div>
 
                 <!-- Coberta del vaixell pirata amb arcs i recta numèrica 0-20 -->
-                <div class="bg-gradient-to-b from-sky-200 via-sky-100 to-amber-100 rounded-3xl p-2 sm:p-4 border-4 border-amber-900 shadow-inner">
-                    <svg id="plank-arcs" viewBox="0 0 1050 62" class="w-full h-12 sm:h-16 overflow-visible pointer-events-none"></svg>
+                <div class="bg-gradient-to-b from-sky-200 via-sky-100 to-amber-100 rounded-3xl p-2 border-4 border-amber-900 shadow-inner">
+                    <svg id="plank-arcs" viewBox="0 0 1050 62" class="w-full h-10 sm:h-12 overflow-visible pointer-events-none"></svg>
                     <div id="plank-numbers" class="grid border-2 border-slate-900 rounded-xl overflow-hidden shadow-lg bg-white" style="grid-template-columns: repeat(21, minmax(0, 1fr));"></div>
                     <div class="ocean-wave mt-2 bg-gradient-to-r from-sky-600 via-cyan-500 to-sky-600 text-white text-center text-xs sm:text-sm font-bold py-1 rounded-xl border border-sky-800">
                         🌊 🌊 🌊 Mar dels Pirates 🌊 🌊 🌊
@@ -374,23 +825,23 @@
                 </div>
 
                 <!-- Botons de salt -->
-                <div class="mt-4 bg-amber-900/20 rounded-2xl p-3 border-2 border-amber-800/30">
+                <div class="mt-2.5 bg-amber-900/20 rounded-2xl p-2 border-2 border-amber-800/30">
                     <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6">
                         <!-- Botons de salt endavant (+) -->
                         <div class="flex flex-wrap justify-center gap-2">
-                            <button onclick="jumpPlank(1)" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl border-2 border-emerald-950">+ 1</button>
-                            <button onclick="jumpPlank(2)" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl border-2 border-emerald-950">+ 2</button>
-                            <button onclick="jumpPlank(3)" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl border-2 border-emerald-950">+ 3</button>
-                            <button onclick="jumpPlank(4)" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl border-2 border-emerald-950">+ 4</button>
-                            <button onclick="jumpPlank(5)" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl border-2 border-emerald-950">+ 5</button>
+                            <button onclick="jumpPlank(1)" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-2xl font-extrabold text-base sm:text-lg border-2 border-emerald-950">+ 1</button>
+                            <button onclick="jumpPlank(2)" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-2xl font-extrabold text-base sm:text-lg border-2 border-emerald-950">+ 2</button>
+                            <button onclick="jumpPlank(3)" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-2xl font-extrabold text-base sm:text-lg border-2 border-emerald-950">+ 3</button>
+                            <button onclick="jumpPlank(4)" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-2xl font-extrabold text-base sm:text-lg border-2 border-emerald-950">+ 4</button>
+                            <button onclick="jumpPlank(5)" class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-2xl font-extrabold text-base sm:text-lg border-2 border-emerald-950">+ 5</button>
                         </div>
                         <!-- Botons de salt enrere (-) -->
                         <div class="flex flex-wrap justify-center gap-2">
-                            <button onclick="jumpPlank(-1)" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl border-2 border-rose-950">- 1</button>
-                            <button onclick="jumpPlank(-2)" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl border-2 border-rose-950">- 2</button>
-                            <button onclick="jumpPlank(-3)" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl border-2 border-rose-950">- 3</button>
-                            <button onclick="jumpPlank(-4)" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl border-2 border-rose-950">- 4</button>
-                            <button onclick="jumpPlank(-5)" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 rounded-2xl font-extrabold text-lg sm:text-xl border-2 border-rose-950">- 5</button>
+                            <button onclick="jumpPlank(-1)" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-2xl font-extrabold text-base sm:text-lg border-2 border-rose-950">- 1</button>
+                            <button onclick="jumpPlank(-2)" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-2xl font-extrabold text-base sm:text-lg border-2 border-rose-950">- 2</button>
+                            <button onclick="jumpPlank(-3)" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-2xl font-extrabold text-base sm:text-lg border-2 border-rose-950">- 3</button>
+                            <button onclick="jumpPlank(-4)" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-2xl font-extrabold text-base sm:text-lg border-2 border-rose-950">- 4</button>
+                            <button onclick="jumpPlank(-5)" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-2xl font-extrabold text-base sm:text-lg border-2 border-rose-950">- 5</button>
                         </div>
                     </div>
                 </div>
@@ -401,8 +852,8 @@
         <!-- SECCIÓ 2: CAPSA ADDITIVA (PART-PART-TOT)   -->
         <!-- ========================================== -->
         <section id="section-chest" class="hidden space-y-5">
-            <div class="parchment rounded-3xl p-4 sm:p-6 shadow-xl">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-amber-800/30">
+            <div class="parchment rounded-3xl p-3 sm:p-4 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b-2 border-amber-800/30">
                     <div>
                         <h2 class="pirate-font text-2xl sm:text-3xl text-amber-950">📦 El Cofre Additiu (Part - Part - Tot)</h2>
                         <p class="text-amber-900 text-sm sm:text-base">Reparteix o ajunta les monedes d'or entre el Cofre Total i les bosses del Capità i el Lloro.</p>
@@ -416,7 +867,7 @@
                 </div>
 
                 <!-- Història pirata del repte -->
-                <div id="chest-story-banner" class="bg-amber-950 text-amber-100 rounded-2xl p-4 mb-5 border-2 border-amber-500 flex flex-wrap items-center justify-between gap-3">
+                <div id="chest-story-banner" class="bg-amber-950 text-amber-100 rounded-2xl p-2.5 mb-2.5 border-2 border-amber-500 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
                         <span class="text-3xl">🗺️</span>
                         <p id="chest-story-text" class="text-base sm:text-lg font-medium">Mode lliure: Afegeix o treu monedes a la Pirata Maribel i la Pirata Helena per veure com pugen al cofre!</p>
@@ -434,18 +885,18 @@
                 <!-- ESQUEMA DE CAPSA ADDITIVA AMB LA PIRATA MARIBEL I LA PIRATA HELENA -->
                 <div class="max-w-5xl mx-auto">
                     <!-- PART SUPERIOR: EL TOT (centrat com a la imatge) -->
-                    <div id="chest-whole-box" class="w-full sm:w-3/5 md:w-1/2 mx-auto bg-white/95 rounded-3xl p-4 sm:p-5 border-4 border-slate-900 shadow-lg text-center relative">
+                    <div id="chest-whole-box" class="w-full sm:w-3/5 md:w-1/2 mx-auto bg-white/95 rounded-3xl p-2.5 sm:p-3 border-4 border-slate-900 shadow-lg text-center relative">
                         <div class="flex items-center justify-center gap-2 mb-3">
                             <button onclick="changeWhole(-1)" class="btn-3d bg-rose-600 text-white w-9 h-9 rounded-xl font-bold text-xl border border-rose-900">-</button>
                             <span id="chest-whole-num" class="bg-amber-100 text-slate-950 border-2 border-slate-900 px-4 py-1 rounded-xl text-2xl sm:text-3xl font-bold min-w-[60px]">7</span>
                             <button onclick="changeWhole(1)" class="btn-3d bg-emerald-600 text-white w-9 h-9 rounded-xl font-bold text-xl border border-emerald-900">+</button>
                         </div>
 
-                        <div id="chest-whole-coins" class="min-h-[84px] bg-amber-50/70 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2 border-2 border-dashed border-amber-400"></div>
+                        <div id="chest-whole-coins" class="min-h-[56px] bg-amber-50/70 rounded-2xl p-2 flex flex-wrap items-center justify-center gap-2 border-2 border-dashed border-amber-400"></div>
                     </div>
 
                     <!-- Línies diagonals de connexió (en forma de V invertida com a l'esquema) -->
-                    <div class="w-full max-w-2xl mx-auto h-14 sm:h-16">
+                    <div class="w-full max-w-2xl mx-auto h-8 sm:h-10">
                         <svg viewBox="0 0 400 60" preserveAspectRatio="none" class="w-full h-full overflow-visible">
                             <line x1="200" y1="0" x2="95" y2="60" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
                             <line x1="200" y1="0" x2="305" y2="60" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
@@ -466,23 +917,23 @@
                         <!-- DUES CAIXES PART -->
                         <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-8">
                             <!-- PART 1 (MARIBEL) -->
-                            <div id="chest-part1-box" class="bg-white/95 rounded-3xl p-4 sm:p-5 border-4 border-slate-900 shadow-lg text-center">
+                            <div id="chest-part1-box" class="bg-white/95 rounded-3xl p-2.5 sm:p-3 border-4 border-slate-900 shadow-lg text-center">
                                 <div class="flex items-center justify-center gap-2 mb-3">
                                     <button onclick="changePart(1, -1)" class="btn-3d bg-rose-600 text-white w-9 h-9 rounded-xl font-bold text-xl border border-rose-900">-</button>
                                     <span id="chest-part1-num" class="bg-sky-100 text-slate-950 border-2 border-slate-900 px-4 py-1 rounded-xl text-2xl sm:text-3xl font-bold min-w-[58px]">4</span>
                                     <button onclick="changePart(1, 1)" class="btn-3d bg-emerald-600 text-white w-9 h-9 rounded-xl font-bold text-xl border border-emerald-900">+</button>
                                 </div>
-                                <div id="chest-part1-coins" class="min-h-[80px] bg-sky-50/70 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2 border-2 border-dashed border-sky-300"></div>
+                                <div id="chest-part1-coins" class="min-h-[52px] bg-sky-50/70 rounded-2xl p-2 flex flex-wrap items-center justify-center gap-2 border-2 border-dashed border-sky-300"></div>
                             </div>
 
                             <!-- PART 2 (HELENA) -->
-                            <div id="chest-part2-box" class="bg-white/95 rounded-3xl p-4 sm:p-5 border-4 border-slate-900 shadow-lg text-center">
+                            <div id="chest-part2-box" class="bg-white/95 rounded-3xl p-2.5 sm:p-3 border-4 border-slate-900 shadow-lg text-center">
                                 <div class="flex items-center justify-center gap-2 mb-3">
                                     <button onclick="changePart(2, -1)" class="btn-3d bg-rose-600 text-white w-9 h-9 rounded-xl font-bold text-xl border border-rose-900">-</button>
                                     <span id="chest-part2-num" class="bg-emerald-100 text-slate-950 border-2 border-slate-900 px-4 py-1 rounded-xl text-2xl sm:text-3xl font-bold min-w-[58px]">3</span>
                                     <button onclick="changePart(2, 1)" class="btn-3d bg-emerald-600 text-white w-9 h-9 rounded-xl font-bold text-xl border border-emerald-900">+</button>
                                 </div>
-                                <div id="chest-part2-coins" class="min-h-[80px] bg-emerald-50/70 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2 border-2 border-dashed border-emerald-300"></div>
+                                <div id="chest-part2-coins" class="min-h-[52px] bg-emerald-50/70 rounded-2xl p-2 flex flex-wrap items-center justify-center gap-2 border-2 border-dashed border-emerald-300"></div>
                             </div>
                         </div>
 
@@ -497,7 +948,7 @@
                     </div>
 
                     <!-- Família d'operacions -->
-                    <div class="bg-amber-950/90 text-amber-100 rounded-2xl p-4 border-2 border-amber-600 text-center mt-5">
+                    <div class="bg-amber-950/90 text-amber-100 rounded-2xl p-2 border-2 border-amber-600 text-center mt-2.5">
                         <div class="text-xs uppercase tracking-wider text-amber-300 mb-1">Família d'operacions d'aquest cofre</div>
                         <div id="chest-equations" class="flex flex-wrap justify-center gap-3 sm:gap-6 text-lg sm:text-2xl font-bold text-yellow-300">
                             <span>4 + 3 = 7</span>
@@ -515,8 +966,8 @@
         <!-- SECCIÓ 3: LA MÀQUINA DE TUBS PIRATA (Y)    -->
         <!-- ========================================== -->
         <section id="section-machine" class="hidden space-y-5">
-            <div class="parchment rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-amber-800">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-amber-800/30">
+            <div class="parchment rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-amber-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b-2 border-amber-800/30">
                     <div>
                         <h2 class="pirate-font text-2xl sm:text-3xl text-amber-950">🧪 La Màquina de Tubs Pirates (Suma en Y)</h2>
                         <p class="text-amber-900 text-sm sm:text-base">Tria quantes boles té cada pirata, toca'ls perquè les tirin pels tubs i endevina quantes hi ha a la safata!</p>
@@ -536,7 +987,7 @@
                 <!-- DOS PIRATES AMB ELS SEUS CONTROLS DE BOLES -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto mb-3">
                     <!-- PIRATA ESQUERRE (Boles vermelles) -->
-                    <div id="mach-pirate1-card" onclick="triggerMachinePirateDrop(1)" role="button" tabindex="0" class="btn-3d cursor-pointer bg-gradient-to-r from-rose-950 via-rose-900 to-red-900 text-white rounded-3xl p-3 sm:p-4 border-4 border-rose-400 shadow-xl flex items-center justify-between gap-3 transition-all hover:scale-[1.01]">
+                    <div id="mach-pirate1-card" onclick="triggerMachinePirateDrop(1)" role="button" tabindex="0" class="btn-3d cursor-pointer bg-gradient-to-r from-rose-950 via-rose-900 to-red-900 text-white rounded-3xl p-2 border-4 border-rose-400 shadow-xl flex items-center justify-between gap-3 transition-all hover:scale-[1.01]">
                         <div class="flex items-center gap-3">
                             <div id="mach-pirate1-avatar" class="pirate-alive w-16 h-20 sm:w-20 sm:h-24 shrink-0 flex items-center justify-center"></div>
                             <div>
@@ -559,7 +1010,7 @@
                     </div>
 
                     <!-- PIRATA DRET (Boles blaves) -->
-                    <div id="mach-pirate2-card" onclick="triggerMachinePirateDrop(2)" role="button" tabindex="0" class="btn-3d cursor-pointer bg-gradient-to-r from-sky-950 via-sky-900 to-blue-900 text-white rounded-3xl p-3 sm:p-4 border-4 border-sky-400 shadow-xl flex items-center justify-between gap-3 transition-all hover:scale-[1.01]">
+                    <div id="mach-pirate2-card" onclick="triggerMachinePirateDrop(2)" role="button" tabindex="0" class="btn-3d cursor-pointer bg-gradient-to-r from-sky-950 via-sky-900 to-blue-900 text-white rounded-3xl p-2 border-4 border-sky-400 shadow-xl flex items-center justify-between gap-3 transition-all hover:scale-[1.01]">
                         <div class="flex items-center gap-3">
                             <div id="mach-pirate2-avatar" class="pirate-alive w-16 h-20 sm:w-20 sm:h-24 shrink-0 flex items-center justify-center"></div>
                             <div>
@@ -585,7 +1036,7 @@
                 <!-- ESTRUCTURA VISUAL REALISTA DE LA MÀQUINA EN FORMA DE Y -->
                 <div class="max-w-3xl mx-auto relative">
                     <div class="relative">
-                        <svg id="machine-y-svg" viewBox="0 0 600 285" class="w-full h-60 sm:h-72 overflow-visible drop-shadow-2xl relative z-10 pointer-events-none">
+                        <svg id="machine-y-svg" viewBox="0 0 600 285" class="w-full h-40 sm:h-48 overflow-visible drop-shadow-2xl relative z-10 pointer-events-none">
                             <defs>
                                 <linearGradient id="woodBackGrad" x1="0" y1="0" x2="0" y2="1">
                                     <stop offset="0%" stop-color="#78350f"/>
@@ -658,7 +1109,7 @@
                         </svg>
 
                         <!-- SAFATA RECOL·LECTORA INFERIOR -->
-                        <div onclick="revealMachineTray()" class="cursor-pointer bg-gradient-to-b from-amber-800 via-amber-900 to-stone-950 border-8 border-amber-700 rounded-b-3xl rounded-t-xl p-4 sm:p-5 -mt-4 relative z-20 shadow-2xl">
+                        <div onclick="revealMachineTray()" class="cursor-pointer bg-gradient-to-b from-amber-800 via-amber-900 to-stone-950 border-8 border-amber-700 rounded-b-3xl rounded-t-xl p-2.5 sm:p-3 -mt-3 relative z-20 shadow-2xl">
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b-2 border-amber-600/50">
                                 <span class="text-xs sm:text-sm uppercase tracking-wider text-amber-300 font-bold">
                                     🧺 Safata Recol·lectora
@@ -668,8 +1119,8 @@
                                 </span>
                             </div>
 
-                            <div class="relative min-h-[135px]">
-                                <div id="machine-tray-balls" class="min-h-[135px] bg-gradient-to-b from-amber-950/95 to-stone-900 rounded-2xl p-4 border-4 border-amber-950 shadow-inner flex flex-wrap items-center justify-center gap-3.5">
+                            <div class="relative min-h-[82px]">
+                                <div id="machine-tray-balls" class="min-h-[82px] bg-gradient-to-b from-amber-950/95 to-stone-900 rounded-2xl p-2.5 border-4 border-amber-950 shadow-inner flex flex-wrap items-center justify-center gap-3.5">
                                     <!-- Boles caigudes -->
                                 </div>
 
@@ -684,7 +1135,7 @@
                     </div>
 
                     <!-- PANELL DE PREGUNTA I 6 OPCIONS NUMÈRIQUES -->
-                    <div id="machine-question-panel" class="mt-4 bg-amber-950 text-amber-100 rounded-3xl p-4 sm:p-5 border-4 border-amber-500 shadow-xl text-center">
+                    <div id="machine-question-panel" class="mt-2.5 bg-amber-950 text-amber-100 rounded-3xl p-2.5 sm:p-3 border-4 border-amber-500 shadow-xl text-center">
                         <div id="machine-status-text" class="text-lg sm:text-2xl font-bold text-amber-200">
                             👆 Toca el primer pirata perquè tiri les seves boles pel tub!
                         </div>
@@ -700,8 +1151,8 @@
         <!-- SECCIÓ 4: ESCOLTA ELS PIRATES (1 AL 20)     -->
         <!-- ========================================== -->
         <section id="section-listen" class="hidden space-y-5">
-            <div class="parchment rounded-3xl p-4 sm:p-6 shadow-xl">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-amber-800/30">
+            <div class="parchment rounded-3xl p-3 sm:p-4 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b-2 border-amber-800/30">
                     <div>
                         <h2 class="pirate-font text-2xl sm:text-3xl text-amber-950">🔊 Escolta els Pirates (Reconeixement 1 al 20)</h2>
                         <p class="text-amber-900 text-sm sm:text-base">Escolta quin número crida el capità i toca el pirata que porta el cartell correcte!</p>
@@ -717,7 +1168,7 @@
                     </div>
                 </div>
 
-                <div class="bg-gradient-to-r from-amber-950 via-amber-900 to-amber-950 text-amber-100 rounded-3xl p-4 sm:p-5 mb-6 border-4 border-amber-500 shadow-lg flex flex-wrap items-center justify-between gap-4">
+                <div class="bg-gradient-to-r from-amber-950 via-amber-900 to-amber-950 text-amber-100 rounded-3xl p-2.5 sm:p-3 mb-3 border-4 border-amber-500 shadow-lg flex flex-wrap items-center justify-between gap-4">
                     <div class="flex items-center gap-4">
                         <button onclick="repeatTargetNumber()" class="btn-3d bg-yellow-400 hover:bg-yellow-300 text-amber-950 w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl border-4 border-amber-700 shadow-xl shrink-0" title="Torna a escoltar el número">
                             🔊
@@ -741,7 +1192,7 @@
                 </div>
 
                 <!-- Graella de 6 pirates de cos sencer -->
-                <div id="pirates-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5 max-w-5xl mx-auto">
+                <div id="pirates-grid" class="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3 max-w-5xl mx-auto">
                     <!-- Es genera dinàmicament -->
                 </div>
             </div>
@@ -751,8 +1202,8 @@
         <!-- SECCIÓ 5: EL COFRE DEL BOTÍ (SUMA VISUAL)  -->
         <!-- ========================================== -->
         <section id="section-loot" class="hidden space-y-5">
-            <div class="parchment rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-amber-800">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-amber-800/30">
+            <div class="parchment rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-amber-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b-2 border-amber-800/30">
                     <div>
                         <h2 class="pirate-font text-2xl sm:text-3xl text-amber-950">💰 El Cofre del Botí</h2>
                         <p class="text-amber-900 text-sm sm:text-base">Toca cada pirata perquè posi les seves monedes dins del cofre i calcula el total!</p>
@@ -774,11 +1225,11 @@
                 </div>
 
                 <!-- Escenari principal: Pirata 1 -> Cofre Central <- Pirata 2 -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch mb-5">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch mb-2.5">
                     
                     <!-- PIRATA ESQUERRA -->
                     <div class="lg:col-span-4 flex flex-col">
-                        <div id="loot-pirate-1-btn" onclick="depositPirateCoins(1)" role="button" tabindex="0" class="btn-3d flex-1 bg-gradient-to-b from-sky-100 via-sky-50 to-amber-100 border-4 border-sky-700 rounded-3xl p-4 shadow-lg flex flex-col items-center justify-between transition-all cursor-pointer relative group hover:scale-[1.01]">
+                        <div id="loot-pirate-1-btn" onclick="depositPirateCoins(1)" role="button" tabindex="0" class="btn-3d flex-1 bg-gradient-to-b from-sky-100 via-sky-50 to-amber-100 border-4 border-sky-700 rounded-3xl p-2.5 shadow-lg flex flex-col items-center justify-between transition-all cursor-pointer relative group hover:scale-[1.01]">
                             <div id="loot-pirate-1-badge" class="w-full bg-amber-500 text-amber-950 font-bold text-sm sm:text-base py-1.5 px-3 rounded-xl border-2 border-amber-800 shadow mb-2 animate-pulse">
                                 👆 Toca'm per posar les monedes!
                             </div>
@@ -813,7 +1264,7 @@
 
                         <!-- Il·lustració SVG del Cofre interactiu amb pila d'or dinàmica -->
                         <div id="loot-chest-visual" class="my-2 flex flex-col items-center justify-center transition-transform duration-300 relative">
-                            <svg viewBox="0 0 220 155" class="w-48 h-36 sm:w-56 sm:h-40 drop-shadow-xl">
+                            <svg viewBox="0 0 220 155" class="w-36 h-28 sm:w-40 sm:h-30 drop-shadow-xl">
                                 <path d="M25 55 Q110 8 195 55 L185 74 L35 74 Z" fill="#78350f" stroke="#451a03" stroke-width="4"/>
                                 <path d="M35 55 Q110 20 185 55" stroke="#eab308" stroke-width="5" fill="none"/>
                                 <rect x="32" y="65" width="156" height="24" rx="4" fill="#1c1917"/>
@@ -850,7 +1301,7 @@
 
                     <!-- PIRATA DRETA -->
                     <div class="lg:col-span-4 flex flex-col">
-                        <div id="loot-pirate-2-btn" onclick="depositPirateCoins(2)" role="button" tabindex="0" class="btn-3d flex-1 bg-gradient-to-b from-rose-100 via-pink-50 to-amber-100 border-4 border-rose-700 rounded-3xl p-4 shadow-lg flex flex-col items-center justify-between transition-all cursor-pointer relative group hover:scale-[1.01]">
+                        <div id="loot-pirate-2-btn" onclick="depositPirateCoins(2)" role="button" tabindex="0" class="btn-3d flex-1 bg-gradient-to-b from-rose-100 via-pink-50 to-amber-100 border-4 border-rose-700 rounded-3xl p-2.5 shadow-lg flex flex-col items-center justify-between transition-all cursor-pointer relative group hover:scale-[1.01]">
                             <div id="loot-pirate-2-badge" class="w-full bg-amber-500 text-amber-950 font-bold text-sm sm:text-base py-1.5 px-3 rounded-xl border-2 border-amber-800 shadow mb-2 animate-pulse">
                                 👆 Toca'm per posar les monedes!
                             </div>
@@ -871,12 +1322,12 @@
                 </div>
 
                 <!-- ZONA DE PREGUNTA I 6 OPCIONS DE RESPOSTA -->
-                <div id="loot-question-panel" class="bg-amber-950 text-amber-100 rounded-3xl p-5 border-4 border-amber-600 shadow-xl text-center transition-all">
+                <div id="loot-question-panel" class="bg-amber-950 text-amber-100 rounded-3xl p-2.5 sm:p-3 border-4 border-amber-600 shadow-xl text-center transition-all">
                     <div id="loot-status-text" class="text-xl sm:text-2xl font-bold text-amber-200 mb-3">
                         ⚓ Toca tots dos pirates perquè guardin les seves monedes al cofre!
                     </div>
                     
-                    <div id="loot-options-grid" class="hidden grid-cols-3 sm:grid-cols-6 gap-3 max-w-4xl mx-auto mt-4">
+                    <div id="loot-options-grid" class="hidden grid-cols-3 sm:grid-cols-6 gap-2.5 max-w-4xl mx-auto mt-2">
                         <!-- 6 botons generats per JS -->
                     </div>
                 </div>
@@ -887,8 +1338,8 @@
         <!-- SECCIÓ 6: EL REGLE PIRATA (10 + U / 20 + U)-->
         <!-- ========================================== -->
         <section id="section-ruler" class="hidden space-y-5">
-            <div class="parchment rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-amber-800">
-                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-amber-800/30">
+            <div class="parchment rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-amber-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b-2 border-amber-800/30">
                     <div>
                         <h2 class="pirate-font text-2xl sm:text-3xl text-amber-950">📏 El Regle del Tresor (Desenes Senceres + Unitats)</h2>
                         <p class="text-amber-900 text-sm sm:text-base">Ajunta una desena sencera amb les unitats i toca el número correcte damunt del regle!</p>
@@ -908,7 +1359,7 @@
                 </div>
 
                 <!-- Panell de la suma i suport visual de barres de 10 + unitats -->
-                <div class="bg-gradient-to-r from-amber-950 via-amber-900 to-amber-950 text-amber-100 rounded-3xl p-4 sm:p-6 mb-5 border-4 border-amber-500 shadow-xl">
+                <div class="bg-gradient-to-r from-amber-950 via-amber-900 to-amber-950 text-amber-100 rounded-3xl p-2.5 sm:p-3 mb-3 border-4 border-amber-500 shadow-xl">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
                         <!-- Pirata guia -->
                         <div class="lg:col-span-3 flex flex-col items-center">
@@ -920,11 +1371,11 @@
                         <div class="lg:col-span-5 text-center">
                             <div class="text-xs sm:text-sm uppercase tracking-wider text-amber-300 font-bold mb-2">Calcula aquesta suma:</div>
                             <div class="inline-flex items-center justify-center gap-2 sm:gap-4 bg-black/40 px-5 py-3 rounded-3xl border-2 border-amber-400 shadow-inner">
-                                <span id="ruler-tens-display" class="text-4xl sm:text-6xl font-extrabold text-amber-300">10</span>
+                                <span id="ruler-tens-display" class="text-3xl sm:text-5xl font-extrabold text-amber-300">10</span>
                                 <span class="text-3xl sm:text-5xl font-bold text-white">+</span>
-                                <span id="ruler-units-display" class="text-4xl sm:text-6xl font-extrabold text-sky-300">9</span>
+                                <span id="ruler-units-display" class="text-3xl sm:text-5xl font-extrabold text-sky-300">9</span>
                                 <span class="text-3xl sm:text-5xl font-bold text-white">=</span>
-                                <span id="ruler-result-display" class="text-4xl sm:text-6xl font-extrabold text-yellow-400 bg-amber-900/90 px-4 py-1 rounded-2xl border-2 border-dashed border-yellow-300 min-w-[76px]">?</span>
+                                <span id="ruler-result-display" class="text-3xl sm:text-5xl font-extrabold text-yellow-400 bg-amber-900/90 px-4 py-1 rounded-2xl border-2 border-dashed border-yellow-300 min-w-[76px]">?</span>
                             </div>
                             <div id="ruler-feedback" class="mt-3 text-base sm:text-xl font-bold text-amber-100">
                                 👆 Busca el resultat al regle de sota i toca'l!
@@ -942,9 +1393,9 @@
                 </div>
 
                 <!-- REGLE NUMÈRIC INTERACTIU ESTIL REGLE DE FUSTA -->
-                <div class="bg-amber-900/20 rounded-3xl p-3 sm:p-5 border-2 border-amber-800/40">
+                <div class="bg-amber-900/20 rounded-3xl p-2 sm:p-3 border-2 border-amber-800/40">
                     <!-- Arc visual del salt desena + unitats -->
-                    <svg id="ruler-arcs-svg" class="w-full h-14 sm:h-16 overflow-visible pointer-events-none" viewBox="0 0 1240 65"></svg>
+                    <svg id="ruler-arcs-svg" class="w-full h-10 sm:h-12 overflow-visible pointer-events-none" viewBox="0 0 1240 65"></svg>
 
                     <!-- Cos del regle de fusta graduat -->
                     <div class="bg-gradient-to-b from-amber-200 via-amber-300 to-amber-400 border-4 border-amber-950 rounded-2xl shadow-2xl overflow-hidden">
@@ -965,7 +1416,7 @@
         <!-- SECCIÓ 7: GALERIA DE LA TRIPULACIÓ PIRATA  -->
         <!-- ========================================== -->
         <section id="section-crew" class="hidden space-y-5">
-            <div class="parchment rounded-3xl p-4 sm:p-6 shadow-xl border-4 border-amber-800">
+            <div class="parchment rounded-3xl p-3 sm:p-4 shadow-xl border-4 border-amber-800">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b-2 border-amber-800/30">
                     <div>
                         <h2 class="pirate-font text-2xl sm:text-3xl text-amber-950">🏴‍☠️ La Tripulació del Vaixell Pirata</h2>
@@ -1513,11 +1964,11 @@
             const helenaEl = document.getElementById('chest-helena-avatar');
             if (maribelEl) {
                 const maribelChar = PIRATE_CHARACTERS.find(p => p.name.includes('Maribel')) || PIRATE_CHARACTERS[1];
-                maribelEl.innerHTML = maribelChar.svg.replace('w-36 h-44 sm:w-40 sm:h-48', 'w-24 h-28 sm:w-28 sm:h-32');
+                maribelEl.innerHTML = maribelChar.svg.replace('w-24 h-28 sm:w-28 sm:h-32', 'w-24 h-28 sm:w-28 sm:h-32');
             }
             if (helenaEl) {
                 const helenaChar = PIRATE_CHARACTERS.find(p => p.name.includes('Helena')) || PIRATE_CHARACTERS[5];
-                helenaEl.innerHTML = helenaChar.svg.replace('w-36 h-44 sm:w-40 sm:h-48', 'w-24 h-28 sm:w-28 sm:h-32');
+                helenaEl.innerHTML = helenaChar.svg.replace('w-24 h-28 sm:w-28 sm:h-32', 'w-24 h-28 sm:w-28 sm:h-32');
             }
 
             const whole = chestState.part1 + chestState.part2;
@@ -1825,8 +2276,8 @@
 
             const p1Avatar = document.getElementById('mach-pirate1-avatar');
             const p2Avatar = document.getElementById('mach-pirate2-avatar');
-            if (p1Avatar) p1Avatar.innerHTML = machineState.p1Char.svg.replace('w-36 h-44 sm:w-40 sm:h-48', 'w-16 h-20 sm:w-20 sm:h-24');
-            if (p2Avatar) p2Avatar.innerHTML = machineState.p2Char.svg.replace('w-36 h-44 sm:w-40 sm:h-48', 'w-16 h-20 sm:w-20 sm:h-24');
+            if (p1Avatar) p1Avatar.innerHTML = machineState.p1Char.svg.replace('w-24 h-28 sm:w-28 sm:h-32', 'w-16 h-20 sm:w-20 sm:h-24');
+            if (p2Avatar) p2Avatar.innerHTML = machineState.p2Char.svg.replace('w-24 h-28 sm:w-28 sm:h-32', 'w-16 h-20 sm:w-20 sm:h-24');
 
             document.getElementById('mach-pirate1-name').innerText = machineState.p1Char.name;
             document.getElementById('mach-pirate2-name').innerText = machineState.p2Char.name;
@@ -2196,7 +2647,7 @@
                 name: 'Pirata Maribel',
                 greeting: 'A tota vela! Soc la Pirata Maribel i porto el meu llibre de tresors!',
                 bg: 'from-rose-100 via-amber-50 to-yellow-100 border-rose-700',
-                svg: `<svg viewBox="0 0 200 260" class="w-36 h-44 sm:w-40 sm:h-48 mx-auto drop-shadow-lg">
+                svg: `<svg viewBox="0 0 200 260" class="w-24 h-28 sm:w-28 sm:h-32 mx-auto drop-shadow-lg">
                     <ellipse cx="100" cy="246" rx="52" ry="8" fill="rgba(0,0,0,0.18)"/>
                     <!-- Botes altes de cuir marró amb vora daurada -->
                     <path d="M68 194 L90 194 L92 242 L62 242 Q60 232 68 228 Z" fill="#78350f" stroke="#451a03" stroke-width="2"/>
@@ -2257,7 +2708,7 @@
                 name: 'Capità Barbanegra',
                 greeting: 'Arrr! Soc el Capità Barbanegra!',
                 bg: 'from-sky-100 via-blue-50 to-amber-100 border-sky-800',
-                svg: `<svg viewBox="0 0 200 260" class="w-36 h-44 sm:w-40 sm:h-48 mx-auto drop-shadow-lg">
+                svg: `<svg viewBox="0 0 200 260" class="w-24 h-28 sm:w-28 sm:h-32 mx-auto drop-shadow-lg">
                     <ellipse cx="100" cy="246" rx="52" ry="8" fill="rgba(0,0,0,0.2)"/>
                     <path d="M68 194 L90 194 L92 242 L62 242 Q60 232 68 228 Z" fill="#1c1917"/>
                     <path d="M110 194 L132 194 L138 242 L108 242 L110 228 Z" fill="#1c1917"/>
@@ -2283,7 +2734,7 @@
                 name: 'Capità Lloro Bernat',
                 greeting: 'Arrr! Soc en Bernat i el meu lloro!',
                 bg: 'from-amber-100 via-orange-50 to-yellow-200 border-amber-800',
-                svg: `<svg viewBox="0 0 200 260" class="w-36 h-44 sm:w-40 sm:h-48 mx-auto drop-shadow-lg">
+                svg: `<svg viewBox="0 0 200 260" class="w-24 h-28 sm:w-28 sm:h-32 mx-auto drop-shadow-lg">
                     <ellipse cx="100" cy="246" rx="50" ry="8" fill="rgba(0,0,0,0.18)"/>
                     <path d="M68 196 L91 196 L93 242 L64 242 Z" fill="#1e293b"/>
                     <path d="M109 196 L132 196 L136 242 L107 242 Z" fill="#1e293b"/>
@@ -2321,7 +2772,7 @@
                 name: 'Guaita Ullal d’Or',
                 greeting: 'Terra a la vista! Soc la Guaita Isabel!',
                 bg: 'from-amber-100 via-yellow-50 to-amber-200 border-amber-800',
-                svg: `<svg viewBox="0 0 200 260" class="w-36 h-44 sm:w-40 sm:h-48 mx-auto drop-shadow-lg">
+                svg: `<svg viewBox="0 0 200 260" class="w-24 h-28 sm:w-28 sm:h-32 mx-auto drop-shadow-lg">
                     <ellipse cx="100" cy="246" rx="48" ry="8" fill="rgba(0,0,0,0.2)"/>
                     <path d="M72 192 L92 192 L94 242 L68 242 Z" fill="#451a03"/>
                     <path d="M108 192 L128 192 L132 242 L106 242 Z" fill="#451a03"/>
@@ -2345,7 +2796,7 @@
                 name: 'Artiller Espurna',
                 greeting: 'Bum! Soc en Quim, el mestre artiller!',
                 bg: 'from-orange-100 via-amber-50 to-orange-200 border-orange-800',
-                svg: `<svg viewBox="0 0 200 260" class="w-36 h-44 sm:w-40 sm:h-48 mx-auto drop-shadow-lg">
+                svg: `<svg viewBox="0 0 200 260" class="w-24 h-28 sm:w-28 sm:h-32 mx-auto drop-shadow-lg">
                     <ellipse cx="100" cy="246" rx="52" ry="8" fill="rgba(0,0,0,0.2)"/>
                     <path d="M68 194 L92 194 L94 242 L64 242 Z" fill="#1c1917"/>
                     <path d="M108 194 L132 194 L136 242 L106 242 Z" fill="#1c1917"/>
@@ -2365,7 +2816,7 @@
                 name: 'Pirata Helena',
                 greeting: 'Terra a la vista! Soc la Pirata Helena!',
                 bg: 'from-cyan-100 via-amber-50 to-emerald-100 border-teal-700',
-                svg: `<svg viewBox="0 0 200 260" class="w-36 h-44 sm:w-40 sm:h-48 mx-auto drop-shadow-lg">
+                svg: `<svg viewBox="0 0 200 260" class="w-24 h-28 sm:w-28 sm:h-32 mx-auto drop-shadow-lg">
                     <ellipse cx="100" cy="246" rx="50" ry="8" fill="rgba(0,0,0,0.18)"/>
                     <!-- Botes marrons amb llaç daurat -->
                     <path d="M68 196 L91 196 L93 242 L64 242 Z" fill="#78350f" stroke="#451a03" stroke-width="2"/>
@@ -2412,7 +2863,7 @@
                 name: 'Timoner Ernest',
                 greeting: 'Al timó! Soc en Timoner Ernest!',
                 bg: 'from-cyan-100 via-sky-50 to-blue-200 border-cyan-800',
-                svg: `<svg viewBox="0 0 200 260" class="w-36 h-44 sm:w-40 sm:h-48 mx-auto drop-shadow-lg">
+                svg: `<svg viewBox="0 0 200 260" class="w-24 h-28 sm:w-28 sm:h-32 mx-auto drop-shadow-lg">
                     <ellipse cx="100" cy="246" rx="48" ry="8" fill="rgba(0,0,0,0.2)"/>
                     <path d="M70 192 L92 192 L94 242 L66 242 Z" fill="#1c1917"/>
                     <path d="M108 192 L130 192 L134 242 L106 242 Z" fill="#1c1917"/>
@@ -2431,7 +2882,7 @@
                 name: 'Grumet Ona',
                 greeting: 'Preparada per comptar! Soc la Grumet Ona!',
                 bg: 'from-lime-100 via-emerald-50 to-green-200 border-lime-800',
-                svg: `<svg viewBox="0 0 200 260" class="w-36 h-44 sm:w-40 sm:h-48 mx-auto drop-shadow-lg">
+                svg: `<svg viewBox="0 0 200 260" class="w-24 h-28 sm:w-28 sm:h-32 mx-auto drop-shadow-lg">
                     <ellipse cx="100" cy="246" rx="46" ry="8" fill="rgba(0,0,0,0.2)"/>
                     <path d="M74 194 L92 194 L94 242 L70 242 Z" fill="#78350f"/>
                     <path d="M108 194 L126 194 L130 242 L106 242 Z" fill="#78350f"/>
@@ -2983,7 +3434,7 @@
 
             const avEl = document.getElementById('ruler-pirate-avatar');
             const nameEl = document.getElementById('ruler-pirate-name');
-            if (avEl) avEl.innerHTML = rulerState.pirate.svg.replace('w-36 h-44 sm:w-40 sm:h-48', 'w-24 h-28 sm:w-28 sm:h-32');
+            if (avEl) avEl.innerHTML = rulerState.pirate.svg.replace('w-24 h-28 sm:w-28 sm:h-32', 'w-24 h-28 sm:w-28 sm:h-32');
             if (nameEl) nameEl.innerText = rulerState.pirate.name;
 
             document.getElementById('ruler-tens-display').innerText = rulerState.tens;
