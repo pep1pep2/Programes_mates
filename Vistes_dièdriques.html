@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vistes Dièdriques 3D</title>
+
+  <!-- Tipografia neta i moderna: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js r128 (control orbital natiu inclòs al codi) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Marcadors flotants 3D que segueixen les fletxes */
+    .view-marker {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      transition: background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      will-change: left, top;
+      white-space: nowrap;
+      z-index: 15;
+    }
+
+    .view-marker:hover {
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+
+    .view-marker:active {
+      transform: translate(-50%, -50%) scale(0.97);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       CAPÇALERA I BARRA D'EINES SUPERIOR
+       ===================================================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+
+      <!-- Títol minimalista (sense subtítol ni etiqueta de 45°) -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
+            </svg>
+          </div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+            Vistes Dièdriques 3D
+          </h1>
+        </div>
+
+        <!-- Comptador de cubs en mòbil -->
+        <span id="blockCounterMobile" class="lg:hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+          0 / 27 cubs
+        </span>
+      </div>
+
+      <!-- Controls d'edició i orientació -->
+      <div class="flex flex-wrap items-center gap-2">
+
+        <!-- Botó Afegir bloc + Desplegable de 4 colors -->
+        <div class="relative" id="addBlockWrapper">
+          <button
+            id="btnModeAdd"
+            type="button"
+            class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all border shadow-sm bg-blue-600 text-white border-blue-600 hover:bg-blue-700"
+            title="Tria un color i fes clic a la quadrícula per apilar un bloc"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Afegir bloc</span>
+            <span
+              id="activeColorSwatch"
+              class="w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm shrink-0"
+              style="background-color: #2563eb;"
+            ></span>
+            <svg class="w-3.5 h-3.5 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+
+          <!-- Menú desplegable amb els 4 colors -->
+          <div
+            id="colorDropdown"
+            class="hidden absolute left-0 mt-2 w-44 bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 z-40"
+          >
+            <div class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Color del bloc
+            </div>
+
+            <button
+              type="button"
+              data-color="#2563eb"
+              data-name="Blau"
+              class="color-option w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+            >
+              <span class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color: #2563eb;"></span>
+                <span>Blau</span>
+              </span>
+              <span class="check-mark text-blue-600 font-bold text-xs">✓</span>
+            </button>
+
+            <button
+              type="button"
+              data-color="#0C9878"
+              data-name="Verd"
+              class="color-option w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+            >
+              <span class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color: #0C9878;"></span>
+                <span>Verd</span>
+              </span>
+              <span class="check-mark hidden text-blue-600 font-bold text-xs">✓</span>
+            </button>
+
+            <button
+              type="button"
+              data-color="#eab308"
+              data-name="Groc"
+              class="color-option w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+            >
+              <span class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color: #eab308;"></span>
+                <span>Groc</span>
+              </span>
+              <span class="check-mark hidden text-blue-600 font-bold text-xs">✓</span>
+            </button>
+
+            <button
+              type="button"
+              data-color="#ef4444"
+              data-name="Vermell"
+              class="color-option w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+            >
+              <span class="flex items-center gap-2.5">
+                <span class="w-4 h-4 rounded-full border border-black/10 shrink-0" style="background-color: #ef4444;"></span>
+                <span>Vermell</span>
+              </span>
+              <span class="check-mark hidden text-blue-600 font-bold text-xs">✓</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Botó Mode: Treure bloc -->
+        <button
+          id="btnModeRemove"
+          type="button"
+          class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all border bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+          title="Fes clic a una columna per treure el bloc superior"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14" />
+          </svg>
+          <span>Treure bloc</span>
+        </button>
+
+        <div class="hidden sm:block h-6 w-px bg-slate-200 mx-1"></div>
+
+        <!-- Botó: Vista inicial isomètrica -->
+        <button
+          id="btnResetView"
+          type="button"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all border bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+          title="Torna a la perspectiva isomètrica inicial"
+        >
+          <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5" />
+          </svg>
+          <span>Vista inicial</span>
+        </button>
+
+        <!-- Botó: Figura aleatòria -->
+        <button
+          id="btnRandom"
+          type="button"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all border bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+          title="Genera una figura aleatòria per practicar"
+        >
+          <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1" fill="currentColor" />
+            <circle cx="15.5" cy="8.5" r="1" fill="currentColor" />
+            <circle cx="12" cy="12" r="1" fill="currentColor" />
+            <circle cx="8.5" cy="15.5" r="1" fill="currentColor" />
+            <circle cx="15.5" cy="15.5" r="1" fill="currentColor" />
+          </svg>
+          <span>Figura aleatòria</span>
+        </button>
+
+        <!-- Botó: Netejar tot -->
+        <button
+          id="btnClear"
+          type="button"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium transition-all border bg-white text-rose-600 border-slate-200 hover:bg-rose-50 hover:border-rose-200"
+          title="Buida tots els blocs"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z" />
+          </svg>
+          <span>Netejar</span>
+        </button>
+
+        <!-- Comptador de cubs en escriptori -->
+        <span id="blockCounterDesktop" class="hidden lg:inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 ml-1">
+          0 / 27 cubs
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       COS PRINCIPAL: VISOR 3D (ESQUERRA) + PANELL DE 4 VISTES (DRETA)
+       ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- PANELL ESQUERRE: VISUALITZACIÓ 3D INTERACTIVA -->
+    <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-h-[450px] sm:min-h-[520px]">
+      <!-- Barra superior dins la targeta 3D -->
+      <div class="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
+        <div class="flex items-center gap-2">
+          <span id="modeBadgeDot" class="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></span>
+          <span id="modeBadgeText" class="text-xs sm:text-sm font-semibold text-slate-800">
+            Mode actual: Afegir bloc (Blau)
+          </span>
+        </div>
+        <span class="text-[11px] sm:text-xs text-slate-500">
+          Clica una etiqueta de vista per enfocar-la · Arrossega per girar
+        </span>
+      </div>
+
+      <!-- Contenidor del canvas 3D + Marcadors interactius que segueixen les fletxes -->
+      <div id="canvas3dContainer" class="relative flex-1 w-full h-full min-h-[390px] bg-slate-50 overflow-hidden">
+
+        <!-- 4 MARCADORS INTERACTIUS QUE SEGUEIXEN LES FLETXES 3D -->
+        <!-- 1. ALÇAT (destacat en negreta) -->
+        <button
+          id="markerAlcat"
+          type="button"
+          data-view="alcat"
+          class="view-marker px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm border-2 border-slate-800 text-slate-900 text-xs tracking-wide shadow-md hover:bg-blue-50 hover:border-blue-600 cursor-pointer"
+          style="font-weight: 800;"
+          title="Enfoca l'Alçat per editar la quadrícula"
+        >
+          ALÇAT
+        </button>
+
+        <!-- 2. PERFIL DRET (destacat en negreta) -->
+        <button
+          id="markerPerfilDret"
+          type="button"
+          data-view="perfilDret"
+          class="view-marker px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm border-2 border-slate-800 text-slate-900 text-xs tracking-wide shadow-md hover:bg-amber-50 hover:border-amber-600 cursor-pointer"
+          style="font-weight: 800;"
+          title="Enfoca el Perfil dret per editar la quadrícula"
+        >
+          PERFIL DRET
+        </button>
+
+        <!-- 3. PERFIL ESQUERRE (secundari, menys destacat) -->
+        <button
+          id="markerPerfilEsq"
+          type="button"
+          data-view="perfilEsq"
+          class="view-marker px-2.5 py-1 rounded-full bg-white/80 backdrop-blur-sm border border-slate-300 text-slate-500 text-xs shadow-sm hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
+          style="font-weight: 500;"
+          title="Enfoca el Perfil esquerre per editar la quadrícula"
+        >
+          Perfil esquerre
+        </button>
+
+        <!-- 4. PLANTA (destacat en negreta) -->
+        <button
+          id="markerPlanta"
+          type="button"
+          data-view="planta"
+          class="view-marker px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-sm border-2 border-slate-800 text-slate-900 text-xs tracking-wide shadow-md hover:bg-emerald-50 hover:border-emerald-600 cursor-pointer"
+          style="font-weight: 800;"
+          title="Enfoca la Planta per editar la quadrícula"
+        >
+          PLANTA
+        </button>
+
+        <!-- Avís suau flotant -->
+        <div
+          id="toastMessage"
+          class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-slate-900/90 text-white text-xs font-medium px-3.5 py-1.5 rounded-full shadow-md"
+        >
+          Missatge
+        </div>
+
+        <!-- Guia breu inferior -->
+        <div class="pointer-events-none absolute bottom-3 left-3 right-3 flex justify-center z-10">
+          <div class="bg-white/90 backdrop-blur-sm border border-slate-200/80 px-3 py-1 rounded-xl text-[11px] sm:text-xs text-slate-600 shadow-sm">
+            <strong class="text-slate-800">Clic:</strong> posar/treure ·
+            <strong class="text-slate-800">Arrossega:</strong> girar 360° ·
+            <strong class="text-slate-800">Roda:</strong> zoom
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANELL DRET: VISTES DIÈDRIQUES (SISTEMA EUROPEU) -->
+    <section class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+      <!-- Capçalera amb botó Mostrar / Amagar vistes -->
+      <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60">
+        <h2 class="text-sm sm:text-base font-bold text-slate-800">Vistes Dièdriques</h2>
+
+        <button
+          id="btnToggleViews"
+          type="button"
+          class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all shadow-sm bg-emerald-600 text-white hover:bg-emerald-700"
+        >
+          <svg id="iconEyeOpen" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <svg id="iconEyeClosed" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+            <line x1="2" y1="2" x2="22" y2="22" />
+          </svg>
+          <span id="btnToggleViewsText">Mostrar vistes</span>
+        </button>
+      </div>
+
+      <!-- Àrea de contingut -->
+      <div class="flex-1 p-4 sm:p-5 flex flex-col justify-center">
+
+        <!-- ESTAT 1: VISTES AMAGADES (MODE EXERCICI) -->
+        <div id="viewsHiddenPlaceholder" class="flex-1 flex flex-col items-center justify-center text-center p-5 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-slate-800 mb-1">Vistes amagades</h3>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-sm leading-relaxed mb-5">
+            Prem <strong class="text-emerald-700">Mostrar vistes</strong> per comprovar el <strong class="text-slate-900">Perfil dret</strong>, l'<strong class="text-slate-900">Alçat</strong>, la <strong class="text-slate-900">Planta</strong> i el Perfil esquerre.
+          </p>
+
+          <!-- Mini esquema visual de les 4 vistes en Sistema Europeu -->
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm w-full max-w-[340px]">
+            <div class="grid grid-cols-3 gap-2 text-[11px]">
+              <div class="h-12 rounded-lg bg-slate-100 border border-slate-300 text-slate-900 flex items-center justify-center px-1 text-center" style="font-weight: 800;">
+                PERFIL DRET
+              </div>
+              <div class="h-12 rounded-lg bg-slate-100 border border-slate-300 text-slate-900 flex items-center justify-center px-1 text-center" style="font-weight: 800;">
+                ALÇAT
+              </div>
+              <div class="h-12 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 flex items-center justify-center px-1 text-center" style="font-weight: 500;">
+                Perfil esquerre
+              </div>
+              <div></div>
+              <div class="h-12 rounded-lg bg-slate-100 border border-slate-300 text-slate-900 flex items-center justify-center px-1 text-center" style="font-weight: 800;">
+                PLANTA
+              </div>
+              <div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ESTAT 2: 4 VISTES VISIBLES (SISTEMA EUROPEU) -->
+        <div id="viewsVisibleContainer" class="hidden flex-1 flex flex-col items-center justify-center">
+          <div class="w-full bg-slate-50 rounded-2xl border border-slate-200 p-3 sm:p-4 flex items-center justify-center">
+            <div class="grid grid-cols-3 gap-x-3 sm:gap-x-5 gap-y-4 items-start justify-items-center">
+
+              <!-- Fila 1, Columna 1: PERFIL DRET (destacat en negreta) -->
+              <div class="flex flex-col items-center gap-1.5">
+                <span class="text-[11px] sm:text-xs uppercase tracking-wider text-slate-900" style="font-weight: 800;">
+                  PERFIL DRET
+                </span>
+                <canvas
+                  id="canvasPerfilDret"
+                  width="132"
+                  height="132"
+                  class="w-[96px] h-[96px] sm:w-[122px] sm:h-[122px] xl:w-[132px] xl:h-[132px] bg-white rounded-lg shadow-sm border border-slate-300"
+                ></canvas>
+              </div>
+
+              <!-- Fila 1, Columna 2: ALÇAT (destacat en negreta) -->
+              <div class="flex flex-col items-center gap-1.5">
+                <span class="text-[11px] sm:text-xs uppercase tracking-wider text-slate-900" style="font-weight: 800;">
+                  ALÇAT
+                </span>
+                <canvas
+                  id="canvasAlcat"
+                  width="132"
+                  height="132"
+                  class="w-[96px] h-[96px] sm:w-[122px] sm:h-[122px] xl:w-[132px] xl:h-[132px] bg-white rounded-lg shadow-sm border border-slate-300"
+                ></canvas>
+              </div>
+
+              <!-- Fila 1, Columna 3: Perfil esquerre (secundari, menys destacat) -->
+              <div class="flex flex-col items-center gap-1.5">
+                <span class="text-[11px] sm:text-xs tracking-wide text-slate-500" style="font-weight: 500;">
+                  Perfil esquerre
+                </span>
+                <canvas
+                  id="canvasPerfilEsq"
+                  width="132"
+                  height="132"
+                  class="w-[96px] h-[96px] sm:w-[122px] sm:h-[122px] xl:w-[132px] xl:h-[132px] bg-white rounded-lg shadow-sm border border-slate-200"
+                ></canvas>
+              </div>
+
+              <!-- Fila 2, Columna 1: Buit -->
+              <div></div>
+
+              <!-- Fila 2, Columna 2: PLANTA (destacat en negreta, sota l'Alçat) -->
+              <div class="flex flex-col items-center gap-1.5">
+                <canvas
+                  id="canvasPlanta"
+                  width="132"
+                  height="132"
+                  class="w-[96px] h-[96px] sm:w-[122px] sm:h-[122px] xl:w-[132px] xl:h-[132px] bg-white rounded-lg shadow-sm border border-slate-300"
+                ></canvas>
+                <span class="text-[11px] sm:text-xs uppercase tracking-wider text-slate-900" style="font-weight: 800;">
+                  PLANTA
+                </span>
+              </div>
+
+              <!-- Fila 2, Columna 3: Buit -->
+              <div></div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       LÒGICA DE L'APLICACIÓ (3D + MARCADORS DINÀMICS + 4 VISTES EUROPEES)
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      function initApp() {
+        // =================================================================
+        // 1. ESTAT I CONFIGURACIÓ DEL MODEL 3x3x3
+        // =================================================================
+        const GRID_SIZE = 3;
+        const MAX_HEIGHT = 3;
+
+        const BLOCK_COLORS = [
+          { name: 'Blau', hex: '#2563eb' },
+          { name: 'Verd', hex: '#0C9878' },
+          { name: 'Groc', hex: '#eab308' },
+          { name: 'Vermell', hex: '#ef4444' }
+        ];
+
+        // grid[x][z] emmagatzema una pila de fins a 3 colors hex (de baix y=0 a dalt)
+        const grid = [
+          [[], [], []],
+          [[], [], []],
+          [[], [], []]
+        ];
+
+        let currentMode = 'add'; // 'add' | 'remove'
+        let selectedColor = BLOCK_COLORS[0].hex;
+        let selectedColorName = BLOCK_COLORS[0].name;
+        let viewsVisible = false;
+        let hoveredCell = null; // { x, z }
+
+        // =================================================================
+        // 2. REFERÈNCIES AL DOM
+        // =================================================================
+        const canvas3dContainer = document.getElementById('canvas3dContainer');
+        const addBlockWrapper = document.getElementById('addBlockWrapper');
+        const btnModeAdd = document.getElementById('btnModeAdd');
+        const activeColorSwatch = document.getElementById('activeColorSwatch');
+        const colorDropdown = document.getElementById('colorDropdown');
+        const colorOptions = document.querySelectorAll('.color-option');
+        const btnModeRemove = document.getElementById('btnModeRemove');
+        const btnResetView = document.getElementById('btnResetView');
+        const btnRandom = document.getElementById('btnRandom');
+        const btnClear = document.getElementById('btnClear');
+        const btnToggleViews = document.getElementById('btnToggleViews');
+        const btnToggleViewsText = document.getElementById('btnToggleViewsText');
+        const iconEyeOpen = document.getElementById('iconEyeOpen');
+        const iconEyeClosed = document.getElementById('iconEyeClosed');
+        const viewsHiddenPlaceholder = document.getElementById('viewsHiddenPlaceholder');
+        const viewsVisibleContainer = document.getElementById('viewsVisibleContainer');
+        const modeBadgeDot = document.getElementById('modeBadgeDot');
+        const modeBadgeText = document.getElementById('modeBadgeText');
+        const blockCounterDesktop = document.getElementById('blockCounterDesktop');
+        const blockCounterMobile = document.getElementById('blockCounterMobile');
+        const toastMessage = document.getElementById('toastMessage');
+
+        const markerElements = {
+          alcat: document.getElementById('markerAlcat'),
+          perfilDret: document.getElementById('markerPerfilDret'),
+          perfilEsq: document.getElementById('markerPerfilEsq'),
+          planta: document.getElementById('markerPlanta')
+        };
+
+        let toastTimer = null;
+        function showToast(text) {
+          toastMessage.textContent = text;
+          toastMessage.classList.remove('opacity-0');
+          toastMessage.classList.add('opacity-100');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            toastMessage.classList.remove('opacity-100');
+            toastMessage.classList.add('opacity-0');
+          }, 1800);
+        }
+
+        // =================================================================
+        // 3. ESCENA 3D I CÀMERA ORTOGRÀFICA AMB ÒRBITA ESFÈRICA NATIVA
+        // =================================================================
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf8fafc);
+
+        const CENTER = new THREE.Vector3(1.5, 1.5, 1.5);
+        const ISO_THETA = Math.PI / 4;
+        const ISO_PHI = Math.atan2(Math.sqrt(2), 1);
+        const CAM_RADIUS = Math.sqrt(300); // ~17.3205 -> posició inicial (11.5, 11.5, 11.5)
+        const FRUSTUM_HALF = 4.35;
+
+        const initAspect = canvas3dContainer.clientWidth / Math.max(1, canvas3dContainer.clientHeight);
+        const camera = new THREE.OrthographicCamera(
+          -FRUSTUM_HALF * initAspect,
+          FRUSTUM_HALF * initAspect,
+          FRUSTUM_HALF,
+          -FRUSTUM_HALF,
+          0.1,
+          100
+        );
+
+        const currentSpherical = new THREE.Spherical(CAM_RADIUS, ISO_PHI, ISO_THETA);
+        const targetSpherical = new THREE.Spherical(CAM_RADIUS, ISO_PHI, ISO_THETA);
+        let isSnapping = false;
+
+        function syncCameraFromSpherical() {
+          const offset = new THREE.Vector3().setFromSpherical(currentSpherical);
+          camera.position.copy(CENTER).add(offset);
+          camera.lookAt(CENTER);
+        }
+        syncCameraFromSpherical();
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(canvas3dContainer.clientWidth, canvas3dContainer.clientHeight);
+        canvas3dContainer.appendChild(renderer.domElement);
+
+        // Il·luminació suau i nítida
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.74);
+        scene.add(ambientLight);
+
+        const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.42);
+        dirLight1.position.set(7, 15, 9);
+        scene.add(dirLight1);
+
+        const dirLight2 = new THREE.DirectionalLight(0xffffff, 0.24);
+        dirLight2.position.set(-9, 5, 7);
+        scene.add(dirLight2);
+
+        // =================================================================
+        // 4. CANTONADA D'HABITACIÓ (3 PARETS DINÀMIQUES + QUADRÍCULA 3x3)
+        // =================================================================
+        const roomGroup = new THREE.Group();
+        scene.add(roomGroup);
+
+        const wallMaterials = {};
+
+        function createDynamicWall(planeType) {
+          const group = new THREE.Group();
+
+          const planeGeo = new THREE.PlaneGeometry(3, 3);
+          const planeMat = new THREE.MeshBasicMaterial({
+            color: planeType === 'floor' ? 0xffffff : 0xe2e8f0,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.36,
+            depthWrite: false
+          });
+          const mesh = new THREE.Mesh(planeGeo, planeMat);
+
+          const linePts = [];
+          for (let i = 0; i <= 3; i++) {
+            linePts.push(new THREE.Vector3(i, 0, 0), new THREE.Vector3(i, 3, 0));
+            linePts.push(new THREE.Vector3(0, i, 0), new THREE.Vector3(3, i, 0));
+          }
+          const linesGeo = new THREE.BufferGeometry().setFromPoints(linePts);
+          const linesMat = new THREE.LineBasicMaterial({
+            color: 0x94a3b8,
+            transparent: true,
+            opacity: 0.55
+          });
+          const lines = new THREE.LineSegments(linesGeo, linesMat);
+
+          if (planeType === 'floor') {
+            mesh.rotation.x = -Math.PI / 2;
+            mesh.position.set(1.5, -0.002, 1.5);
+            lines.rotation.x = Math.PI / 2;
+            lines.position.set(0, 0.001, 0);
+          } else if (planeType === 'wallX0') {
+            mesh.rotation.y = Math.PI / 2;
+            mesh.position.set(-0.002, 1.5, 1.5);
+            lines.rotation.y = -Math.PI / 2;
+            lines.position.set(0.001, 0, 0);
+          } else if (planeType === 'wallZ0') {
+            mesh.position.set(1.5, 1.5, -0.002);
+            lines.position.set(0, 0, 0.001);
+          }
+
+          wallMaterials[planeType] = { planeMat, linesMat };
+          group.add(mesh);
+          group.add(lines);
+          return group;
+        }
+
+        roomGroup.add(createDynamicWall('floor'));
+        roomGroup.add(createDynamicWall('wallX0'));
+        roomGroup.add(createDynamicWall('wallZ0'));
+
+        // Actualitza la transparència de cada paret segons la direcció de la càmera
+        function updateDynamicWallOpacity() {
+          const viewDir = new THREE.Vector3().subVectors(camera.position, CENTER).normalize();
+
+          // Terra (normal interior +Y)
+          const floorFacing = viewDir.y > 0.02;
+          wallMaterials.floor.planeMat.opacity = floorFacing ? 0.42 : 0.07;
+          wallMaterials.floor.linesMat.opacity = floorFacing ? 0.55 : 0.14;
+
+          // Paret esquerra-fons x=0 (normal interior +X)
+          const x0Facing = viewDir.x > 0.02;
+          wallMaterials.wallX0.planeMat.opacity = x0Facing ? 0.36 : 0.07;
+          wallMaterials.wallX0.linesMat.opacity = x0Facing ? 0.55 : 0.14;
+
+          // Paret dreta-fons z=0 (normal interior +Z)
+          const z0Facing = viewDir.z > 0.02;
+          wallMaterials.wallZ0.planeMat.opacity = z0Facing ? 0.36 : 0.07;
+          wallMaterials.wallZ0.linesMat.opacity = z0Facing ? 0.55 : 0.14;
+        }
+
+        // Contorn exterior discontinu del volum 3x3x3
+        const outerBoxGeo = new THREE.BoxGeometry(3, 3, 3);
+        const outerEdgesGeo = new THREE.EdgesGeometry(outerBoxGeo);
+        const outerDashedMat = new THREE.LineDashedMaterial({
+          color: 0x94a3b8,
+          dashSize: 0.14,
+          gapSize: 0.09,
+          transparent: true,
+          opacity: 0.8
+        });
+        const outerWireframe = new THREE.LineSegments(outerEdgesGeo, outerDashedMat);
+        outerWireframe.position.set(1.5, 1.5, 1.5);
+        outerWireframe.computeLineDistances();
+        roomGroup.add(outerWireframe);
+
+        // Eixos interiors de la cantonada (x=0, y=0, z=0)
+        const axesPts = [
+          new THREE.Vector3(0, 0, 0), new THREE.Vector3(3, 0, 0),
+          new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 3, 0),
+          new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 3)
+        ];
+        const axesGeo = new THREE.BufferGeometry().setFromPoints(axesPts);
+        const axesMat = new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.72 });
+        roomGroup.add(new THREE.LineSegments(axesGeo, axesMat));
+
+        // =================================================================
+        // 5. ZONES CLICABLES PER A EDICIÓ (BASE + PARETS POSTERIORS 3x3)
+        // =================================================================
+        const baseHitboxes = [];
+        const wallZ0Hitboxes = [];
+        const wallX0Hitboxes = [];
+
+        for (let x = 0; x < GRID_SIZE; x++) {
+          for (let z = 0; z < GRID_SIZE; z++) {
+            const hitGeo = new THREE.BoxGeometry(0.98, 0.06, 0.98);
+            const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+            const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+            hitMesh.position.set(x + 0.5, 0.03, z + 0.5);
+            hitMesh.userData = { kind: 'base', x, z };
+            roomGroup.add(hitMesh);
+            baseHitboxes.push(hitMesh);
+          }
+        }
+
+        // Cel·les 3x3 de les parets z=0 i x=0 perquè en vistes frontals (Alçat / Perfils)
+        // es pugui clicar directament qualsevol casella encara que la base quedi de cantó
+        for (let i = 0; i < GRID_SIZE; i++) {
+          for (let y = 0; y < GRID_SIZE; y++) {
+            // Paret z = 0 (x = i, y = y)
+            const z0Geo = new THREE.BoxGeometry(0.98, 0.98, 0.06);
+            const z0Mesh = new THREE.Mesh(z0Geo, new THREE.MeshBasicMaterial({ visible: false }));
+            z0Mesh.position.set(i + 0.5, y + 0.5, 0.03);
+            z0Mesh.userData = { kind: 'wallZ0', x: i, y };
+            roomGroup.add(z0Mesh);
+            wallZ0Hitboxes.push(z0Mesh);
+
+            // Paret x = 0 (z = i, y = y)
+            const x0Geo = new THREE.BoxGeometry(0.06, 0.98, 0.98);
+            const x0Mesh = new THREE.Mesh(x0Geo, new THREE.MeshBasicMaterial({ visible: false }));
+            x0Mesh.position.set(0.03, y + 0.5, i + 0.5);
+            x0Mesh.userData = { kind: 'wallX0', z: i, y };
+            roomGroup.add(x0Mesh);
+            wallX0Hitboxes.push(x0Mesh);
+          }
+        }
+
+        // =================================================================
+        // 6. LES 4 FLETXES 3D I PROJECCIÓ ALS MARCADORS INTERACTIUS
+        // =================================================================
+        const arrowHitMeshes = [];
+
+        function createInteractiveArrow(viewKey, origin, dir, length, hexColor) {
+          const arrow = new THREE.ArrowHelper(dir.clone().normalize(), origin, length, hexColor, 0.22, 0.16);
+          roomGroup.add(arrow);
+
+          // Cilindre invisible més gruixut perquè clicar la fletxa 3D sigui fàcil
+          const hitCylGeo = new THREE.CylinderGeometry(0.22, 0.22, length + 0.25, 10);
+          const hitCylMat = new THREE.MeshBasicMaterial({ visible: false });
+          const hitCyl = new THREE.Mesh(hitCylGeo, hitCylMat);
+
+          const midPoint = origin.clone().addScaledVector(dir.clone().normalize(), length * 0.5);
+          hitCyl.position.copy(midPoint);
+          hitCyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+          hitCyl.userData = { kind: 'arrow', viewKey };
+
+          roomGroup.add(hitCyl);
+          arrowHitMeshes.push(hitCyl);
+        }
+
+        // 1) ALÇAT: fletxa a (1.5, 0.2, 3.85) apuntant (0, 0, -1)
+        createInteractiveArrow('alcat', new THREE.Vector3(1.5, 0.2, 3.85), new THREE.Vector3(0, 0, -1), 0.62, 0x0f172a);
+
+        // 2) PERFIL DRET: fletxa a (3.85, 0.2, 1.5) apuntant (-1, 0, 0)
+        createInteractiveArrow('perfilDret', new THREE.Vector3(3.85, 0.2, 1.5), new THREE.Vector3(-1, 0, 0), 0.62, 0x0f172a);
+
+        // 3) PERFIL ESQUERRE: fletxa a (-0.65, 1.5, 2.1) apuntant (1, 0, 0)
+        createInteractiveArrow('perfilEsq', new THREE.Vector3(-0.65, 1.5, 2.1), new THREE.Vector3(1, 0, 0), 0.62, 0x64748b);
+
+        // 4) PLANTA: fletxa a (0.45, 3.65, 0.45) apuntant (0, -1, 0)
+        createInteractiveArrow('planta', new THREE.Vector3(0.45, 3.65, 0.45), new THREE.Vector3(0, -1, 0), 0.62, 0x0f172a);
+
+        // Punts d'ancoratge 3D prop de la cua de cada fletxa per projectar els marcadors HTML
+        const markerAnchors3D = {
+          alcat: new THREE.Vector3(1.5, 0.25, 4.18),
+          perfilDret: new THREE.Vector3(4.18, 0.25, 1.5),
+          perfilEsq: new THREE.Vector3(-0.98, 1.55, 2.1),
+          planta: new THREE.Vector3(0.45, 3.92, 0.45)
+        };
+
+        const tempProjVec = new THREE.Vector3();
+        function updateScreenMarkers() {
+          const w = canvas3dContainer.clientWidth;
+          const h = canvas3dContainer.clientHeight;
+          if (w <= 0 || h <= 0) return;
+
+          for (const key of Object.keys(markerAnchors3D)) {
+            const el = markerElements[key];
+            if (!el) continue;
+
+            tempProjVec.copy(markerAnchors3D[key]).project(camera);
+            let sx = (tempProjVec.x * 0.5 + 0.5) * w;
+            let sy = (-tempProjVec.y * 0.5 + 0.5) * h;
+
+            // Mantenim el marcador sempre visible dins dels marges del visor 3D
+            const padX = Math.min(54, w * 0.16);
+            const padTop = 22;
+            const padBottom = 52;
+            sx = Math.max(padX, Math.min(w - padX, sx));
+            sy = Math.max(padTop, Math.min(h - padBottom, sy));
+
+            el.style.left = `${sx.toFixed(1)}px`;
+            el.style.top = `${sy.toFixed(1)}px`;
+          }
+        }
+
+        // Configuració d'angles esfèrics per a cadascuna de les 4 vistes ortogràfiques
+        const VIEW_PRESETS = {
+          alcat: { theta: 0, phi: Math.PI / 2, label: 'Vista: ALÇAT' },
+          perfilDret: { theta: Math.PI / 2, phi: Math.PI / 2, label: 'Vista: PERFIL DRET' },
+          perfilEsq: { theta: -Math.PI / 2, phi: Math.PI / 2, label: 'Vista: Perfil esquerre' },
+          planta: { theta: 0, phi: 0.001, label: 'Vista: PLANTA' }
+        };
+
+        function focusOrthographicView(viewKey) {
+          const preset = VIEW_PRESETS[viewKey];
+          if (!preset) return;
+          targetSpherical.theta = preset.theta;
+          targetSpherical.phi = preset.phi;
+          isSnapping = true;
+          showToast(preset.label);
+        }
+
+        Object.values(markerElements).forEach((btn) => {
+          btn.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+          });
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            focusOrthographicView(btn.dataset.view);
+          });
+        });
+
+        // =================================================================
+        // 7. CUBS 3D I CUB FANTASMA DE PREVISUALITZACIÓ
+        // =================================================================
+        const cubesGroup = new THREE.Group();
+        scene.add(cubesGroup);
+
+        let activeCubeMeshes = [];
+
+        const ghostGeo = new THREE.BoxGeometry(0.98, 0.98, 0.98);
+        const ghostMat = new THREE.MeshLambertMaterial({
+          color: selectedColor,
+          transparent: true,
+          opacity: 0.45
+        });
+        const ghostMesh = new THREE.Mesh(ghostGeo, ghostMat);
+        const ghostEdges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(ghostGeo),
+          new THREE.LineBasicMaterial({ color: 0x0f172a })
+        );
+        ghostMesh.add(ghostEdges);
+        ghostMesh.visible = false;
+        scene.add(ghostMesh);
+
+        function rebuild3DCubes() {
+          while (cubesGroup.children.length > 0) {
+            cubesGroup.remove(cubesGroup.children[0]);
+          }
+          activeCubeMeshes = [];
+
+          let totalBlocks = 0;
+
+          for (let x = 0; x < GRID_SIZE; x++) {
+            for (let z = 0; z < GRID_SIZE; z++) {
+              const stack = grid[x][z];
+              totalBlocks += stack.length;
+
+              for (let y = 0; y < stack.length; y++) {
+                const blockColor = stack[y];
+                const boxGeo = new THREE.BoxGeometry(0.995, 0.995, 0.995);
+                const boxMat = new THREE.MeshLambertMaterial({ color: blockColor });
+                const cube = new THREE.Mesh(boxGeo, boxMat);
+                cube.position.set(x + 0.5, y + 0.5, z + 0.5);
+                cube.userData = { kind: 'cube', x, y, z };
+
+                const edgesGeo = new THREE.EdgesGeometry(boxGeo);
+                const edgesMat = new THREE.LineBasicMaterial({ color: 0x1e293b });
+                const edges = new THREE.LineSegments(edgesGeo, edgesMat);
+                cube.add(edges);
+
+                cubesGroup.add(cube);
+                activeCubeMeshes.push(cube);
+              }
+            }
+          }
+
+          const countText = `${totalBlocks} / 27 cubs`;
+          blockCounterDesktop.textContent = countText;
+          blockCounterMobile.textContent = countText;
+
+          updateGhostPreview();
+          if (viewsVisible) {
+            drawAll4Views();
+          }
+        }
+
+        function updateGhostPreview() {
+          if (!hoveredCell) {
+            ghostMesh.visible = false;
+            return;
+          }
+
+          const { x, z } = hoveredCell;
+          const h = grid[x][z].length;
+
+          if (currentMode === 'add') {
+            if (h < MAX_HEIGHT) {
+              ghostMesh.visible = true;
+              ghostMesh.position.set(x + 0.5, h + 0.5, z + 0.5);
+              ghostMesh.scale.set(1, 1, 1);
+              ghostMat.color.set(selectedColor);
+              ghostMat.opacity = 0.48;
+            } else {
+              ghostMesh.visible = false;
+            }
+          } else if (currentMode === 'remove') {
+            if (h > 0) {
+              ghostMesh.visible = true;
+              ghostMesh.position.set(x + 0.5, h - 0.5, z + 0.5);
+              ghostMesh.scale.set(1.03, 1.03, 1.03);
+              ghostMat.color.set(0xef4444);
+              ghostMat.opacity = 0.4;
+            } else {
+              ghostMesh.visible = false;
+            }
+          }
+        }
+
+        // =================================================================
+        // 8. RAYCASTING (CUBS, BASE, PARETS POSTERIORS I FLETXES 3D)
+        // =================================================================
+        const raycaster = new THREE.Raycaster();
+        const pointerNDC = new THREE.Vector2();
+
+        function resolveWallZ0Column(x) {
+          for (let z = 0; z < GRID_SIZE; z++) {
+            if (currentMode === 'add' && grid[x][z].length < MAX_HEIGHT) return { x, z };
+            if (currentMode === 'remove' && grid[x][z].length > 0) return { x, z };
+          }
+          return { x, z: 0 };
+        }
+
+        function resolveWallX0Column(z, fromNegativeX) {
+          const order = fromNegativeX ? [2, 1, 0] : [0, 1, 2];
+          for (const x of order) {
+            if (currentMode === 'add' && grid[x][z].length < MAX_HEIGHT) return { x, z };
+            if (currentMode === 'remove' && grid[x][z].length > 0) return { x, z };
+          }
+          return { x: order[0], z };
+        }
+
+        function raycastScene(clientX, clientY) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+          raycaster.setFromCamera(pointerNDC, camera);
+
+          // 1) Comprovem primer si es clica una fletxa 3D
+          const arrowHits = raycaster.intersectObjects(arrowHitMeshes, false);
+          if (arrowHits.length > 0) {
+            return { type: 'arrow', viewKey: arrowHits[0].object.userData.viewKey };
+          }
+
+          // 2) Comprovem cubs existents (sempre tenen prioritat sobre parets/base)
+          const cubeHits = raycaster.intersectObjects(activeCubeMeshes, false);
+          if (cubeHits.length > 0) {
+            const { x, z } = cubeHits[0].object.userData;
+            return { type: 'cell', x, z };
+          }
+
+          const viewDir = new THREE.Vector3().subVectors(camera.position, CENTER).normalize();
+
+          // 3) Comprovem les 9 caselles de la base (quan no es mira de cantó)
+          if (Math.abs(viewDir.y) > 0.14) {
+            const baseHits = raycaster.intersectObjects(baseHitboxes, false);
+            if (baseHits.length > 0) {
+              const { x, z } = baseHits[0].object.userData;
+              return { type: 'cell', x, z };
+            }
+          }
+
+          // 4) Comprovem la paret posterior z=0 (útil a l'Alçat) i x=0 (útil als Perfils)
+          const wallCandidates = [];
+          if (Math.abs(viewDir.z) > 0.25) {
+            wallCandidates.push(...wallZ0Hitboxes);
+          }
+          if (Math.abs(viewDir.x) > 0.25) {
+            wallCandidates.push(...wallX0Hitboxes);
+          }
+
+          if (wallCandidates.length > 0) {
+            const wallHits = raycaster.intersectObjects(wallCandidates, false);
+            if (wallHits.length > 0) {
+              const data = wallHits[0].object.userData;
+              if (data.kind === 'wallZ0') {
+                const col = resolveWallZ0Column(data.x);
+                return { type: 'cell', x: col.x, z: col.z };
+              }
+              if (data.kind === 'wallX0') {
+                const col = resolveWallX0Column(data.z, viewDir.x < 0);
+                return { type: 'cell', x: col.x, z: col.z };
+              }
+            }
+          }
+
+          return null;
+        }
+
+        function handleColumnAction(x, z) {
+          if (currentMode === 'add') {
+            if (grid[x][z].length < MAX_HEIGHT) {
+              grid[x][z].push(selectedColor);
+              rebuild3DCubes();
+            } else {
+              showToast('Alçada màxima assolida (3 cubs).');
+            }
+          } else if (currentMode === 'remove') {
+            if (grid[x][z].length > 0) {
+              grid[x][z].pop();
+              rebuild3DCubes();
+            } else {
+              showToast('Aquesta columna ja és buida.');
+            }
+          }
+        }
+
+        // =================================================================
+        // 9. INTERACCIÓ RATOLÍ / TÀCTIL (GIR 360° LLIURE + CLIC)
+        // =================================================================
+        let isDragging = false;
+        let dragStart = { x: 0, y: 0 };
+        let lastPointer = { x: 0, y: 0 };
+        let pinchStartDist = 0;
+        let pinchStartZoom = 1;
+
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0 && e.pointerType === 'mouse') return;
+          isDragging = true;
+          dragStart = { x: e.clientX, y: e.clientY };
+          lastPointer = { x: e.clientX, y: e.clientY };
+          renderer.domElement.setPointerCapture(e.pointerId);
+        });
+
+        renderer.domElement.addEventListener('pointermove', (e) => {
+          if (isDragging) {
+            const dx = e.clientX - lastPointer.x;
+            const dy = e.clientY - lastPointer.y;
+            lastPointer = { x: e.clientX, y: e.clientY };
+
+            // Si l'usuari arrossega, aturem qualsevol animació d'enfocament i reprenem l'òrbita normal
+            if (Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) > 2) {
+              isSnapping = false;
+            }
+
+            const rotateSpeed = 0.0075;
+            targetSpherical.theta -= dx * rotateSpeed;
+            targetSpherical.phi -= dy * rotateSpeed;
+            targetSpherical.phi = Math.max(0.001, Math.min(Math.PI - 0.08, targetSpherical.phi));
+            renderer.domElement.style.cursor = 'grabbing';
+            return;
+          }
+
+          const hit = raycastScene(e.clientX, e.clientY);
+          if (hit && hit.type === 'cell') {
+            hoveredCell = { x: hit.x, z: hit.z };
+            renderer.domElement.style.cursor = 'pointer';
+          } else if (hit && hit.type === 'arrow') {
+            hoveredCell = null;
+            renderer.domElement.style.cursor = 'pointer';
+          } else {
+            hoveredCell = null;
+            renderer.domElement.style.cursor = 'grab';
+          }
+          updateGhostPreview();
+        });
+
+        renderer.domElement.addEventListener('pointerup', (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          try {
+            renderer.domElement.releasePointerCapture(e.pointerId);
+          } catch (_) {}
+
+          const dist = Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y);
+          if (dist < 6) {
+            const hit = raycastScene(e.clientX, e.clientY);
+            if (hit && hit.type === 'arrow') {
+              focusOrthographicView(hit.viewKey);
+            } else if (hit && hit.type === 'cell') {
+              hoveredCell = { x: hit.x, z: hit.z };
+              handleColumnAction(hit.x, hit.z);
+            }
+          }
+          renderer.domElement.style.cursor = hoveredCell ? 'pointer' : 'grab';
+        });
+
+        renderer.domElement.addEventListener('pointerleave', () => {
+          if (!isDragging) {
+            hoveredCell = null;
+            updateGhostPreview();
+          }
+        });
+
+        // Zoom amb roda del ratolí
+        renderer.domElement.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault();
+            const zoomFactor = e.deltaY > 0 ? 0.92 : 1.08;
+            camera.zoom = Math.max(0.6, Math.min(2.3, camera.zoom * zoomFactor));
+            camera.updateProjectionMatrix();
+          },
+          { passive: false }
+        );
+
+        // Zoom tàctil amb dos dits
+        renderer.domElement.addEventListener(
+          'touchstart',
+          (e) => {
+            if (e.touches.length === 2) {
+              isDragging = false;
+              isSnapping = false;
+              pinchStartDist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+              );
+              pinchStartZoom = camera.zoom;
+            }
+          },
+          { passive: true }
+        );
+
+        renderer.domElement.addEventListener(
+          'touchmove',
+          (e) => {
+            if (e.touches.length === 2 && pinchStartDist > 0) {
+              const dist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+              );
+              camera.zoom = Math.max(0.6, Math.min(2.3, pinchStartZoom * (dist / pinchStartDist)));
+              camera.updateProjectionMatrix();
+            }
+          },
+          { passive: true }
+        );
+
+        // =================================================================
+        // 10. CÀLCUL I DIBUIX DE LES 4 VISTES (SISTEMA EUROPEU)
+        // =================================================================
+        function compute4Views() {
+          const alcat = Array.from({ length: 3 }, () => Array(3).fill(null));
+          const perfilDret = Array.from({ length: 3 }, () => Array(3).fill(null));
+          const perfilEsq = Array.from({ length: 3 }, () => Array(3).fill(null));
+          const planta = Array.from({ length: 3 }, () => Array(3).fill(null));
+
+          // 1. ALÇAT (mirant des de +Z cap a -Z): col c -> x = c, row r -> y = 2 - r
+          for (let row = 0; row < 3; row++) {
+            const y = 2 - row;
+            for (let col = 0; col < 3; col++) {
+              const x = col;
+              let foundDepth = -1;
+              let foundColor = null;
+              for (let z = 2; z >= 0; z--) {
+                if (grid[x][z].length > y) {
+                  foundDepth = z;
+                  foundColor = grid[x][z][y];
+                  break;
+                }
+              }
+              alcat[row][col] = { depth: foundDepth, color: foundColor };
+            }
+          }
+
+          // 2. PERFIL DRET (a l'esquerra de l'Alçat; mirant des de +X cap a -X): col c -> z = 2 - c, row r -> y = 2 - r
+          for (let row = 0; row < 3; row++) {
+            const y = 2 - row;
+            for (let col = 0; col < 3; col++) {
+              const z = 2 - col;
+              let foundDepth = -1;
+              let foundColor = null;
+              for (let x = 2; x >= 0; x--) {
+                if (grid[x][z].length > y) {
+                  foundDepth = x;
+                  foundColor = grid[x][z][y];
+                  break;
+                }
+              }
+              perfilDret[row][col] = { depth: foundDepth, color: foundColor };
+            }
+          }
+
+          // 3. PERFIL ESQUERRE (a la dreta de l'Alçat; mirant des de -X cap a +X): col c -> z = c, row r -> y = 2 - r
+          for (let row = 0; row < 3; row++) {
+            const y = 2 - row;
+            for (let col = 0; col < 3; col++) {
+              const z = col;
+              let foundDepth = -1;
+              let foundColor = null;
+              for (let x = 0; x <= 2; x++) {
+                if (grid[x][z].length > y) {
+                  foundDepth = 2 - x;
+                  foundColor = grid[x][z][y];
+                  break;
+                }
+              }
+              perfilEsq[row][col] = { depth: foundDepth, color: foundColor };
+            }
+          }
+
+          // 4. PLANTA (sota l'Alçat; mirant des de +Y cap a -Y): col c -> x = c, row r -> z = r
+          for (let row = 0; row < 3; row++) {
+            const z = row;
+            for (let col = 0; col < 3; col++) {
+              const x = col;
+              const h = grid[x][z].length;
+              planta[row][col] = {
+                depth: h > 0 ? h : -1,
+                color: h > 0 ? grid[x][z][h - 1] : null
+              };
+            }
+          }
+
+          return { alcat, perfilDret, perfilEsq, planta };
+        }
+
+        function renderViewCanvas(canvasId, gridData) {
+          const canvas = document.getElementById(canvasId);
+          if (!canvas) return;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const cssSize = 132;
+          canvas.width = cssSize * dpr;
+          canvas.height = cssSize * dpr;
+
+          const ctx = canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+
+          const pad = 6;
+          const inner = cssSize - pad * 2;
+          const cell = inner / 3;
+
+          ctx.clearRect(0, 0, cssSize, cssSize);
+
+          // 1. Omplim cel·les ocupades amb el color exacte del cub visible
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const item = gridData[r][c];
+              const px = pad + c * cell;
+              const py = pad + r * cell;
+              ctx.fillStyle = item.depth !== -1 ? item.color : '#f8fafc';
+              ctx.fillRect(px, py, cell, cell);
+            }
+          }
+
+          // 2. Quadrícula de referència 3x3 suau
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          for (let i = 0; i <= 3; i++) {
+            ctx.beginPath();
+            ctx.moveTo(pad + i * cell, pad);
+            ctx.lineTo(pad + i * cell, pad + inner);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(pad, pad + i * cell);
+            ctx.lineTo(pad + inner, pad + i * cell);
+            ctx.stroke();
+          }
+
+          // 3. Arestes vistes (contorns foscos gruixuts on canvia la profunditat o entre bloc i buit)
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = 'square';
+
+          for (let r = 0; r <= 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const topDepth = r > 0 ? gridData[r - 1][c].depth : -1;
+              const botDepth = r < 3 ? gridData[r][c].depth : -1;
+              if (topDepth !== botDepth) {
+                ctx.beginPath();
+                ctx.moveTo(pad + c * cell, pad + r * cell);
+                ctx.lineTo(pad + (c + 1) * cell, pad + r * cell);
+                ctx.stroke();
+              }
+            }
+          }
+
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c <= 3; c++) {
+              const leftDepth = c > 0 ? gridData[r][c - 1].depth : -1;
+              const rightDepth = c < 3 ? gridData[r][c].depth : -1;
+              if (leftDepth !== rightDepth) {
+                ctx.beginPath();
+                ctx.moveTo(pad + c * cell, pad + r * cell);
+                ctx.lineTo(pad + c * cell, pad + (r + 1) * cell);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        function drawAll4Views() {
+          const { alcat, perfilDret, perfilEsq, planta } = compute4Views();
+          renderViewCanvas('canvasPerfilDret', perfilDret);
+          renderViewCanvas('canvasAlcat', alcat);
+          renderViewCanvas('canvasPerfilEsq', perfilEsq);
+          renderViewCanvas('canvasPlanta', planta);
+        }
+
+        // =================================================================
+        // 11. CONTROLADORS D'INTERFÍCIE (DESPLEGABLE COLORS, MODES I BOTONS)
+        // =================================================================
+        function updateModeUI() {
+          if (currentMode === 'add') {
+            btnModeAdd.className =
+              'flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all border shadow-sm bg-blue-600 text-white border-blue-600 hover:bg-blue-700';
+            btnModeRemove.className =
+              'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all border bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+            modeBadgeDot.style.backgroundColor = selectedColor;
+            modeBadgeText.textContent = `Mode actual: Afegir bloc (${selectedColorName})`;
+          } else {
+            btnModeRemove.className =
+              'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all border shadow-sm bg-rose-600 text-white border-rose-600 hover:bg-rose-700';
+            btnModeAdd.className =
+              'flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold transition-all border bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+            modeBadgeDot.style.backgroundColor = '#e11d48';
+            modeBadgeText.textContent = 'Mode actual: Treure bloc';
+          }
+          updateGhostPreview();
+        }
+
+        btnModeAdd.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const wasAddMode = currentMode === 'add';
+          currentMode = 'add';
+          updateModeUI();
+          if (wasAddMode) {
+            colorDropdown.classList.toggle('hidden');
+          } else {
+            colorDropdown.classList.remove('hidden');
+          }
+        });
+
+        colorOptions.forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectedColor = btn.dataset.color;
+            selectedColorName = btn.dataset.name;
+            activeColorSwatch.style.backgroundColor = selectedColor;
+
+            colorOptions.forEach((opt) => {
+              const check = opt.querySelector('.check-mark');
+              if (opt === btn) {
+                check.classList.remove('hidden');
+              } else {
+                check.classList.add('hidden');
+              }
+            });
+
+            currentMode = 'add';
+            colorDropdown.classList.add('hidden');
+            updateModeUI();
+          });
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!addBlockWrapper.contains(e.target)) {
+            colorDropdown.classList.add('hidden');
+          }
+        });
+
+        btnModeRemove.addEventListener('click', () => {
+          currentMode = 'remove';
+          colorDropdown.classList.add('hidden');
+          updateModeUI();
+        });
+
+        function setViewsVisibility(visible) {
+          viewsVisible = visible;
+          if (viewsVisible) {
+            viewsHiddenPlaceholder.classList.add('hidden');
+            viewsVisibleContainer.classList.remove('hidden');
+            btnToggleViews.className =
+              'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all shadow-sm bg-slate-800 text-white hover:bg-slate-900';
+            btnToggleViewsText.textContent = 'Amagar vistes';
+            iconEyeOpen.classList.add('hidden');
+            iconEyeClosed.classList.remove('hidden');
+            drawAll4Views();
+          } else {
+            viewsVisibleContainer.classList.add('hidden');
+            viewsHiddenPlaceholder.classList.remove('hidden');
+            btnToggleViews.className =
+              'flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all shadow-sm bg-emerald-600 text-white hover:bg-emerald-700';
+            btnToggleViewsText.textContent = 'Mostrar vistes';
+            iconEyeClosed.classList.add('hidden');
+            iconEyeOpen.classList.remove('hidden');
+          }
+        }
+
+        btnToggleViews.addEventListener('click', () => setViewsVisibility(!viewsVisible));
+
+        btnResetView.addEventListener('click', () => {
+          targetSpherical.theta = ISO_THETA;
+          targetSpherical.phi = ISO_PHI;
+          isSnapping = true;
+          camera.zoom = 1;
+          camera.updateProjectionMatrix();
+          showToast('Vista inicial restaurada');
+        });
+
+        function generateRandomFigure() {
+          for (let x = 0; x < GRID_SIZE; x++) {
+            for (let z = 0; z < GRID_SIZE; z++) {
+              grid[x][z] = [];
+            }
+          }
+
+          const targetBlocks = 6 + Math.floor(Math.random() * 5); // Entre 6 i 10 cubs
+          const heights = [
+            [0, 0, 0],
+            [0, 0, 0],
+            [0, 0, 0]
+          ];
+
+          const startX = Math.floor(Math.random() * 2);
+          const startZ = Math.floor(Math.random() * 2);
+          heights[startX][startZ] = 2;
+          let placed = 2;
+
+          const visited = [[startX, startZ]];
+          const dirs = [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1]
+          ];
+
+          let guard = 0;
+          while (placed < targetBlocks && guard < 100) {
+            guard++;
+            const base = visited[Math.floor(Math.random() * visited.length)];
+            const dir = dirs[Math.floor(Math.random() * dirs.length)];
+            const nx = base[0] + dir[0];
+            const nz = base[1] + dir[1];
+
+            if (nx >= 0 && nx < 3 && nz >= 0 && nz < 3) {
+              if (heights[nx][nz] === 0) {
+                const maxAdd = Math.min(3, targetBlocks - placed);
+                const h = 1 + Math.floor(Math.random() * maxAdd);
+                heights[nx][nz] = h;
+                placed += h;
+                visited.push([nx, nz]);
+              } else if (heights[nx][nz] < 3 && Math.random() < 0.45) {
+                heights[nx][nz] += 1;
+                placed += 1;
+              }
+            }
+          }
+
+          for (let x = 0; x < GRID_SIZE; x++) {
+            for (let z = 0; z < GRID_SIZE; z++) {
+              const h = heights[x][z];
+              const baseColor = BLOCK_COLORS[(x + z) % BLOCK_COLORS.length].hex;
+              for (let y = 0; y < h; y++) {
+                const colorHex =
+                  y === 2 ? BLOCK_COLORS[(x + z + 2) % BLOCK_COLORS.length].hex : baseColor;
+                grid[x][z].push(colorHex);
+              }
+            }
+          }
+
+          setViewsVisibility(false);
+          rebuild3DCubes();
+          showToast('Nova figura generada');
+        }
+
+        btnRandom.addEventListener('click', generateRandomFigure);
+
+        btnClear.addEventListener('click', () => {
+          for (let x = 0; x < GRID_SIZE; x++) {
+            for (let z = 0; z < GRID_SIZE; z++) {
+              grid[x][z] = [];
+            }
+          }
+          setViewsVisibility(false);
+          rebuild3DCubes();
+          showToast('Espai buidat');
+        });
+
+        // =================================================================
+        // 12. REDIMENSIONAMENT I BUCLE D'ANIMACIÓ 3D
+        // =================================================================
+        function handleResize() {
+          const w = canvas3dContainer.clientWidth;
+          const h = Math.max(1, canvas3dContainer.clientHeight);
+          const asp = w / h;
+
+          camera.left = -FRUSTUM_HALF * asp;
+          camera.right = FRUSTUM_HALF * asp;
+          camera.top = FRUSTUM_HALF;
+          camera.bottom = -FRUSTUM_HALF;
+          camera.updateProjectionMatrix();
+
+          renderer.setSize(w, h);
+          updateScreenMarkers();
+        }
+
+        window.addEventListener('resize', handleResize);
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => handleResize());
+          ro.observe(canvas3dContainer);
+        }
+
+        function animate() {
+          requestAnimationFrame(animate);
+
+          const lerpFactor = isSnapping ? 0.14 : 0.18;
+
+          // Interpolació pel camí angular més curt
+          let dTheta = targetSpherical.theta - currentSpherical.theta;
+          dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta));
+          const dPhi = targetSpherical.phi - currentSpherical.phi;
+
+          if (isSnapping && Math.abs(dTheta) < 0.0008 && Math.abs(dPhi) < 0.0008) {
+            currentSpherical.theta = targetSpherical.theta;
+            currentSpherical.phi = targetSpherical.phi;
+            isSnapping = false;
+          } else {
+            currentSpherical.theta += dTheta * lerpFactor;
+            currentSpherical.phi += dPhi * lerpFactor;
+          }
+
+          syncCameraFromSpherical();
+          updateDynamicWallOpacity();
+          updateScreenMarkers();
+
+          renderer.render(scene, camera);
+        }
+
+        updateModeUI();
+        rebuild3DCubes();
+        handleResize();
+        animate();
+      }
+
+      if (document.readyState === 'complete') {
+        initApp();
+      } else {
+        window.addEventListener('load', initApp);
+      }
+    })();
+  </script>
+</body>
+</html>
