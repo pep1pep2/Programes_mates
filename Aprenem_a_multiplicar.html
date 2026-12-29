@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aprenem a multiplicar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; user-select: none; }
+    .font-kids { font-family: 'Fredoka', sans-serif; font-variant-numeric: tabular-nums; }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.86) translateY(6px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .step-reveal { animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    /* Clàssic: UM=Lila, C=Verd, D=Vermell, U=Blau */
+    .color-mode .text-um { color: #9333ea; }
+    .color-mode .text-c { color: #16a34a; }
+    .color-mode .text-d { color: #dc2626; }
+    .color-mode .text-u { color: #2563eb; }
+    .color-mode .bg-um-soft { background-color: #f3e8ff; border-color: #d8b4fe; }
+    .color-mode .bg-c-soft { background-color: #dcfce7; border-color: #86efac; }
+    .color-mode .bg-d-soft { background-color: #fee2e2; border-color: #fca5a5; }
+    .color-mode .bg-u-soft { background-color: #dbeafe; border-color: #93c5fd; }
+    /* Base 10: UM=Vermell, C=Blau, D=Verd, U=Groc/Ambre */
+    .base10-mode .text-um { color: #dc2626; }
+    .base10-mode .text-c { color: #2563eb; }
+    .base10-mode .text-d { color: #16a34a; }
+    .base10-mode .text-u { color: #ca8a04; }
+    .base10-mode .bg-um-soft { background-color: #fee2e2; border-color: #fca5a5; }
+    .base10-mode .bg-c-soft { background-color: #dbeafe; border-color: #93c5fd; }
+    .base10-mode .bg-d-soft { background-color: #dcfce7; border-color: #86efac; }
+    .base10-mode .bg-u-soft { background-color: #fef9c3; border-color: #fde047; }
+    /* Sense color */
+    .mono-mode .text-um, .mono-mode .text-c, .mono-mode .text-d, .mono-mode .text-u { color: #475569; }
+    .mono-mode .bg-um-soft, .mono-mode .bg-c-soft, .mono-mode .bg-d-soft, .mono-mode .bg-u-soft { background-color: #f1f5f9; border-color: #cbd5e1; }
+    input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    .cmp-focus-ring { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35); border-color: #d97706 !important; position: relative; z-index: 15; background-color: rgba(254, 243, 199, 0.92) !important; border-radius: 0.75rem; }
+
+    /* Estils de previsualització i impressió exacta 1:1 per a les fitxes A4 */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    #worksheetPreviewArea {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .a4-preview-slot {
+      width: calc(210mm * 0.42);
+      height: calc(297mm * 0.42);
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      padding: 12mm;
+      margin: 0;
+      background: #ffffff;
+      box-sizing: border-box;
+      color: #0f172a;
+      transform: scale(0.42);
+      transform-origin: top left;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    @media print {
+      html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 210mm !important;
+        height: auto !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header, main, #teacherModal, #estimationModal, #manipulativeModal, #worksheetModalHeader, #worksheetControls {
+        display: none !important;
+      }
+      #worksheetModal {
+        position: static !important;
+        background: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      #worksheetModalBox {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: none !important;
+        max-height: none !important;
+        width: 210mm !important;
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      #worksheetPreviewArea {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+        overflow: visible !important;
+      }
+      .a4-preview-slot {
+        width: 210mm !important;
+        height: 297mm !important;
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-preview-slot:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .a4-page {
+        transform: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        padding: 12mm !important;
+        box-sizing: border-box !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col color-mode overflow-x-hidden" id="appBody">
+  <header class="bg-[#0f172a] border-b border-slate-800 shadow-sm sticky top-0 z-20">
+    <!-- Línia superior corporativa IEF -->
+    <div class="border-b border-slate-800/80 bg-[#0b1120]/60">
+      <div class="max-w-7xl mx-auto px-3 py-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+        <span class="font-extrabold text-[#5bb5b0] tracking-tight text-xs leading-none">IEF</span>
+        <span class="text-[10px] font-bold text-white tracking-[0.14em] uppercase leading-none">Institut Escola Feixes</span>
+        <span class="hidden sm:inline-block w-1 h-1 rounded-full bg-slate-600"></span>
+        <span class="text-[9px] font-semibold text-[#5bb5b0] bg-slate-800/90 border border-slate-700 px-2 py-0.5 rounded-full tracking-wider uppercase leading-none">Matemàtiques · Càlcul</span>
+      </div>
+    </div>
+    <!-- Barra principal de la capçalera -->
+    <div class="max-w-7xl mx-auto px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-[#5bb5b0] text-[#0f172a] flex items-center justify-center font-kids text-2xl font-bold shadow-sm">×</div>
+        <div class="flex flex-wrap items-baseline gap-2">
+          <h1 class="font-kids text-lg sm:text-xl font-bold text-white leading-none">Multiplicacions</h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 font-medium leading-none">Progressió de 12 nivells • Pissarra Digital</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 bg-slate-800/80 px-2.5 py-1 rounded-xl border border-slate-700">
+        <div class="flex items-center gap-1 text-[10px] font-bold">
+          <span id="hdrUM" class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-300">UM</span>
+          <span id="hdrC" class="px-1.5 py-0.5 rounded bg-green-100 text-green-700 border border-green-300">C</span>
+          <span id="hdrD" class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-300">D</span>
+          <span id="hdrU" class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 border border-blue-300">U</span>
+        </div>
+        <div class="flex items-center gap-1 border-l border-slate-700 pl-2">
+          <button onclick="setColorScheme('classic')" id="cs-classic" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-[#5bb5b0] text-[#0f172a] transition cursor-pointer">Clàssic</button>
+          <button onclick="setColorScheme('base10')" id="cs-base10" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition cursor-pointer">Base 10</button>
+          <button onclick="setColorScheme('mono')" id="cs-mono" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition cursor-pointer">Sense</button>
+        </div>
+        <button onclick="toggleTeacherModal()" class="ml-1 px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-400 text-slate-900 hover:bg-amber-300 transition cursor-pointer flex items-center gap-1 shadow-sm">
+          <span>👩‍🏫</span> Per als mestres
+        </button>
+        <button onclick="toggleWorksheetModal()" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-400 text-slate-900 hover:bg-emerald-300 transition cursor-pointer flex items-center gap-1 shadow-sm">
+          <span>🖨️</span> Fitxes
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 py-2 flex flex-col gap-2">
+    <!-- Controls compactes -->
+    <section class="bg-white rounded-2xl p-2 sm:p-2.5 shadow-sm border border-slate-200 flex flex-col gap-2">
+      <div class="flex flex-wrap items-stretch justify-between gap-1.5 sm:gap-2">
+        <button id="btnModel1" onclick="setModel(1)" class="flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl font-kids text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer bg-amber-600 text-white border-amber-600 shadow-sm">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5h18v14H3V5zm6 0v14m6-14v14M3 10h18M3 15h18"/></svg>
+          <span>Model 1: Graella</span>
+        </button>
+        <button id="btnModel2" onclick="setModel(2)" class="flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl font-kids text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v4m0 0l-2-2m2 2l2-2M7 11h10M7 15h10M5 19h14"/></svg>
+          <span>Model 2: Tradicional</span>
+        </button>
+        <button id="btnModel3" onclick="setModel(3)" class="flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl font-kids text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h6m-6 5h6m-7 5h8m4-10h6m-6 5h6m-6 5h6"/></svg>
+          <span>Model 3: Descomposició (1 xifra)</span>
+        </button>
+        <button id="btnModel4" onclick="setModel(4)" class="flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl font-kids text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          <span class="text-sm leading-none">🦈</span>
+          <span>Model 4: Tauró (alternatiu)</span>
+        </button>
+        <button id="btnModel5" onclick="setModel(5)" class="flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl font-kids text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 4H5a2 2 0 00-2 2v12a2 2 0 002 2h4m6-16h4a2 2 0 012 2v12a2 2 0 01-2 2h-4m-3-14v16"/></svg>
+          <span>Comparar: M1 + M2</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-100 overflow-x-auto">
+        <div class="flex items-center gap-1 shrink-0">
+          <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mr-0.5">Nivell:</span>
+          <button onclick="setLevel('n1')" id="lvl-n1" title="1×1 xifra" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">1: 1×1</button>
+          <button onclick="setLevel('n2')" id="lvl-n2" title="2×1 sense portar-ne" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">2: 2×1 (s)</button>
+          <button onclick="setLevel('n3')" id="lvl-n3" title="2×1 portant-ne" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border-2 border-amber-600 bg-amber-50 text-amber-800 transition cursor-pointer whitespace-nowrap">3: 2×1 (p)</button>
+          <button onclick="setLevel('n4')" id="lvl-n4" title="3×1 sense portar-ne" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">4: 3×1 (s)</button>
+          <button onclick="setLevel('n5')" id="lvl-n5" title="3×1 portant-ne" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">5: 3×1 (p)</button>
+          <button onclick="setLevel('n6')" id="lvl-n6" title="4×1 (UM)" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">6: 4×1</button>
+          <button onclick="setLevel('n7')" id="lvl-n7" title="2×2 sense portar-ne" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">7: 2×2 (s)</button>
+          <button onclick="setLevel('n8')" id="lvl-n8" title="2×2 portant-ne" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">8: 2×2 (p)</button>
+          <button onclick="setLevel('n9')" id="lvl-n9" title="3×2 sense portar-ne" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">9: 3×2 (s)</button>
+          <button onclick="setLevel('n10')" id="lvl-n10" title="3×2 portant-ne" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">10: 3×2 (p)</button>
+          <button onclick="setLevel('n11')" id="lvl-n11" title="3×3 sense portar-ne" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">11: 3×3 (s)</button>
+          <button onclick="setLevel('n12')" id="lvl-n12" title="3×3 portant-ne" class="lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap">12: 3×3 (p)</button>
+        </div>
+        <div class="flex items-center gap-1 shrink-0 ml-auto">
+          <button onclick="generateRandom()" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition cursor-pointer flex items-center gap-1 whitespace-nowrap"><span>🎲</span> Aleatòria</button>
+          <button onclick="toggleCustomModal()" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 transition cursor-pointer flex items-center gap-1 whitespace-nowrap"><span>✏️</span> Escriure</button>
+        </div>
+      </div>
+
+      <div id="customForm" class="hidden bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex flex-wrap items-center justify-center gap-2">
+        <span class="font-semibold text-slate-700 text-xs">Escriu dos nombres (1r fins a 9.999, 2n fins a 999):</span>
+        <input type="number" id="inputNum1" min="1" max="9999" value="23" class="w-24 text-center font-kids text-lg font-bold py-1 px-2 rounded-lg border-2 border-amber-300 focus:outline-none focus:border-amber-600 bg-white">
+        <span class="font-kids text-lg font-bold text-slate-500">×</span>
+        <input type="number" id="inputNum2" min="1" max="999" value="5" class="w-20 text-center font-kids text-lg font-bold py-1 px-2 rounded-lg border-2 border-amber-300 focus:outline-none focus:border-amber-600 bg-white">
+        <button onclick="applyCustomNumbers()" class="px-3.5 py-1.5 rounded-lg bg-amber-600 text-white font-bold text-xs hover:bg-amber-700 transition cursor-pointer shadow-sm">Posar a la pissarra</button>
+        <p id="customError" class="w-full text-center text-red-600 text-xs font-semibold hidden"></p>
+      </div>
+    </section>
+
+    <!-- Banner de passos compacte -->
+    <section class="bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-1.5 flex flex-col md:flex-row items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2.5 text-left min-w-0">
+        <div id="stepBadge" class="shrink-0 w-9 h-9 rounded-xl bg-amber-600 text-white font-kids font-bold text-base flex items-center justify-center shadow-sm">0/3</div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="stepTitle" class="font-kids text-base sm:text-lg font-bold text-amber-950 leading-tight">Mirem la multiplicació inicial</h2>
+            <button onclick="generateRandom()" title="Generar una nova multiplicació aleatòria d'aquest nivell" class="px-2 py-0.5 rounded-lg font-kids text-[11px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition cursor-pointer inline-flex items-center gap-1"><span>🎲</span> Nova</button>
+          </div>
+          <p id="stepDescription" class="text-xs sm:text-sm text-amber-900 font-medium leading-snug">Prem <strong>"Pas següent"</strong> per començar a resoldre la multiplicació.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-1.5 shrink-0">
+        <button onclick="prevStep()" id="btnPrev" disabled class="px-2.5 py-1.5 rounded-xl font-bold text-xs bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer flex items-center gap-1">⬅️ Anterior</button>
+        <button onclick="nextStep()" id="btnNext" class="px-4 py-1.5 rounded-xl font-kids font-bold text-sm sm:text-base bg-amber-600 text-white hover:bg-amber-700 shadow-sm disabled:opacity-40 disabled:pointer-events-none transition cursor-pointer flex items-center gap-1.5">Pas següent ➡️</button>
+        <button onclick="resetSteps()" title="Tornar a començar" class="p-1.5 rounded-xl bg-white text-slate-600 border border-slate-300 hover:bg-slate-100 transition cursor-pointer text-xs">🔄</button>
+        <button onclick="showAllSteps()" title="Mostrar tota la resolució" class="px-2.5 py-1.5 rounded-xl font-semibold text-xs bg-white text-amber-800 border border-amber-300 hover:bg-amber-100 transition cursor-pointer">👁️ Tot</button>
+      </div>
+    </section>
+
+    <!-- Pissarra principal -->
+    <section class="flex-1 bg-white rounded-2xl border-2 border-slate-200 shadow-sm p-2.5 sm:p-4 flex items-center justify-center min-h-[300px] sm:min-h-[360px] relative overflow-hidden">
+      <div id="colorLegend" class="absolute top-2 left-3 flex flex-wrap items-center gap-2.5 text-[11px] font-bold opacity-85 z-20 bg-white/80 px-2 py-0.5 rounded-lg">
+        <span id="legendUM" class="hidden items-center gap-1 text-um"><span id="dotUM" class="w-2 h-2 rounded-full bg-purple-600 inline-block"></span> U. Miler</span>
+        <span id="legendC" class="hidden items-center gap-1 text-c"><span id="dotC" class="w-2 h-2 rounded-full bg-green-600 inline-block"></span> Centenes</span>
+        <span id="legendD" class="hidden items-center gap-1 text-d"><span id="dotD" class="w-2 h-2 rounded-full bg-red-600 inline-block"></span> Desenes</span>
+        <span id="legendU" class="flex items-center gap-1 text-u"><span id="dotU" class="w-2 h-2 rounded-full bg-blue-600 inline-block"></span> Unitats</span>
+      </div>
+      <!-- Botó Més explicacions només a la comparació -->
+      <div id="cmpDetailsBtnWrapper" class="hidden absolute top-2 right-2.5 z-20">
+        <button onclick="toggleCompareDetails()" id="btnCmpDetails" class="px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-amber-100 text-amber-900 border-2 border-amber-400 hover:bg-amber-200 shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>💡</span> <span id="btnCmpDetailsLabel">Més explicacions</span>
+        </button>
+      </div>
+      <!-- Botó Dents ON/OFF només al Model 4 (Tauró) -->
+      <div id="sharkTeethBtnWrapper" class="hidden absolute top-2 right-2.5 z-20">
+        <button onclick="toggleSharkTeeth()" id="btnSharkTeeth" class="px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-sky-600 text-white border-2 border-sky-700 hover:bg-sky-700 shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>🦈</span> <span id="btnSharkTeethLabel">Dents: ON</span>
+        </button>
+      </div>
+
+      <div id="model1Container" class="w-full max-w-full px-1 sm:px-2 flex flex-col items-center justify-center pt-5 sm:pt-3 pb-2"></div>
+      <div id="model2Container" class="w-full max-w-full px-1 sm:px-2 hidden flex-col items-center justify-center pt-5 sm:pt-3 pb-2"></div>
+      <div id="model3Container" class="w-full max-w-full px-1 sm:px-2 hidden flex-col items-center justify-center pt-5 sm:pt-3 pb-2"></div>
+      <div id="model4Container" class="w-full max-w-full px-1 sm:px-2 hidden flex-col items-center justify-center pt-5 sm:pt-3 pb-2"></div>
+      <!-- Botons d'Estimació i Representació manipulativa -->
+      <div class="absolute bottom-2.5 right-2.5 z-20 flex flex-wrap items-center gap-1.5">
+        <button onclick="toggleEstimationModal()" id="btnEst" class="px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-sky-100 text-sky-900 border-2 border-sky-400 hover:bg-sky-200 shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>🤔</span> Estimació
+        </button>
+        <button onclick="toggleManipulativeModal()" id="btnManip" class="px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-emerald-100 text-emerald-900 border-2 border-emerald-400 hover:bg-emerald-200 shadow-sm transition cursor-pointer flex items-center gap-1.5">
+          <span>🧱</span> Representació manipulativa
+        </button>
+      </div>
+
+      <div id="model5Container" class="w-full max-w-full px-1 sm:px-2 hidden flex-col lg:flex-row items-center lg:items-start justify-center gap-3 lg:gap-4 pt-5 pb-4 overflow-hidden"></div>
+    </section>
+  </main>
+
+  <!-- Modal: Mode Estimació -->
+  <div id="estimationModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#0f172a] px-5 py-3.5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🎯</span>
+          <div>
+            <h2 class="font-kids text-lg sm:text-xl font-bold text-white leading-tight">Mode d'Estimació</h2>
+            <p class="text-[11px] text-[#5bb5b0] font-semibold uppercase tracking-wider">Arrodoniment abans de calcular</p>
+          </div>
+        </div>
+        <button onclick="toggleEstimationModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white flex items-center justify-center font-bold text-lg transition cursor-pointer">✕</button>
+      </div>
+      <div id="estimationContent" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-slate-700"></div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-between items-center shrink-0">
+        <button onclick="toggleEstExact()" id="btnEstExact" class="px-4 py-1.5 rounded-xl bg-sky-600 text-white font-kids font-bold text-sm hover:bg-sky-700 transition cursor-pointer shadow-sm">👁️ Veure resultat exacte</button>
+        <button onclick="toggleEstimationModal()" class="px-5 py-1.5 rounded-xl bg-slate-200 text-slate-800 font-kids font-bold text-sm hover:bg-slate-300 transition cursor-pointer">Tancar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Representació Manipulativa (Base 10 / Cuisenaire) -->
+  <div id="manipulativeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#0f172a] px-5 py-3.5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🧱</span>
+          <div>
+            <h2 class="font-kids text-lg sm:text-xl font-bold text-white leading-tight">Representació manipulativa</h2>
+            <p class="text-[11px] text-[#5bb5b0] font-semibold uppercase tracking-wider">Blocs Base 10 i Regletes Cuisenaire</p>
+          </div>
+        </div>
+        <button onclick="toggleManipulativeModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white flex items-center justify-center font-bold text-lg transition cursor-pointer">✕</button>
+      </div>
+      <div class="bg-slate-50 px-5 py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <button onclick="setManipMode('base10')" id="btnManipBase10" class="px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-emerald-600 text-white border border-emerald-700 cursor-pointer">Blocs Base 10</button>
+          <button onclick="setManipMode('cuisenaire')" id="btnManipCuis" class="px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer">Regletes Cuisenaire</button>
+        </div>
+        <span id="manipSummaryLabel" class="font-kids text-sm font-bold text-slate-700"></span>
+      </div>
+      <div id="manipulativeContent" class="p-5 overflow-y-auto flex-1 bg-white"></div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end shrink-0">
+        <button onclick="toggleManipulativeModal()" class="px-5 py-1.5 rounded-xl bg-emerald-600 text-white font-kids font-bold text-sm hover:bg-emerald-700 transition cursor-pointer shadow-sm">Tancar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Generador de Fitxes A4 imprimibles -->
+  <div id="worksheetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5 overflow-y-auto">
+    <div id="worksheetModalBox" class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-[96vw] w-full max-h-[95vh] flex flex-col overflow-hidden">
+      <div id="worksheetModalHeader" class="bg-[#0f172a] px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🖨️</span>
+          <div>
+            <h2 class="font-kids text-lg sm:text-xl font-bold text-white leading-tight">Generador de Fitxes · Multiplicacions</h2>
+            <p class="text-[11px] text-[#5bb5b0] font-semibold uppercase tracking-wider">12 nivells · Fons blanc per a impressió</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="clearWorksheetCounts()" class="px-3.5 py-1.5 rounded-xl bg-rose-500 text-white font-kids font-bold text-xs sm:text-sm hover:bg-rose-600 transition cursor-pointer shadow-sm flex items-center gap-1">🧹 Netejar</button>
+          <button onclick="generateWorksheet()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 text-white font-kids font-bold text-xs sm:text-sm hover:bg-emerald-600 transition cursor-pointer shadow-sm flex items-center gap-1">🎲 Generar nova</button>
+          <button onclick="window.print()" class="px-3.5 py-1.5 rounded-xl bg-teal-400 text-slate-900 font-kids font-bold text-xs sm:text-sm hover:bg-teal-300 transition cursor-pointer shadow-sm flex items-center gap-1">🖨️ Imprimir / PDF</button>
+          <button onclick="toggleWorksheetModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white flex items-center justify-center font-bold text-lg transition cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div id="worksheetControls" class="bg-slate-50 px-3 py-2.5 border-b border-slate-200 shrink-0 text-xs flex flex-wrap lg:flex-nowrap items-center gap-2.5 overflow-x-auto">
+        <!-- Configuració general -->
+        <div class="flex flex-col gap-2 min-w-[230px] shrink-0">
+          <div class="flex items-end gap-2">
+            <label class="flex flex-col gap-1 font-bold text-slate-700 flex-1">
+              Títol de la fitxa
+              <input type="text" id="wsTitle" value="Fitxa de multiplicacions" oninput="renderWorksheetFromCurrentOps()" class="px-2.5 py-1.5 rounded-lg border-2 border-indigo-200 bg-white font-semibold text-sm focus:outline-none focus:border-indigo-500">
+            </label>
+            <label class="flex flex-col gap-1 font-bold text-slate-700 w-20">
+              Op. / pàgina
+              <select id="wsPerPage" onchange="renderWorksheetFromCurrentOps()" class="px-2 py-1.5 rounded-lg border-2 border-indigo-200 bg-white font-bold text-sm text-center">
+                <option value="4">4</option>
+                <option value="6">6</option>
+                <option value="8" selected>8</option>
+                <option value="10">10</option>
+                <option value="12">12</option>
+              </select>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 font-semibold text-slate-700">
+            <label class="flex items-center gap-1">
+              Columnes:
+              <select id="wsCols" onchange="renderWorksheetFromCurrentOps()" class="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold">
+                <option value="1">1 columna</option>
+                <option value="2" selected>2 columnes</option>
+                <option value="3">3 columnes</option>
+              </select>
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" id="wsBW" onchange="renderWorksheetFromCurrentOps()" class="w-4 h-4 accent-indigo-600">
+              Blanc i negre
+            </label>
+            <label class="flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" id="wsIncludeSolutions" checked onchange="renderWorksheetFromCurrentOps()" class="w-4 h-4 accent-indigo-600">
+              Solucions
+            </label>
+          </div>
+        </div>
+
+        <!-- Targetes per model (M1, M2, M3, M4) -->
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-2 flex-1 min-w-[640px]">
+          <!-- M1: Graella -->
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col gap-2 shadow-2xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-kids font-bold text-slate-900 text-xs">M1: Graella</span>
+              <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-700">
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM1Boxes" checked onchange="renderWorksheetFromCurrentOps()" class="w-3.5 h-3.5 accent-indigo-600">Quadres</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM1Ex" onchange="generateWorksheet()" class="w-3.5 h-3.5 accent-amber-600">Ex.</label>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="wsM1Level" onchange="generateWorksheet()" class="ws-level-select flex-1 min-w-0 px-1.5 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-[11px]"></select>
+              <select id="wsM1Count" onchange="generateWorksheet()" class="ws-count-select w-12 px-1 py-1 rounded-lg border border-slate-300 bg-white font-bold text-center text-xs"></select>
+            </div>
+          </div>
+
+          <!-- M2: Tradicional -->
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col gap-2 shadow-2xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-kids font-bold text-slate-900 text-xs">M2: Tradicional</span>
+              <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-700">
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM2Boxes" checked onchange="renderWorksheetFromCurrentOps()" class="w-3.5 h-3.5 accent-indigo-600">Quadres</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM2Ex" onchange="generateWorksheet()" class="w-3.5 h-3.5 accent-amber-600">Ex.</label>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="wsM2Level" onchange="generateWorksheet()" class="ws-level-select flex-1 min-w-0 px-1.5 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-[11px]"></select>
+              <select id="wsM2Count" onchange="generateWorksheet()" class="ws-count-select w-12 px-1 py-1 rounded-lg border border-slate-300 bg-white font-bold text-center text-xs"></select>
+            </div>
+          </div>
+
+          <!-- M3: Descomposició -->
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col gap-2 shadow-2xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-kids font-bold text-slate-900 text-xs">M3: Descomp.</span>
+              <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-700">
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM3Boxes" checked onchange="renderWorksheetFromCurrentOps()" class="w-3.5 h-3.5 accent-indigo-600">Quadres</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM3Ex" onchange="generateWorksheet()" class="w-3.5 h-3.5 accent-amber-600">Ex.</label>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="wsM3Level" onchange="generateWorksheet()" class="ws-level-select flex-1 min-w-0 px-1.5 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-[11px]"></select>
+              <select id="wsM3Count" onchange="generateWorksheet()" class="ws-count-select w-12 px-1 py-1 rounded-lg border border-slate-300 bg-white font-bold text-center text-xs"></select>
+            </div>
+          </div>
+
+          <!-- M4: Tauró -->
+          <div class="bg-white border border-slate-200 rounded-xl p-2.5 flex flex-col gap-2 shadow-2xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-kids font-bold text-slate-900 text-xs">M4: Tauró</span>
+              <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-700">
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM4Boxes" checked onchange="renderWorksheetFromCurrentOps()" class="w-3.5 h-3.5 accent-indigo-600">Quadres</label>
+                <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" id="wsM4Ex" onchange="generateWorksheet()" class="w-3.5 h-3.5 accent-amber-600">Ex.</label>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select id="wsM4Level" onchange="generateWorksheet()" class="ws-level-select flex-1 min-w-0 px-1.5 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-[11px]"></select>
+              <select id="wsM4Count" onchange="generateWorksheet()" class="ws-count-select w-12 px-1 py-1 rounded-lg border border-slate-300 bg-white font-bold text-center text-xs"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="worksheetPreviewArea" class="p-4 sm:p-6 overflow-y-auto flex-1 bg-slate-200/70"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Guia per als mestres -->
+  <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#0f172a] px-5 py-3.5 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">👩‍🏫</span>
+          <div>
+            <h2 class="font-kids text-lg sm:text-xl font-bold text-white leading-tight">Guia didàctica per als mestres</h2>
+            <p class="text-[11px] text-[#5bb5b0] font-semibold uppercase tracking-wider">De la comprensió a l'eficàcia · Multiplicacions</p>
+          </div>
+        </div>
+        <button onclick="toggleTeacherModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white flex items-center justify-center font-bold text-lg transition cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-sm text-slate-700 leading-relaxed">
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+          <h3 class="font-kids text-base font-bold text-amber-900 mb-1.5">💡 De la comprensió a l'eficàcia</h3>
+          <p class="text-amber-950/90">Aquesta eina acompanya l'alumnat des de la <strong>visualització dels productes parcials</strong> (propietat distributiva i valor posicional) fins a l'automatització del <strong>format tradicional</strong>, evitant que multipliquin dígits «per memòria» sense entendre què passa amb les desenes, les centenes i les unitats de miler.</p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <h3 class="font-kids text-base font-bold text-slate-900 mb-2.5">🧭 Principis didàctics per treballar la multiplicació</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                <li><strong>Entendre conceptualment la multiplicació:</strong>
+                  <ul class="list-disc list-inside ml-5 mt-1 space-y-0.5 text-slate-600 text-xs">
+                    <li>Grups d'iguals / Suma repetida</li>
+                    <li>Model de distribució rectangular / Àrea</li>
+                    <li>Proporcionalitat</li>
+                    <li>Escala</li>
+                    <li>Combinacions</li>
+                  </ul>
+                </li>
+                <li><strong>Treball específic de càlcul mental.</strong></li>
+                <li><strong>Comprensió de l'operació i de les seves propietats</strong> (commutativa, associativa, distributiva).</li>
+                <li><strong>Entendre la relació entre la multiplicació i la divisió.</strong></li>
+                <li><strong>Partir de la manipulació.</strong></li>
+              </ul>
+            </div>
+            <div>
+              <ul class="list-disc list-inside space-y-1.5 text-slate-700">
+                <li><strong>Representació gràfica.</strong></li>
+                <li><strong>Salts a la recta numèrica.</strong></li>
+                <li><strong>Automatitzar les operacions</strong> un cop s'han comprès.</li>
+                <li><strong>Flexibilitat en les estratègies</strong> (no imposar un únic camí).</li>
+                <li><strong>Estimació i comprovació</strong> dels resultats.</li>
+                <li><strong>Construcció de les taules amb comprensió</strong> (relacions entre el doble, la meitat, el triple...).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-kids text-base font-bold text-slate-900 mb-2.5">Com utilitzar els 4 models de la pissarra</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <div class="font-kids font-bold text-amber-700 mb-1">1. Graella (Àrees)</div>
+              <p class="text-xs leading-relaxed"><strong>Per a què serveix:</strong> És el pont visual de la propietat distributiva i del valor posicional. Mostra que cada xifra ocupa un ordre de magnitud (20 i 3, no 2 i 3).<br><strong>Com usar-lo:</strong> Primer descomponem el multiplicand a dalt i el multiplicador a l'esquerra. Omplim cada rectangle multiplicant fila × columna, sumem cada columna cap avall i finalment sumem els resultats en horitzontal per obtenir el total. És clau per evitar oblidar el zero de les desenes.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <div class="font-kids font-bold text-amber-700 mb-1">2. Tradicional (compacte)</div>
+              <p class="text-xs leading-relaxed"><strong>Per a què serveix:</strong> És la drecera escrita quan l'alumnat ja entén què hi ha darrere dels productes parcials.<br><strong>Com usar-lo:</strong> Sempre comencem per la dreta (unitats). Cada «portar» s'anota en un cercle ambarí a dalt de la columna següent i es recorda sumar-lo després de multiplicar. Quan hi ha 2 o 3 xifres al multiplicador, el punt gris (<strong>·</strong>) recorda el desplaçament de les desenes i centenes abans de fer la suma final.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <div class="font-kids font-bold text-amber-700 mb-1">3. Descomposició (1 xifra)</div>
+              <p class="text-xs leading-relaxed"><strong>Per a què serveix:</strong> Ideal per introduir la multiplicació de 2, 3 o 4 xifres per 1 xifra i potenciar el càlcul mental.<br><strong>Com usar-lo:</strong> Mostrem l'operació a l'esquerra i, a la dreta del signe <strong>=</strong>, separem el multiplicand en els seus ordres (UM, C, D, U) multiplicant cadascun pel mateix factor. Després calculem de dreta a esquerra o d'esquerra a dreta i ajuntem les parts al final.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+              <div class="font-kids font-bold text-amber-700 mb-1">4. Tauró (alternatiu)</div>
+              <p class="text-xs leading-relaxed"><strong>Per a què serveix:</strong> Estratègia visual motivadora que connecta el càlcul horitzontal amb la propietat distributiva.<br><strong>Com usar-lo:</strong> Cada xifra del segon nombre «llança un arc» cap a cada xifra del primer nombre (els arcs de baix per a les unitats, els de dalt per a les desenes/centenes) mostrant el producte parcial damunt l'arc. Un cop calculats tots els arcs, es sumen per posar el resultat dins la caixa del tauró. Podeu activar o desactivar les dents des del botó superior dret.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4">
+            <h3 class="font-kids text-sm font-bold text-sky-900 mb-1.5">🎯 Ús de l'Estimació</h3>
+            <p class="text-xs text-sky-950/90">Abans de fer el càlcul exacte, premeu <strong>Estimació</strong> perquè l'alumnat arrodoneixi els factors a la desena, centena o unitat de miler més propera. Això ajuda a desenvolupar el sentit numèric i a detectar errors absurds en el resultat final.</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <h3 class="font-kids text-sm font-bold text-emerald-900 mb-1.5">🧱 Blocs Base 10 i Regletes</h3>
+            <p class="text-xs text-emerald-950/90">Utilitzeu els botons <strong>Base 10</strong> i <strong>Regletes</strong> especialment en els nivells 1 a 3 (1×1 i 2×1) per construir grups iguals i fer visible que multiplicar és sumar repetidament.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-kids text-base font-bold text-slate-900 mb-2">Progressió recomanada per cicles</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="font-bold text-slate-900 mb-1">Cicle Inicial (1r - 2n)</div>
+              <p>Nivell 1 (1×1) amb blocs Base 10 i regletes Cuisenaire per entendre la multiplicació com a suma repetida.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="font-bold text-slate-900 mb-1">Cicle Mitjà (3r - 4t)</div>
+              <p>Consolidació d'una xifra (Nivells 2 a 6: 2×1, 3×1, 4×1) amb Descomposició i Graella, i <strong>introducció a dues xifres</strong> (Nivells 7 i 8: 2×2) fent el pont cap al Tradicional amb la vista Comparar.</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <div class="font-bold text-slate-900 mb-1">Cicle Superior (5è - 6è)</div>
+              <p>Nivells 7 a 12 (2×2, 3×2, 3×3) combinant Estimació prèvia, Graella per a la comprensió i Tradicional per a l'agilitat.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+          <h3 class="font-kids text-base font-bold text-indigo-900 mb-1.5">🖨️ Generador de fitxes A4</h3>
+          <p class="text-xs sm:text-sm text-indigo-950/90">Des del botó <strong>Fitxes</strong> podeu crear fulls imprimibles en A4 (o PDF) combinant en una mateixa fitxa quantes operacions vulgueu de cada model (<em>Graella</em>, <em>Tradicional</em>, <em>Descomposició</em> i <em>Tauró</em>), amb nivell propi per a cada model, opció d'exemple resolt, blanc i negre i full de solucions automàtic.</p>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+          <h3 class="font-kids text-base font-bold text-emerald-900 mb-2">Com usar la vista «Comparar: M1 + M2»?</h3>
+          <ul class="list-disc list-inside space-y-1.5 text-emerald-950/90 text-xs sm:text-sm">
+            <li><strong>Mostreu els dos models alhora:</strong> Cada vegada que premeu «Pas següent», s'il·lumina la casella de la graella (Model 1) i es calcula el pas equivalent al Model 2 (Tradicional).</li>
+            <li><strong>Activeu «Més explicacions»:</strong> Veureu el requadre central connectant el producte parcial amb el que escrivim i el que ens emportem.</li>
+            <li><strong>Canvieu el codi de colors:</strong> Podeu començar amb <em>Clàssic</em> o <em>Base 10</em> i passar a <em>Sense</em> quan l'alumnat ja domini la col·locació.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end shrink-0">
+        <button onclick="toggleTeacherModal()" class="px-5 py-1.5 rounded-xl bg-amber-600 text-white font-kids font-bold text-sm hover:bg-amber-700 transition cursor-pointer shadow-sm">Entesos, tancar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    const _scaleCache = new Map();
+    function getStableScaleKey(id) {
+      return `${id}|${state.model}|${state.num1}|${state.num2}|${window.innerWidth}x${window.innerHeight}`;
+    }
+    function clearScaleCache() { _scaleCache.clear(); }
+    window.addEventListener('resize', () => { clearScaleCache(); });
+
+    const state = {
+      model: 1,
+      level: 'n3',
+      num1: 23,
+      num2: 5,
+      currentStep: 0,
+      maxSteps: 3,
+      colorScheme: 'classic',
+      showCompareDetails: true,
+      showSharkTeeth: true,
+      showEstExact: false,
+      manipMode: 'base10'
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.addEventListener('resize', () => {
+        if (state.model === 5) requestAnimationFrame(() => fitComparePanels());
+        else if (state.model === 1 || state.model === 2) render();
+      });
+      render();
+    });
+
+    function setColorScheme(scheme) {
+      state.colorScheme = scheme;
+      const body = document.getElementById('appBody');
+      const legend = document.getElementById('colorLegend');
+      body.classList.remove('color-mode', 'base10-mode', 'mono-mode');
+      if (scheme === 'classic') {
+        body.classList.add('color-mode');
+        legend.classList.remove('hidden');
+        document.getElementById('hdrUM').className = 'px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-300';
+        document.getElementById('hdrC').className = 'px-1.5 py-0.5 rounded bg-green-100 text-green-700 border border-green-300';
+        document.getElementById('hdrD').className = 'px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-300';
+        document.getElementById('hdrU').className = 'px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 border border-blue-300';
+        document.getElementById('dotUM').className = 'w-2 h-2 rounded-full bg-purple-600 inline-block';
+        document.getElementById('dotC').className = 'w-2 h-2 rounded-full bg-green-600 inline-block';
+        document.getElementById('dotD').className = 'w-2 h-2 rounded-full bg-red-600 inline-block';
+        document.getElementById('dotU').className = 'w-2 h-2 rounded-full bg-blue-600 inline-block';
+      } else if (scheme === 'base10') {
+        body.classList.add('base10-mode');
+        legend.classList.remove('hidden');
+        document.getElementById('hdrUM').className = 'px-1.5 py-0.5 rounded bg-red-100 text-red-700 border border-red-300';
+        document.getElementById('hdrC').className = 'px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 border border-blue-300';
+        document.getElementById('hdrD').className = 'px-1.5 py-0.5 rounded bg-green-100 text-green-700 border border-green-300';
+        document.getElementById('hdrU').className = 'px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-600 border border-yellow-300';
+        document.getElementById('dotUM').className = 'w-2 h-2 rounded-full bg-red-600 inline-block';
+        document.getElementById('dotC').className = 'w-2 h-2 rounded-full bg-blue-600 inline-block';
+        document.getElementById('dotD').className = 'w-2 h-2 rounded-full bg-green-600 inline-block';
+        document.getElementById('dotU').className = 'w-2 h-2 rounded-full bg-yellow-400 inline-block';
+      } else {
+        body.classList.add('mono-mode');
+        legend.classList.add('hidden');
+        document.getElementById('hdrUM').className = 'px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 border border-slate-300';
+        document.getElementById('hdrC').className = 'px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 border border-slate-300';
+        document.getElementById('hdrD').className = 'px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 border border-slate-300';
+        document.getElementById('hdrU').className = 'px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 border border-slate-300';
+      }
+      ['classic', 'base10', 'mono'].forEach(s => {
+        const btn = document.getElementById(`cs-${s}`);
+        if (!btn) return;
+        btn.className = s === scheme
+          ? 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-[#5bb5b0] text-[#0f172a] transition cursor-pointer'
+          : 'px-2 py-0.5 rounded-lg text-[11px] font-bold bg-slate-700 text-slate-200 hover:bg-slate-600 transition cursor-pointer';
+      });
+      render();
+    }
+
+    function setModel(modelNum) {
+      state.model = modelNum;
+      state.currentStep = 0;
+      if (modelNum === 3 && state.num2 >= 10) {
+        state.num1 = 23; state.num2 = 5;
+        if (state.level === 'n7' || state.level === 'n8') { setLevel('n3'); return; }
+      }
+      updateModelButtonsUI();
+      render();
+    }
+
+    function updateModelButtonsUI() {
+      const base = "flex-1 whitespace-nowrap flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl font-kids text-xs sm:text-sm font-semibold border-2 transition-all cursor-pointer";
+      const activeClass = `${base} bg-amber-600 text-white border-amber-600 shadow-sm`;
+      const inactiveClass = `${base} bg-white text-slate-700 border-slate-200 hover:bg-slate-50`;
+      [1, 2, 3, 4, 5].forEach(num => {
+        const btn = document.getElementById(`btnModel${num}`);
+        const cont = document.getElementById(`model${num}Container`);
+        if (num === state.model) {
+          btn.className = activeClass;
+          cont.classList.remove('hidden'); cont.classList.add('flex');
+        } else {
+          btn.className = inactiveClass;
+          cont.classList.add('hidden'); cont.classList.remove('flex');
+        }
+      });
+    }
+
+    function setLevel(lvl) {
+      state.level = lvl;
+      document.querySelectorAll('.lvl-btn').forEach(btn => {
+        btn.className = "lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer whitespace-nowrap";
+      });
+      const activeBtn = document.getElementById(`lvl-${lvl}`);
+      if (activeBtn) activeBtn.className = "lvl-btn px-1.5 py-0.5 rounded-md text-[10px] font-semibold border-2 border-amber-600 bg-amber-50 text-amber-800 transition cursor-pointer whitespace-nowrap";
+      if (['n7', 'n8', 'n9', 'n10', 'n11', 'n12'].includes(lvl) && state.model === 3) { state.model = 1; updateModelButtonsUI(); }
+      generateRandom();
+    }
+
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+    function getRandomPairForLevel(lvl) {
+      let n1, n2;
+      switch (lvl) {
+        case 'n1': { n1 = randInt(2, 9); n2 = randInt(2, 9); break; }
+        case 'n2': { n2 = randInt(2, 4); const maxDigit = Math.floor(9 / n2); n1 = randInt(1, maxDigit) * 10 + randInt(1, maxDigit); break; }
+        case 'n3': { n2 = randInt(3, 9); const d1 = randInt(1, 8), minU = Math.max(2, Math.ceil(10 / n2)); n1 = d1 * 10 + randInt(minU, 9); break; }
+        case 'n4': { n2 = randInt(2, 4); const maxDigit = Math.floor(9 / n2); n1 = randInt(1, maxDigit) * 100 + randInt(1, maxDigit) * 10 + randInt(1, maxDigit); break; }
+        case 'n5': { n2 = randInt(3, 8); n1 = randInt(1, 4) * 100 + randInt(2, 8) * 10 + randInt(3, 9); break; }
+        case 'n6': { n2 = randInt(2, 6); n1 = randInt(1, 3) * 1000 + randInt(1, 7) * 100 + randInt(1, 7) * 10 + randInt(2, 8); break; }
+        case 'n7': { n1 = randInt(1, 3) * 10 + randInt(1, 3); n2 = randInt(1, 3) * 10 + randInt(1, 3); break; }
+        case 'n8': { n1 = randInt(2, 6) * 10 + randInt(4, 9); n2 = randInt(2, 5) * 10 + randInt(3, 8); break; }
+        case 'n9': { n1 = randInt(1, 2) * 100 + randInt(1, 3) * 10 + randInt(1, 3); n2 = randInt(1, 2) * 10 + randInt(1, 3); break; }
+        case 'n10': { n1 = randInt(2, 7) * 100 + randInt(3, 8) * 10 + randInt(4, 9); n2 = randInt(2, 6) * 10 + randInt(3, 8); break; }
+        case 'n11': { n1 = randInt(1, 2) * 100 + randInt(1, 2) * 10 + randInt(1, 2); n2 = randInt(1, 2) * 100 + randInt(1, 2) * 10 + randInt(1, 2); break; }
+        case 'n12': default: { n1 = randInt(2, 5) * 100 + randInt(3, 8) * 10 + randInt(4, 9); n2 = randInt(1, 3) * 100 + randInt(2, 6) * 10 + randInt(3, 8); break; }
+      }
+      return { n1, n2 };
+    }
+
+    function generateRandom() {
+      const { n1, n2 } = getRandomPairForLevel(state.level);
+      state.num1 = n1; state.num2 = n2; state.currentStep = 0;
+      document.getElementById('customForm').classList.add('hidden');
+      render();
+    }
+
+    function toggleTeacherModal() {
+      const m = document.getElementById('teacherModal');
+      if (m) m.classList.toggle('hidden');
+    }
+
+    // --- MODE ESTIMACIÓ (mateixa dinàmica pas a pas que Suma/Resta) ---
+    let _estStep = 0;
+    function roundToLeadingOrder(n) {
+      if (n < 10) return n;
+      const pow = Math.pow(10, String(n).length - 1);
+      return Math.round(n / pow) * pow;
+    }
+
+    function getOrderLabel(n) {
+      if (n < 10) return 'unitat';
+      if (n < 100) return 'desena';
+      if (n < 1000) return 'centena';
+      return 'unitat de miler';
+    }
+
+    function getEstRoundStep(n) {
+      if (n >= 10000) return 1000;
+      if (n >= 5000) return 500;
+      if (n >= 1000) return 100;
+      if (n >= 500) return 50;
+      if (n >= 100) return 20;
+      if (n >= 20) return 5;
+      return 2;
+    }
+
+    function buildEstOptions(n1, n2) {
+      const real = n1 * n2;
+      const step = getEstRoundStep(real);
+      const best = Math.round(real / step) * step;
+      let start = best - step * 2;
+      if (start < 0) start = 0;
+      const opts = [];
+      for (let i = 0; i < 5; i++) opts.push(start + i * step);
+      return { opts, best, real, step };
+    }
+
+    function toggleEstimationModal() {
+      const m = document.getElementById('estimationModal');
+      if (!m) return;
+      const willOpen = m.classList.contains('hidden');
+      if (willOpen) {
+        state.showEstExact = false;
+        state.estChosen = null;
+        _estStep = 0;
+        renderEstimationContent();
+      }
+      m.classList.toggle('hidden');
+    }
+
+    function checkEstimationChoice(chosen, best, real) {
+      state.estChosen = { chosen, best, real };
+      renderEstimationContent();
+    }
+
+    function setEstStep(st) {
+      _estStep = st;
+      if (st >= 3) state.showEstExact = true;
+      renderEstimationContent();
+    }
+
+    function toggleEstExact() {
+      state.showEstExact = !state.showEstExact;
+      _estStep = state.showEstExact ? 3 : 2;
+      renderEstimationContent();
+    }
+
+    function renderEstimationContent() {
+      const n1 = state.num1, n2 = state.num2, exact = n1 * n2;
+      const r1 = roundToLeadingOrder(n1), r2 = roundToLeadingOrder(n2);
+      const est = r1 * r2;
+      const diff = Math.abs(exact - est);
+      const btn = document.getElementById('btnEstExact');
+      if (btn) btn.textContent = state.showEstExact ? '🙈 Amagar resultat exacte' : '👁️ Veure resultat exacte';
+
+      const diffDir = exact === est ? 'exacta' : (est > exact ? 'una mica més alta' : 'una mica més baixa');
+      const container = document.getElementById('estimationContent');
+      if (_estStep === 0) {
+        const { opts, best, real } = buildEstOptions(n1, n2);
+        const fbHtml = state.estChosen
+          ? (state.estChosen.chosen === state.estChosen.best
+            ? `<div class="step-reveal p-3 rounded-2xl text-sm font-semibold border bg-emerald-50 border-emerald-300 text-emerald-900">
+                 🎉 <strong>Molt ben estimat!</strong> El resultat s'apropa molt a <strong>${fmtNum(state.estChosen.best)}</strong> (la multiplicació exacta és <strong>${fmtNum(state.estChosen.real)}</strong>).
+               </div>`
+            : `<div class="step-reveal p-3 rounded-2xl text-sm font-semibold border bg-amber-50 border-amber-300 text-amber-900">
+                 💡 <strong>Quasi!</strong> L'opció més propera era <strong>≈ ${fmtNum(state.estChosen.best)}</strong>. Ara pots veure el pas a pas per comprovar-ho!
+               </div>`)
+          : '';
+        container.innerHTML = `
+          <div class="text-center space-y-4">
+            <p class="text-sm text-slate-600 font-medium">Més o menys, quant creus que donarà aquesta multiplicació?</p>
+            <div class="font-kids text-4xl font-bold text-slate-800 bg-slate-50 border-2 border-slate-200 rounded-2xl py-3">
+              ${formatColoredNumber(n1)} <span class="text-slate-400">×</span> ${formatColoredNumber(n2)} ≈ ?
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              ${opts.map(val => {
+                const isChosen = state.estChosen && state.estChosen.chosen === val;
+                const isCorrect = state.estChosen && val === best;
+                const cls = isCorrect
+                  ? 'border-emerald-500 bg-emerald-100 text-emerald-900 ring-2 ring-emerald-300'
+                  : (isChosen
+                    ? 'border-amber-500 bg-amber-100 text-amber-900'
+                    : 'border-sky-200 bg-sky-50 hover:bg-sky-100 hover:border-sky-400 text-sky-900');
+                return `<button onclick="checkEstimationChoice(${val}, ${best}, ${real})" class="py-3 px-2 rounded-2xl border-2 ${cls} font-kids text-lg sm:text-xl font-bold transition cursor-pointer shadow-xs">≈ ${fmtNum(val)}</button>`;
+              }).join('')}
+            </div>
+            ${fbHtml}
+            <div class="pt-1 flex justify-center">
+              <button onclick="setEstStep(1)" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-kids font-bold text-sm hover:bg-sky-700 transition cursor-pointer shadow-sm">
+                Veure explicació pas a pas ➡️
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Multiplicació original</div>
+          <div class="font-kids text-3xl sm:text-4xl font-bold text-slate-800">${formatColoredNumber(n1)} × ${formatColoredNumber(n2)}</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <button onclick="setEstStep(0)" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${_estStep === 0 ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-500'}">0. Triar (5 opcions)</button>
+          <button onclick="setEstStep(1)" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${_estStep >= 1 ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-500'}">1. Arrodonim</button>
+          <button onclick="setEstStep(2)" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${_estStep >= 2 ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-500'}">2. Estimació</button>
+          <button onclick="setEstStep(3)" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition ${state.showEstExact ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-500'}">3. Comprovació</button>
+        </div>
+
+        <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 space-y-2 text-center">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-700">Pas 1: Arrodonim a la ${getOrderLabel(n1)} i a la ${getOrderLabel(n2)} més properes</div>
+          <div class="flex flex-wrap items-center justify-center gap-3 font-kids text-2xl sm:text-3xl font-bold">
+            <span class="px-3 py-1 rounded-xl bg-white border-2 border-sky-300 text-sky-900">${fmtNum(n1)} <span class="text-sky-500">→</span> ${fmtNum(r1)}</span>
+            <span class="text-slate-400">×</span>
+            <span class="px-3 py-1 rounded-xl bg-white border-2 border-sky-300 text-sky-900">${fmtNum(n2)} <span class="text-sky-500">→</span> ${fmtNum(r2)}</span>
+          </div>
+          <p class="text-xs text-sky-800/90">Utilitzem nombres fàcils de multiplicar mentalment per saber aproximadament quin resultat obtindrem.</p>
+        </div>
+
+        ${_estStep >= 2 ? `
+          <div class="step-reveal bg-sky-100 border-2 border-sky-400 rounded-2xl p-4 text-center">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-1">Pas 2: Resultat estimat</div>
+            <div class="font-kids text-3xl sm:text-4xl font-bold text-sky-950">${fmtNum(r1)} × ${fmtNum(r2)} ≈ ${fmtNum(est)}</div>
+          </div>
+        ` : `
+          <div class="text-center">
+            <button onclick="setEstStep(2)" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-kids font-bold text-sm hover:bg-sky-700 transition cursor-pointer shadow-sm">Mostra l'estimació ➡️</button>
+          </div>
+        `}
+
+        ${state.showEstExact ? `
+          <div class="step-reveal bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 text-center space-y-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Pas 3: Comparem amb el resultat exacte</div>
+            <div class="flex flex-wrap items-center justify-center gap-3 font-kids text-xl sm:text-2xl font-bold mt-1">
+              <span class="px-3 py-1 rounded-xl bg-white border border-sky-300 text-sky-900">Estimat: ${fmtNum(est)}</span>
+              <span class="px-3 py-1 rounded-xl bg-white border border-emerald-400 text-emerald-900">Exacte: ${fmtNum(exact)}</span>
+              <span class="px-3 py-1 rounded-xl bg-white border border-amber-300 text-amber-900">Diferència: ${fmtNum(diff)}</span>
+            </div>
+            <p class="text-xs text-emerald-800 pt-1">L'estimació és <strong>${diffDir}</strong> que el resultat real (${fmtNum(exact)}). Això ens confirma si el càlcul té sentit!</p>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    // --- REPRESENTACIÓ MANIPULATIVA (Base 10 i Cuisenaire) ---
+    function openManipWithMode(mode) {
+      const m = document.getElementById('manipulativeModal');
+      if (!m) return;
+      state.manipMode = mode;
+      setManipMode(mode);
+      m.classList.remove('hidden');
+    }
+
+    function toggleManipulativeModal() {
+      const m = document.getElementById('manipulativeModal');
+      if (!m) return;
+      if (m.classList.contains('hidden')) renderManipulativeContent();
+      m.classList.toggle('hidden');
+    }
+
+    function setManipMode(mode) {
+      state.manipMode = mode;
+      const b10 = document.getElementById('btnManipBase10');
+      const bc = document.getElementById('btnManipCuis');
+      if (mode === 'base10') {
+        b10.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-emerald-600 text-white border border-emerald-700 cursor-pointer';
+        bc.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer';
+      } else {
+        bc.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-emerald-600 text-white border border-emerald-700 cursor-pointer';
+        b10.className = 'px-3 py-1 rounded-xl font-kids text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 cursor-pointer';
+      }
+      renderManipulativeContent();
+    }
+
+    function renderManipulativeContent() {
+      const n1 = state.num1, n2 = state.num2, total = n1 * n2;
+      const container = document.getElementById('manipulativeContent');
+      const lbl = document.getElementById('manipSummaryLabel');
+      lbl.textContent = `${fmtNum(n1)} × ${fmtNum(n2)} = ${fmtNum(total)}`;
+
+      const maxGroups = 12;
+      if (n2 > maxGroups || n1 > 399) {
+        container.innerHTML = `
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center max-w-lg mx-auto">
+            <div class="text-3xl mb-2">🧱</div>
+            <h3 class="font-kids text-lg font-bold text-amber-900 mb-1">Aquesta operació és massa gran per dibuixar tots els blocs</h3>
+            <p class="text-xs sm:text-sm text-amber-900/90">Els blocs Base 10 i les regletes Cuisenaire són ideals per als nivells inicials (fins a <strong>399 × 12</strong>). Prova un nombre més petit o fes servir el <strong>Model 1 (Graella)</strong> per visualitzar els productes parcials!</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.manipMode === 'base10') {
+        const c = Math.floor(n1 / 100);
+        const d = Math.floor((n1 % 100) / 10);
+        const u = n1 % 10;
+        let groupsHTML = '';
+        for (let g = 0; g < n2; g++) {
+          let blocks = '';
+          for (let i = 0; i < c; i++) blocks += `<div title="100" class="w-8 h-8 rounded bg-blue-500 border border-blue-700 grid grid-cols-3 gap-px p-px shadow-xs"></div>`;
+          for (let i = 0; i < d; i++) blocks += `<div title="10" class="w-2.5 h-8 rounded-xs bg-emerald-500 border border-emerald-700 shadow-xs"></div>`;
+          for (let i = 0; i < u; i++) blocks += `<div title="1" class="w-2.5 h-2.5 rounded-xs bg-yellow-400 border border-yellow-600 shadow-xs"></div>`;
+          groupsHTML += `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 flex flex-col items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase text-slate-400">Grup ${g + 1} (${n1})</span>
+              <div class="flex flex-wrap items-end justify-center gap-1">${blocks}</div>
+            </div>`;
+        }
+        container.innerHTML = `
+          <div class="text-center mb-4">
+            <p class="text-sm font-semibold text-slate-600">Mostrem <strong>${n2} grups</strong> de <strong>${n1}</strong> blocs Base 10 (blaus = centenes, verds = desenes, grocs = unitats).</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">${groupsHTML}</div>
+          <div class="mt-4 bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-center font-kids text-lg font-bold text-emerald-900">
+            Total: ${n2} × ${n1} = ${fmtNum(total)}
+          </div>
+        `;
+      } else {
+        const cuisColors = {
+          1: { bg: '#f8fafc', border: '#94a3b8', text: '#0f172a' },
+          2: { bg: '#ef4444', border: '#b91c1c', text: '#fff' },
+          3: { bg: '#84cc16', border: '#4d7c0f', text: '#fff' },
+          4: { bg: '#ec4899', border: '#be185d', text: '#fff' },
+          5: { bg: '#facc15', border: '#ca8a04', text: '#0f172a' },
+          6: { bg: '#15803d', border: '#14532d', text: '#fff' },
+          7: { bg: '#1e293b', border: '#0f172a', text: '#fff' },
+          8: { bg: '#92400e', border: '#78350f', text: '#fff' },
+          9: { bg: '#2563eb', border: '#1d4ed8', text: '#fff' },
+          10: { bg: '#f97316', border: '#c2410c', text: '#fff' }
+        };
+        if (n1 > 10) {
+          container.innerHTML = `
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center max-w-lg mx-auto">
+              <div class="text-3xl mb-2">📏</div>
+              <h3 class="font-kids text-lg font-bold text-amber-900 mb-1">Les regletes Cuisenaire van de l'1 al 10</h3>
+              <p class="text-xs sm:text-sm text-amber-900/90">Per representar <strong>${n1}</strong> pots fer servir la pestanya de <strong>Blocs Base 10</strong> o canviar al nivell 1 (1×1).</p>
+            </div>`;
+          return;
+        }
+        const col = cuisColors[n1] || cuisColors[1];
+        const widthPct = Math.max(12, n1 * 9);
+        let rows = '';
+        for (let g = 0; g < n2; g++) {
+          rows += `<div class="h-7 rounded-md border flex items-center justify-center font-kids font-bold text-xs shadow-xs" style="width:${widthPct}%; background:${col.bg}; border-color:${col.border}; color:${col.text};">${n1}</div>`;
+        }
+        container.innerHTML = `
+          <div class="text-center mb-4">
+            <p class="text-sm font-semibold text-slate-600">Apilem <strong>${n2} regletes</strong> de valor <strong>${n1}</strong>.</p>
+          </div>
+          <div class="flex flex-col items-center gap-1.5 py-2">${rows}</div>
+          <div class="mt-4 bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-center font-kids text-lg font-bold text-emerald-900">
+            Total: ${n2} × ${n1} = ${fmtNum(total)}
+          </div>
+        `;
+      }
+    }
+
+    // --- GENERADOR DE FITXES A4 ---
+    let _wsInitialized = false;
+    let _wsCurrentOps = [];
+
+    const WS_LEVEL_OPTIONS = [
+      ['n1', '1: 1×1'],
+      ['n2', '2: 2×1 (sense portar)'],
+      ['n3', '3: 2×1 (portant-ne)'],
+      ['n4', '4: 3×1 (sense portar)'],
+      ['n5', '5: 3×1 (portant-ne)'],
+      ['n6', '6: 4×1 (UM)'],
+      ['n7', '7: 2×2 (sense portar)'],
+      ['n8', '8: 2×2 (portant-ne)'],
+      ['n9', '9: 3×2 (sense portar)'],
+      ['n10', '10: 3×2 (portant-ne)'],
+      ['n11', '11: 3×3 (sense portar)'],
+      ['n12', '12: 3×3 (portant-ne)']
+    ];
+
+    function initWorksheetControls() {
+      if (_wsInitialized) return;
+      _wsInitialized = true;
+      document.querySelectorAll('.ws-level-select').forEach(sel => {
+        const isM3 = sel.id === 'wsM3Level';
+        const opts = isM3 ? WS_LEVEL_OPTIONS.slice(0, 6) : WS_LEVEL_OPTIONS;
+        sel.innerHTML = opts.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
+        sel.value = (isM3 && parseInt(state.level.slice(1), 10) > 6) ? 'n3' : state.level;
+      });
+      document.querySelectorAll('.ws-count-select').forEach(sel => {
+        sel.innerHTML = Array.from({ length: 13 }, (_, i) => `<option value="${i}">${i}</option>`).join('');
+        sel.value = '0';
+      });
+    }
+
+    function clearWorksheetCounts() {
+      document.querySelectorAll('.ws-count-select').forEach(sel => { sel.value = '0'; });
+      generateWorksheet();
+    }
+
+    function wsFmtNum(num, isBW) {
+      if (isBW) return fmtNum(num);
+      const str = String(Math.abs(Math.trunc(Number(num) || 0)));
+      const mapClassic = { um: '#9333ea', c: '#16a34a', d: '#dc2626', u: '#2563eb' };
+      const mapBase10  = { um: '#dc2626', c: '#2563eb', d: '#16a34a', u: '#ca8a04' };
+      const m = state.colorScheme === 'base10' ? mapBase10 : mapClassic;
+      const len = str.length;
+      if (len === 1) return `<span style="color:${m.u}">${str[0]}</span>`;
+      if (len === 2) return `<span style="color:${m.d}">${str[0]}</span><span style="color:${m.u}">${str[1]}</span>`;
+      if (len === 3) return `<span style="color:${m.c}">${str[0]}</span><span style="color:${m.d}">${str[1]}</span><span style="color:${m.u}">${str[2]}</span>`;
+      const milers = str.slice(0, len - 3);
+      const rest = str.slice(len - 3);
+      return `<span style="color:${m.um}">${milers}</span><span style="color:#94a3b8">.</span><span style="color:${m.c}">${rest[0]}</span><span style="color:${m.d}">${rest[1]}</span><span style="color:${m.u}">${rest[2]}</span>`;
+    }
+
+    function toggleWorksheetModal() {
+      const m = document.getElementById('worksheetModal');
+      if (!m) return;
+      if (m.classList.contains('hidden')) {
+        initWorksheetControls();
+        clearWorksheetCounts();
+      }
+      m.classList.toggle('hidden');
+    }
+
+    function generateWorksheet() {
+      initWorksheetControls();
+      const models = [
+        { key: 'grid',  lvlId: 'wsM1Level', cntId: 'wsM1Count', exId: 'wsM1Ex' },
+        { key: 'trad',  lvlId: 'wsM2Level', cntId: 'wsM2Count', exId: 'wsM2Ex' },
+        { key: 'decomp',lvlId: 'wsM3Level', cntId: 'wsM3Count', exId: 'wsM3Ex' },
+        { key: 'tauro', lvlId: 'wsM4Level', cntId: 'wsM4Count', exId: 'wsM4Ex' }
+      ];
+      const examples = [];
+      const regularOps = [];
+      models.forEach(m => {
+        const cnt = parseInt(document.getElementById(m.cntId).value, 10) || 0;
+        const lvl = document.getElementById(m.lvlId).value || 'n3';
+        const showEx = document.getElementById(m.exId).checked;
+        if (showEx) {
+          let pair = getRandomPairForLevel(lvl);
+          if (m.key === 'decomp' && pair.n2 >= 10) pair = getRandomPairForLevel('n3');
+          examples.push({ model: m.key, ...pair, total: pair.n1 * pair.n2, modelIdx: 0, isExample: true });
+        }
+        for (let i = 0; i < cnt; i++) {
+          let pair = getRandomPairForLevel(lvl);
+          if (m.key === 'decomp' && pair.n2 >= 10) pair = getRandomPairForLevel('n3');
+          regularOps.push({ model: m.key, ...pair, total: pair.n1 * pair.n2, modelIdx: showEx ? i + 1 : i, isExample: false });
+        }
+      });
+      _wsCurrentOps = [...examples, ...regularOps];
+      renderWorksheetFromCurrentOps();
+    }
+
+    function renderWorksheetCard(op, globalIdx, isBW, modelOpts, forceSolved = false, cols = 2) {
+      const { showBoxes, showEx } = modelOpts;
+      const isEx = showEx && op.modelIdx === 0;
+      const isSolved = forceSolved || isEx;
+      const borderCls = isEx ? 'border-amber-400 bg-amber-50/30' : 'border-slate-300 bg-white';
+      const headerBg = isBW ? 'bg-slate-100' : 'bg-lime-200/80';
+      const totalBoxCls = isBW
+        ? 'border-2 border-slate-700 bg-white'
+        : (isSolved ? 'border-2 border-amber-400 bg-amber-50' : 'border-2 border-amber-400 bg-white');
+
+      if (op.model === 'grid') {
+        const gCols = decomposeNumberParts(op.n1);
+        const rows = decomposeNumberParts(op.n2);
+        const isCompact = cols === 3;
+        const cellH = isCompact ? 'h-7' : 'h-9';
+        const cellW = isCompact ? 'min-w-[2.45rem]' : 'min-w-[3.75rem]';
+        const rowHW = isCompact ? 'min-w-[2rem]' : 'min-w-[2.6rem]';
+        const cornerW = isCompact ? 'w-7' : 'w-9';
+        const cellTxt = isCompact ? 'text-xs' : 'text-sm';
+        const ths = gCols.map(c =>
+          `<th class="border-[3px] border-slate-800 ${cellH} ${cellW} px-1 ${headerBg} font-kids ${cellTxt} font-bold text-center whitespace-nowrap">${isSolved ? wsFmtNum(c.val, isBW) : ''}</th>`
+        ).join('');
+        const trs = rows.map(r => `
+          <tr>
+            <th class="border-[3px] border-slate-800 ${cellH} ${rowHW} px-1 ${headerBg} font-kids ${cellTxt} font-bold text-center whitespace-nowrap">${isSolved ? wsFmtNum(r.val, isBW) : ''}</th>
+            ${gCols.map(c =>
+              `<td class="border-[3px] border-slate-800 ${cellH} ${cellW} px-1 bg-white text-center font-kids ${cellTxt} font-bold whitespace-nowrap">${isSolved ? wsFmtNum(r.val * c.val, isBW) : ''}</td>`
+            ).join('')}
+          </tr>`).join('');
+        const colSums = gCols.map((_, cIdx) => rows.reduce((acc, r) => acc + r.val * gCols[cIdx].val, 0));
+        const tfootCellsHTML = colSums.map((sVal, idx) => {
+          const plus = idx > 0
+            ? `<span class="absolute ${isCompact ? '-left-1.5 top-1.5 h-6 w-3 text-xs' : '-left-2 top-2 h-7 w-4 text-sm'} flex items-center justify-center text-slate-500 font-bold pointer-events-none">+</span>`
+            : '';
+          const inner = isSolved
+            ? `<span class="inline-flex items-center justify-center ${isCompact ? 'min-w-[1.8rem] h-6 px-0.5' : 'min-w-[2.5rem] h-7 px-1'}">${wsFmtNum(sVal, isBW)}</span>`
+            : (showBoxes
+                ? `<span class="inline-block ${isCompact ? 'w-7 h-6' : 'w-10 h-7'} border border-slate-400 rounded-md bg-white"></span>`
+                : `<span class="inline-block ${isCompact ? 'w-6' : 'w-9'} border-b-2 border-dashed border-slate-400 h-4"></span>`);
+          return `<td class="relative ${isCompact ? 'pt-1.5 px-1' : 'pt-2 px-1.5'} text-center font-kids ${cellTxt} font-bold whitespace-nowrap align-middle">${plus}${inner}</td>`;
+        }).join('');
+
+        const tfootTotalHTML = `<td class="${isCompact ? 'pt-1.5 pl-1' : 'pt-2 pl-2'} text-left font-kids ${cellTxt} font-bold whitespace-nowrap align-middle"><div class="inline-flex items-center ${isCompact ? 'gap-1 h-6' : 'gap-1.5 h-7'}"><span class="text-slate-500 font-bold ${cellTxt}">=</span><span class="inline-flex items-center justify-center ${isCompact ? 'min-w-[2.1rem] h-6 px-1' : 'min-w-[2.9rem] h-7 px-2'} rounded-lg ${totalBoxCls}">${isSolved ? wsFmtNum(op.total, isBW) : ''}</span></div></td>`;
+
+        const leftOp = isCompact ? `
+          <div class="w-full flex items-center justify-center gap-2 font-kids text-base font-bold pb-1.5 border-b-2 border-dashed border-slate-200 shrink-0">
+            <span class="tracking-wider">${wsFmtNum(op.n1, isBW)}</span>
+            <span class="text-slate-500 text-sm">×</span>
+            <span class="tracking-wider">${wsFmtNum(op.n2, isBW)}</span>
+            <span class="text-slate-400">=</span>
+            ${isSolved
+              ? `<span class="inline-flex items-center justify-center min-w-[2.2rem] h-6 px-1.5 rounded-md ${totalBoxCls} text-xs">${wsFmtNum(op.total, isBW)}</span>`
+              : (showBoxes ? `<span class="inline-block min-w-[2.2rem] h-6 rounded-md border-2 border-slate-400 bg-white"></span>` : `<span class="inline-block w-10 border-b-2 border-dashed border-slate-400 h-4"></span>`)}
+          </div>` : `
+          <div class="inline-flex flex-col items-end font-kids text-lg font-bold leading-snug pr-3 border-r-2 border-dashed border-slate-200 shrink-0">
+            <div class="px-1 tracking-wider">${wsFmtNum(op.n1, isBW)}</div>
+            <div class="w-full flex items-center justify-between gap-2 px-1 mt-0.5">
+              <span class="text-slate-500 text-base">×</span>
+              <span class="tracking-wider">${wsFmtNum(op.n2, isBW)}</span>
+            </div>
+            <div class="w-full border-b-[3px] border-slate-700 rounded-full my-1"></div>
+            <div class="min-h-[1.9rem] flex items-center justify-end mt-0.5">
+              ${isSolved
+                ? `<span class="inline-flex items-center justify-center min-w-[2.9rem] h-7 px-2 rounded-lg ${totalBoxCls}">${wsFmtNum(op.total, isBW)}</span>`
+                : (showBoxes ? `<span class="inline-block min-w-[2.9rem] h-7 rounded-lg border-2 border-slate-400 bg-white"></span>` : `<span class="inline-block w-12 border-b-2 border-dashed border-slate-400 h-4"></span>`)}
+            </div>
+          </div>`;
+
+        return `
+          <div class="border ${borderCls} rounded-xl ${isCompact ? 'px-2 py-2 flex-col gap-2' : 'px-3 py-2.5 flex-row gap-3'} flex items-center justify-center overflow-hidden">
+            ${leftOp}
+            <div class="flex flex-col items-center shrink-0">
+              <table class="border-collapse">
+                <thead><tr><th class="border-[3px] border-slate-800 ${cellH} ${cornerW} ${headerBg} font-kids ${isCompact ? 'text-xs' : 'text-base'} font-bold text-slate-700">×</th>${ths}</tr></thead>
+                <tbody>${trs}</tbody>
+                <tfoot><tr><td class="${cornerW}"></td>${tfootCellsHTML}${tfootTotalHTML}</tr></tfoot>
+              </table>
+            </div>
+          </div>`;
+      } else if (op.model === 'decomp') {
+        const parts = decomposeNumberParts(op.n1);
+        const isCompact = cols === 3;
+        const txtCls = isCompact ? 'text-xs' : 'text-sm';
+        const colMinW = isCompact ? 'min-w-[1.6rem]' : 'min-w-[2.1rem]';
+        const boxW = isCompact ? 'min-w-[1.7rem] h-5' : 'min-w-[2rem] h-6';
+        const resBoxW = isCompact ? 'min-w-[1.9rem] h-5 px-1' : 'min-w-[2.4rem] h-6 px-1.5';
+        const colPartsHTML = parts.map((p, idx) => {
+          const plusCol = idx > 0
+            ? `<div class="inline-flex flex-col items-center justify-between font-kids ${txtCls} font-bold self-stretch px-0.5 shrink-0">
+                 <div class="h-5 flex items-center text-slate-400">+</div>
+                 <div class="h-5"></div>
+                 <div class="my-0.5 h-[2px]"></div>
+                 <div class="${isCompact ? 'h-5' : 'h-6'} flex items-center text-slate-400">+</div>
+               </div>`
+            : '';
+          const prod = p.val * op.n2;
+          return `${plusCol}
+            <div class="inline-flex flex-col items-end font-kids ${txtCls} font-bold leading-none ${colMinW} shrink-0">
+              <div class="h-5 px-0.5 flex items-center justify-end whitespace-nowrap">${wsFmtNum(p.val, isBW)}</div>
+              <div class="w-full h-5 flex items-center justify-between gap-0.5 px-0.5 whitespace-nowrap">
+                <span class="text-slate-500 text-[11px]">×</span>
+                <span>${wsFmtNum(op.n2, isBW)}</span>
+              </div>
+              <div class="w-full border-b-2 border-slate-700 rounded-full my-0.5"></div>
+              <div class="${isCompact ? 'h-5' : 'h-6'} flex items-center justify-end w-full whitespace-nowrap">
+                ${isSolved
+                  ? `<span class="px-0.5">${wsFmtNum(prod, isBW)}</span>`
+                  : (showBoxes ? `<span class="inline-block w-full ${boxW} rounded border border-slate-400 bg-white"></span>` : `<span class="inline-block w-full min-w-[1.5rem] border-b-2 border-dashed border-slate-400 h-3.5"></span>`)}
+              </div>
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="border ${borderCls} rounded-xl ${isCompact ? 'px-1.5 py-2 flex-col gap-1.5' : 'px-2 py-2.5 flex-row gap-1.5'} flex items-center justify-center overflow-hidden">
+            ${isCompact ? `
+              <div class="w-full flex items-center justify-center gap-2 pb-1.5 border-b-2 border-dashed border-slate-200 shrink-0">
+                <div class="inline-flex flex-col items-end font-kids text-sm font-bold leading-none shrink-0">
+                  <div class="h-4 px-0.5 flex items-center justify-end whitespace-nowrap">${wsFmtNum(op.n1, isBW)}</div>
+                  <div class="w-full h-4 flex items-center justify-between gap-1 px-0.5 whitespace-nowrap">
+                    <span class="text-slate-500 text-xs">×</span>
+                    <span>${wsFmtNum(op.n2, isBW)}</span>
+                  </div>
+                  <div class="w-full border-b-2 border-slate-700 rounded-full my-0.5"></div>
+                  <div class="h-5 flex items-center justify-end whitespace-nowrap">
+                    ${isSolved
+                      ? `<span class="inline-flex items-center justify-center ${resBoxW} rounded-md ${totalBoxCls}">${wsFmtNum(op.total, isBW)}</span>`
+                      : (showBoxes ? `<span class="inline-block ${resBoxW} rounded-md border-2 border-slate-400 bg-white"></span>` : `<span class="inline-block w-8 border-b-2 border-dashed border-slate-400 h-3.5"></span>`)}
+                  </div>
+                </div>
+              </div>
+            ` : `
+              <div class="inline-flex flex-col items-end font-kids text-sm font-bold leading-none shrink-0">
+                <div class="h-5 px-0.5 flex items-center justify-end whitespace-nowrap">${wsFmtNum(op.n1, isBW)}</div>
+                <div class="w-full h-5 flex items-center justify-between gap-1 px-0.5 whitespace-nowrap">
+                  <span class="text-slate-500 text-xs">×</span>
+                  <span>${wsFmtNum(op.n2, isBW)}</span>
+                </div>
+                <div class="w-full border-b-2 border-slate-700 rounded-full my-0.5"></div>
+                <div class="h-6 flex items-center justify-end whitespace-nowrap">
+                  ${isSolved
+                    ? `<span class="inline-flex items-center justify-center px-1.5 h-6 rounded-lg ${totalBoxCls}">${wsFmtNum(op.total, isBW)}</span>`
+                    : (showBoxes ? `<span class="inline-block min-w-[2.4rem] h-6 rounded-lg border-2 border-slate-400 bg-white"></span>` : `<span class="inline-block w-9 border-b-2 border-dashed border-slate-400 h-3.5"></span>`)}
+                </div>
+              </div>
+              <div class="inline-flex flex-col items-start shrink-0">
+                <div class="h-5 flex items-center font-kids text-base font-bold text-slate-400">=</div>
+              </div>
+            `}
+            <div class="flex items-end gap-0.5 flex-nowrap justify-center shrink-0">
+              ${colPartsHTML}
+              <div class="inline-flex items-center ${isCompact ? 'h-5 pl-0.5 gap-0.5 text-xs' : 'h-6 pl-1 gap-1 text-sm'} font-kids font-bold shrink-0 whitespace-nowrap">
+                <span class="text-slate-500">=</span>
+                <span class="inline-flex items-center justify-center ${resBoxW} rounded-lg ${totalBoxCls}">${isSolved ? wsFmtNum(op.total, isBW) : ''}</span>
+              </div>
+            </div>
+          </div>`;
+      } else if (op.model === 'tauro') {
+        const showTeeth = !isBW && state.showSharkTeeth;
+        const mouthColor = showTeeth ? '#2563eb' : '#475569';
+        const n1Str = String(op.n1);
+        const n2Str = String(op.n2);
+        const n1Parts = [];
+        for (let i = n1Str.length - 1; i >= 0; i--) {
+          const d = parseInt(n1Str[i], 10);
+          const pos = n1Str.length - 1 - i;
+          n1Parts.push({ digit: d, pos, val: d * Math.pow(10, pos), digitIdx: i });
+        }
+        const n2Parts = [];
+        for (let i = n2Str.length - 1; i >= 0; i--) {
+          const d = parseInt(n2Str[i], 10);
+          const pos = n2Str.length - 1 - i;
+          n2Parts.push({ digit: d, pos, val: d * Math.pow(10, pos), digitIdx: i });
+        }
+        const bottomColors = isBW ? ['#334155', '#475569', '#64748b', '#1e293b'] : ['#2563eb', '#0284c7', '#4f46e5', '#0d9488'];
+        const topColors = isBW ? ['#334155', '#475569', '#64748b', '#1e293b'] : ['#dc2626', '#ea580c', '#db2777', '#9333ea'];
+        const topColorsThird = isBW ? ['#334155', '#475569', '#64748b', '#1e293b'] : ['#7c3aed', '#9333ea', '#c026d3', '#6d28d9'];
+        const steps = [];
+        n2Parts.forEach((m) => {
+          const isTop = (n2Parts.length > 1 && m.pos > 0);
+          const colors = isTop ? (m.pos >= 2 ? topColorsThird : topColors) : bottomColors;
+          n1Parts.forEach((p, arcIdx) => {
+            steps.push({ mVal: m.val, mDigitIdx: m.digitIdx, mPos: m.pos, pVal: p.val, pDigitIdx: p.digitIdx, pPos: p.pos, prod: p.val * m.val, isTop, color: colors[arcIdx % colors.length] });
+          });
+        });
+
+        const hasThirdDigit = n2Parts.some(m => m.pos >= 2);
+        const digitW = hasThirdDigit ? 30 : 34;
+        const gapMult = hasThirdDigit ? 38 : 44;
+        const leftPad = 14;
+        const rightPad = 12;
+        const signX = leftPad + n1Str.length * digitW + gapMult / 2;
+        const n2StartX = leftPad + n1Str.length * digitW + gapMult + 6;
+        const n2Width = n2Str.length * digitW;
+        const mouthX = n2StartX + n2Width + 10;
+
+        const topCount = isSolved ? steps.filter(st => st.isTop).length : 0;
+        const bottomCount = isSolved ? steps.filter(st => !st.isTop).length : 0;
+        const stepGapTop = hasThirdDigit ? 24 : 28;
+        const stepGapBot = hasThirdDigit ? 24 : 28;
+        const thirdExtra = hasThirdDigit ? 16 : 0;
+        const topSpace = topCount > 0 ? (20 + topCount * stepGapTop + thirdExtra) : 34;
+        const bottomSpace = bottomCount > 0 ? (24 + bottomCount * stepGapBot) : 34;
+        const halfH = Math.max(topSpace + 16, bottomSpace + 18, 56);
+        const midY = halfH;
+        const textY = midY + 13;
+        const svgH = halfH * 2;
+        const fontSize = hasThirdDigit ? 34 : 38;
+        const lblFontSize = hasThirdDigit ? 14 : 16;
+
+        const n1Centers = n1Str.split('').map((ch, idx) => ({ ch, x: leftPad + idx * digitW + digitW / 2 }));
+        const n2Centers = n2Str.split('').map((ch, idx) => ({ ch, x: n2StartX + idx * digitW + digitW / 2 }));
+        const n1TextHTML = n1Centers.map(d => `<text x="${d.x}" y="${textY}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${fontSize}" font-weight="700" fill="#1e293b">${d.ch}</text>`).join('');
+        const n2TextHTML = n2Centers.map(d => `<text x="${d.x}" y="${textY}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${fontSize}" font-weight="700" fill="#1e293b">${d.ch}</text>`).join('');
+
+        let arcsHTML = '';
+        if (isSolved) {
+          let topArcIdx = 0, bottomArcIdx = 0;
+          arcsHTML = steps.map(st => {
+            const srcX = n2Centers[st.mDigitIdx].x;
+            const dstX = n1Centers[st.pDigitIdx].x;
+            const midX = (srcX + dstX) / 2;
+            if (st.isTop) {
+              const k = topArcIdx++;
+              const startY = textY - (hasThirdDigit ? 28 : 31);
+              const extraGap = (st.mPos >= 2) ? thirdExtra : 0;
+              const apexY = startY - (20 + k * stepGapTop + extraGap);
+              const ctrlY = apexY * 2 - startY;
+              const labelY = apexY - 4;
+              return `<g><path d="M ${srcX} ${startY} Q ${midX} ${ctrlY} ${dstX} ${startY}" fill="none" stroke="${st.color}" stroke-width="2.6" stroke-linecap="round"/><path d="M ${dstX - 4.5} ${startY - 6} L ${dstX} ${startY + 1} L ${dstX + 5} ${startY - 5}" fill="none" stroke="${st.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="${midX - 24}" y="${labelY - 13}" width="48" height="16" rx="8" fill="#ffffff" opacity="0.95"/><text x="${midX}" y="${labelY}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${lblFontSize}" font-weight="700" fill="${st.color}">${fmtNum(st.prod)}</text></g>`;
+            } else {
+              const k = bottomArcIdx++;
+              const startY = textY + 7;
+              const apexY = startY + (20 + k * stepGapBot);
+              const ctrlY = apexY * 2 - startY;
+              const labelY = apexY + 14;
+              return `<g><path d="M ${srcX} ${startY} Q ${midX} ${ctrlY} ${dstX} ${startY}" fill="none" stroke="${st.color}" stroke-width="2.6" stroke-linecap="round"/><path d="M ${dstX - 4.5} ${startY + 6} L ${dstX} ${startY - 1} L ${dstX + 5} ${startY + 5}" fill="none" stroke="${st.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="${midX - 24}" y="${labelY - 13}" width="48" height="16" rx="8" fill="#ffffff" opacity="0.95"/><text x="${midX}" y="${labelY}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${lblFontSize}" font-weight="700" fill="${st.color}">${fmtNum(st.prod)}</text></g>`;
+            }
+          }).join('');
+        }
+
+        const mouthTopY = Math.max(14, midY - Math.min(54, Math.max(38, topSpace * 0.65)));
+        const mouthBotY = Math.min(svgH - 14, midY + Math.min(54, Math.max(38, bottomSpace * 0.65)));
+        const sharkH = mouthBotY - mouthTopY;
+        const sharkScale = sharkH / 160;
+        const sharkY = midY - 80 * sharkScale;
+        const sharkX = mouthX - 2;
+        const mouthTipX = sharkX + 148 * sharkScale;
+        const svgW = mouthTipX + rightPad;
+
+        const mouthHTML = `<g transform="translate(${sharkX.toFixed(1)}, ${sharkY.toFixed(1)}) scale(${sharkScale.toFixed(3)})"><path d="M 10 14 Q 82 28 148 80 Q 82 132 10 146" fill="none" stroke="${mouthColor}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>${showTeeth ? `<circle cx="72" cy="54" r="15" fill="#ffffff" stroke="${mouthColor}" stroke-width="5.5"/><circle cx="72" cy="54" r="6" fill="${mouthColor}"/><path d="M 28 70 Q 52 102 106 94" fill="none" stroke="${mouthColor}" stroke-width="5.5" stroke-linecap="round"/><path d="M 38 80 L 32 99 L 47 87" fill="none" stroke="${mouthColor}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M 54 90 L 49 110 L 64 95" fill="none" stroke="${mouthColor}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M 71 95 L 67 114 L 81 97" fill="none" stroke="${mouthColor}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M 88 96 L 85 113 L 97 96" fill="none" stroke="${mouthColor}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>` : ''}</g>`;
+
+        const isCompact = cols === 3;
+        const boxRes = isSolved
+          ? `<span class="inline-flex items-center justify-center ${isCompact ? 'min-w-[3.2rem] h-8 px-2 text-base' : 'min-w-[3.8rem] h-11 px-2.5 text-xl'} rounded-xl border-[3px] border-slate-900 bg-amber-50 font-kids font-bold shrink-0">${wsFmtNum(op.total, isBW)}</span>`
+          : `<span class="inline-block ${isCompact ? 'min-w-[3.4rem] h-8' : 'min-w-[4rem] h-11'} rounded-xl border-[3px] border-slate-900 bg-white shrink-0"></span>`;
+
+        return `
+          <div class="border ${borderCls} rounded-xl ${isCompact ? 'p-2 flex-col gap-1.5 min-h-[135px]' : 'p-2.5 flex-row gap-2 min-h-[145px]'} flex items-center justify-center overflow-hidden">
+            <svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" class="${isCompact ? 'w-full max-w-full' : 'max-w-[78%]'} h-auto overflow-visible shrink">
+              ${arcsHTML}${n1TextHTML}
+              <text x="${signX}" y="${textY - 2}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${Math.round(fontSize * 0.78)}" font-weight="700" fill="#475569">×</text>
+              ${n2TextHTML}${mouthHTML}
+            </svg>
+            ${boxRes}
+          </div>`;
+      } else {
+        const d1Str = String(op.n1);
+        const d2Str = String(op.n2);
+        const totalStr = String(op.total);
+        const totalCols = totalStr.length;
+        const isMulti = d2Str.length > 1;
+        const padLeft = (str) => Array.from({ length: totalCols }, (_, idx) => {
+          const pos = idx - (totalCols - str.length);
+          return pos >= 0 ? str[pos] : '';
+        });
+        // Calcular les portades (carries) per a la fila superior quan està resolt
+        let carryRowHTML = '';
+        if (isSolved && !isMulti) {
+          const d1ArrRev = d1Str.split('').reverse().map(Number);
+          const m = parseInt(d2Str, 10);
+          const carriesByPlace = {};
+          let carry = 0;
+          for (let i = 0; i < d1ArrRev.length; i++) {
+            const prod = d1ArrRev[i] * m + carry;
+            const nextCarry = Math.floor(prod / 10);
+            if (nextCarry > 0 && i < d1ArrRev.length - 1) {
+              carriesByPlace[i + 1] = nextCarry;
+            }
+            carry = nextCarry;
+          }
+          if (Object.keys(carriesByPlace).length > 0) {
+            const carryCells = Array.from({ length: totalCols }, (_, idx) => {
+              const place = totalCols - 1 - idx;
+              const cVal = carriesByPlace[place];
+              if (!cVal) return `<div class="w-7 h-5"></div>`;
+              const badgeCls = isBW
+                ? 'border border-slate-700 text-slate-800 bg-slate-100'
+                : 'border border-amber-500 text-amber-900 bg-amber-100';
+              return `<div class="w-7 h-5 flex items-center justify-center"><span class="inline-flex items-center justify-center min-w-[1.2rem] h-4 px-0.5 rounded-full text-[10px] font-bold leading-none ${badgeCls}">+${cVal}</span></div>`;
+            }).join('');
+            carryRowHTML = `<div></div>${carryCells}`;
+          }
+        }
+        const row1 = padLeft(d1Str).map((ch, idx) => {
+          const place = totalCols - 1 - idx;
+          const colorCls = (!isBW && ch) ? ({ 0: 'text-u', 1: 'text-d', 2: 'text-c', 3: 'text-um', 4: 'text-um' }[place] || '') : '';
+          return `<div class="text-center w-7 ${colorCls}">${ch}</div>`;
+        }).join('');
+        const row2 = padLeft(d2Str).map((ch, idx) => {
+          const place = totalCols - 1 - idx;
+          const colorCls = (!isBW && ch) ? ({ 0: 'text-u', 1: 'text-d', 2: 'text-c', 3: 'text-um', 4: 'text-um' }[place] || '') : '';
+          return `<div class="text-center w-7 ${colorCls}">${ch}</div>`;
+        }).join('');
+        const partialRowsHTML = isMulti
+          ? (isSolved
+              ? Array.from({ length: d2Str.length }, (_, rIdx) => {
+                  const multDigit = parseInt(d2Str[d2Str.length - 1 - rIdx], 10);
+                  const partVal = op.n1 * multDigit;
+                  const partStr = String(partVal) + '·'.repeat(rIdx);
+                  const cells = padLeft(partStr).map((ch) => {
+                    const isDot = ch === '·';
+                    const val = isDot ? '<span class="text-slate-300">·</span>' : ch;
+                    const boxCls = showBoxes ? 'border border-slate-300 rounded' : '';
+                    return `<div class="w-7 h-7 flex items-center justify-center ${boxCls}">${val}</div>`;
+                  }).join('');
+                  const plusSign = rIdx === d2Str.length - 1 ? `<div class="text-slate-400 text-lg text-center pr-1">+</div>` : `<div></div>`;
+                  return `${plusSign}${cells}`;
+                }).join('') + `<div style="grid-column: span ${totalCols + 1};" class="border-b-[3px] border-slate-700 rounded-full my-1"></div>`
+              : Array.from({ length: d2Str.length }, () => `<div></div>` + `<div class="w-7 h-7"></div>`.repeat(totalCols)).join('')
+            )
+          : '';
+        const finalRow = padLeft(totalStr).map((ch, idx) => {
+          const place = totalCols - 1 - idx;
+          const colorCls = (!isBW && isSolved && ch) ? ({ 0: 'text-u', 1: 'text-d', 2: 'text-c', 3: 'text-um', 4: 'text-um' }[place] || '') : '';
+          const boxCls = (isSolved && showBoxes) ? `rounded-lg ${totalBoxCls}` : '';
+          return `<div class="w-7 h-8 flex items-center justify-center ${boxCls} ${colorCls}">${isSolved ? ch : ''}</div>`;
+        }).join('');
+
+        return `
+          <div class="border ${borderCls} rounded-xl p-3.5 flex items-center justify-center min-h-[145px]">
+            <div class="inline-grid items-center font-kids text-2xl font-bold gap-y-0.5" style="grid-template-columns: auto repeat(${totalCols}, 1.75rem);">
+              ${carryRowHTML}<div></div>${row1}
+              <div class="text-slate-500 text-xl text-center pr-1">×</div>${row2}
+              <div style="grid-column: span ${totalCols + 1};" class="border-b-[3px] border-slate-700 rounded-full my-1"></div>
+              ${partialRowsHTML}
+              <div></div>${finalRow}
+            </div>
+          </div>`;
+      }
+    }
+
+    function renderWorksheetFromCurrentOps() {
+      const area = document.getElementById('worksheetPreviewArea');
+      if (!area) return;
+      if (_wsCurrentOps.length === 0) {
+        area.innerHTML = `<div class="w-full max-w-md mx-auto my-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-8 flex flex-col items-center justify-center text-center text-slate-500">
+          <div class="text-5xl mb-3">📝</div>
+          <h3 class="font-kids text-xl font-bold text-slate-700 mb-1">Cap operació seleccionada</h3>
+          <p class="text-sm">Tria quantes operacions vols (o marca <strong>Ex.</strong>) de cada model (<strong>M1, M2, M3 o M4</strong>) a la barra superior.</p>
+        </div>`;
+        return;
+      }
+
+      const title = (document.getElementById('wsTitle').value || 'Fitxa de multiplicacions').trim();
+      const perPage = parseInt(document.getElementById('wsPerPage').value, 10) || 8;
+      const cols = parseInt(document.getElementById('wsCols').value, 10) || 2;
+      const isBW = document.getElementById('wsBW').checked;
+      const includeSolutions = document.getElementById('wsIncludeSolutions').checked;
+
+      const modelOptsMap = {
+        grid:   { showBoxes: document.getElementById('wsM1Boxes').checked, showEx: document.getElementById('wsM1Ex').checked },
+        trad:   { showBoxes: document.getElementById('wsM2Boxes').checked, showEx: document.getElementById('wsM2Ex').checked },
+        decomp: { showBoxes: document.getElementById('wsM3Boxes').checked, showEx: document.getElementById('wsM3Ex').checked },
+        tauro:  { showBoxes: document.getElementById('wsM4Boxes').checked, showEx: document.getElementById('wsM4Ex').checked }
+      };
+
+      const colsClass = cols === 1 ? 'grid-cols-1' : (cols === 3 ? 'grid-cols-3' : 'grid-cols-2');
+      let pagesHTML = '';
+      for (let start = 0; start < _wsCurrentOps.length; start += perPage) {
+        const slice = _wsCurrentOps.slice(start, start + perPage);
+        const cardsHTML = slice.map((op, i) => renderWorksheetCard(op, start + i, isBW, modelOptsMap[op.model], false, cols)).join('');
+        pagesHTML += `
+          <div class="a4-preview-slot"><div class="a4-page">
+            <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-4">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Institut Escola Feixes · Matemàtiques</div>
+                <h1 class="font-kids text-2xl font-bold text-slate-900">${title}</h1>
+              </div>
+              <div class="text-xs font-semibold text-slate-700 text-left space-y-2 min-w-[200px]">
+                <div>Nom:</div>
+                <div>Data:</div>
+              </div>
+            </div>
+            <div class="grid ${colsClass} gap-3 flex-1 min-h-0">${cardsHTML}</div>
+          </div></div>
+        `;
+      }
+
+      let solutionsPage = '';
+      if (includeSolutions) {
+        for (let start = 0; start < _wsCurrentOps.length; start += perPage) {
+          const slice = _wsCurrentOps.slice(start, start + perPage);
+          const solvedCardsHTML = slice
+            .map((op, i) => renderWorksheetCard(op, start + i, isBW, modelOptsMap[op.model], true, cols))
+            .join('');
+          solutionsPage += `
+            <div class="a4-preview-slot"><div class="a4-page">
+              <div class="flex items-center justify-between border-b-2 border-slate-900 pb-2 mb-4">
+                <div>
+                  <div class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Institut Escola Feixes · Full de correcció</div>
+                  <h1 class="font-kids text-2xl font-bold text-slate-900">Solucions: ${title}</h1>
+                </div>
+                <div class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                  Autocorrecció
+                </div>
+              </div>
+              <div class="grid ${colsClass} gap-3 flex-1 min-h-0">${solvedCardsHTML}</div>
+            </div></div>`;
+        }
+      }
+
+      area.innerHTML = pagesHTML + solutionsPage;
+    }
+
+    function toggleCustomModal() {
+      const form = document.getElementById('customForm'); form.classList.toggle('hidden');
+      document.getElementById('inputNum1').value = state.num1;
+      document.getElementById('inputNum2').value = state.num2;
+      document.getElementById('customError').classList.add('hidden');
+    }
+
+    function applyCustomNumbers() {
+      const v1 = parseInt(document.getElementById('inputNum1').value, 10);
+      const v2 = parseInt(document.getElementById('inputNum2').value, 10);
+      const err = document.getElementById('customError');
+      if (isNaN(v1) || isNaN(v2) || v1 < 1 || v2 < 1 || v1 > 9999 || v2 > 999) {
+        err.textContent = "Introdueix un primer nombre entre 1 i 9.999 i un segon nombre entre 1 i 999.";
+        err.classList.remove('hidden'); return;
+      }
+      err.classList.add('hidden');
+      state.num1 = v1; state.num2 = v2; state.currentStep = 0;
+      if (v2 >= 10 && state.model === 3) { state.model = 1; updateModelButtonsUI(); }
+      document.getElementById('customForm').classList.add('hidden');
+      render();
+    }
+
+    function toggleCompareDetails() { state.showCompareDetails = !state.showCompareDetails; render(); }
+    function toggleSharkTeeth() { state.showSharkTeeth = !state.showSharkTeeth; render(); }
+
+    function syncSharkTeethButton() {
+      const wrap = document.getElementById('sharkTeethBtnWrapper');
+      const btn = document.getElementById('btnSharkTeeth');
+      const lbl = document.getElementById('btnSharkTeethLabel');
+      if (!wrap || !btn || !lbl) return;
+      if (state.model === 4) {
+        wrap.classList.remove('hidden');
+        if (state.showSharkTeeth) {
+          btn.className = 'px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-sky-600 text-white border-2 border-sky-700 hover:bg-sky-700 shadow-sm transition cursor-pointer flex items-center gap-1.5';
+          lbl.textContent = 'Dents: ON';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-sky-100 text-sky-900 border-2 border-sky-400 hover:bg-sky-200 shadow-sm transition cursor-pointer flex items-center gap-1.5';
+          lbl.textContent = 'Dents: OFF';
+        }
+      } else wrap.classList.add('hidden');
+    }
+
+    function syncCompareDetailsButton() {
+      const wrap = document.getElementById('cmpDetailsBtnWrapper');
+      const btn = document.getElementById('btnCmpDetails');
+      const lbl = document.getElementById('btnCmpDetailsLabel');
+      if (!wrap || !btn || !lbl) return;
+      if (state.model === 5) {
+        wrap.classList.remove('hidden');
+        if (state.showCompareDetails) {
+          btn.className = 'px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-amber-600 text-white border-2 border-amber-700 hover:bg-amber-700 shadow-sm transition cursor-pointer flex items-center gap-1.5';
+          lbl.textContent = 'Més explicacions: ON';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl font-kids font-bold text-xs sm:text-sm bg-amber-100 text-amber-900 border-2 border-amber-400 hover:bg-amber-200 shadow-sm transition cursor-pointer flex items-center gap-1.5';
+          lbl.textContent = 'Més explicacions';
+        }
+      } else wrap.classList.add('hidden');
+    }
+
+    function nextStep() { if (state.currentStep < state.maxSteps) { state.currentStep++; render(); } }
+    function prevStep() { if (state.currentStep > 0) { state.currentStep--; render(); } }
+    function resetSteps() { state.currentStep = 0; render(); }
+    function showAllSteps() { state.currentStep = state.maxSteps; render(); }
+
+    function formatColoredNumber(num) {
+      const str = String(Math.abs(Math.trunc(Number(num) || 0)));
+      const len = str.length;
+      if (len === 1) return `<span class="text-u inline-block">${str[0]}</span>`;
+      if (len === 2) return `<span class="text-d inline-block">${str[0]}</span><span class="text-u inline-block">${str[1]}</span>`;
+      if (len === 3) return `<span class="text-c inline-block">${str[0]}</span><span class="text-d inline-block">${str[1]}</span><span class="text-u inline-block">${str[2]}</span>`;
+      const milers = str.slice(0, len - 3);
+      const rest = str.slice(len - 3);
+      return `<span class="text-um inline-block">${milers}</span><span class="text-slate-400">.</span><span class="text-c inline-block">${rest[0]}</span><span class="text-d inline-block">${rest[1]}</span><span class="text-u inline-block">${rest[2]}</span>`;
+    }
+    function fmtNum(num) { return num >= 1000 ? num.toLocaleString('ca-ES') : String(num); }
+
+    function decomposeNumberParts(num) {
+      const parts = [];
+      if (num >= 1000) parts.push({ key: 'um', val: Math.floor(num / 1000) * 1000 });
+      if (num >= 100) { const val = Math.floor((num % 1000) / 100) * 100; if (val > 0) parts.push({ key: 'c', val }); }
+      if (num >= 10) { const val = Math.floor((num % 100) / 10) * 10; if (val > 0) parts.push({ key: 'd', val }); }
+      const u = num % 10; if (u > 0 || parts.length === 0) parts.push({ key: 'u', val: u });
+      return parts;
+    }
+
+    function getGridData() {
+      const n1 = state.num1, n2 = state.num2, total = n1 * n2;
+      const cols = decomposeNumberParts(n1), rows = decomposeNumberParts(n2);
+      const grid = rows.map(r => cols.map(c => ({ rowVal: r.val, colVal: c.val, rowKey: r.key, colKey: c.key, val: r.val * c.val })));
+      const flatCells = [];
+      for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+        for (let cIdx = 0; cIdx < cols.length; cIdx++) flatCells.push({ rIdx, cIdx, ...grid[rIdx][cIdx] });
+      }
+      const colSums = cols.map((c, cIdx) => {
+        let sum = 0; for (let rIdx = 0; rIdx < rows.length; rIdx++) sum += grid[rIdx][cIdx].val;
+        return sum;
+      });
+      const rowSums = rows.map((r, rIdx) => {
+        let sum = 0; for (let cIdx = 0; cIdx < cols.length; cIdx++) sum += grid[rIdx][cIdx].val;
+        return sum;
+      });
+      return { n1, n2, total, cols, rows, grid, flatCells, colSums, rowSums, hasMultipleRows: rows.length > 1, maxSteps: 2 + flatCells.length + cols.length + 2 };
+    }
+
+    function getTradData() {
+      const n1 = state.num1, n2 = state.num2, total = n1 * n2;
+      const d1Arr = String(n1).split('').reverse().map(Number);
+      const d2Arr = String(n2).split('').reverse().map(Number);
+      const totalCols = String(total).length;
+      const colNames = ['unitats', 'desenes', 'centenes', 'unitats de miler', 'desenes de miler'];
+      const steps = [];
+      const rowDigits = d2Arr.map(() => []);
+      for (let r = 0; r < d2Arr.length; r++) {
+        const m = d2Arr[r];
+        let carry = 0;
+        const phase = `mult${r}`;
+        for (let i = 0; i < d1Arr.length; i++) {
+          const prod = d1Arr[i] * m + carry;
+          const digit = prod % 10;
+          const nextCarry = Math.floor(prod / 10);
+          const isLastTopDigit = (i === d1Arr.length - 1);
+          const targetCol = i + r;
+          if (isLastTopDigit && nextCarry > 0) {
+            rowDigits[r].push({ col: targetCol, val: digit }, { col: targetCol + 1, val: nextCarry });
+            steps.push({ phase, colIdx: i, colName: colNames[i] || 'xifres', mDigit: m, mRowIdx: r, topDigit: d1Arr[i], carryIn: carry, prod, writeDigits: [{ col: targetCol, val: digit }, { col: targetCol + 1, val: nextCarry }], carryOut: 0, carryTargetCol: null });
+          } else {
+            rowDigits[r].push({ col: targetCol, val: digit });
+            steps.push({ phase, colIdx: i, colName: colNames[i] || 'xifres', mDigit: m, mRowIdx: r, topDigit: d1Arr[i], carryIn: carry, prod, writeDigits: [{ col: targetCol, val: digit }], carryOut: nextCarry, carryTargetCol: nextCarry > 0 ? i + 1 : null });
+          }
+          carry = nextCarry;
+        }
+      }
+      if (d2Arr.length > 1) {
+        steps.push({ phase: 'prepare_sum' });
+        const finalDigitsSum = String(total).split('').reverse().map(Number);
+        let sumCarry = 0;
+        for (let c = 0; c < totalCols; c++) {
+          const vals = [];
+          for (let r = 0; r < d2Arr.length; r++) {
+            const match = rowDigits[r].find(d => d.col === c);
+            if (match) vals.push(match.val);
+          }
+          const colTotal = vals.reduce((a, b) => a + b, 0) + sumCarry;
+          const digit = finalDigitsSum[c];
+          const nextCarry = (c === totalCols - 1) ? 0 : Math.floor(colTotal / 10);
+          steps.push({ phase: 'sum_col', colIdx: c, colName: colNames[c] || 'xifres', vals, carryIn: sumCarry, colTotal, digit, carryOut: nextCarry, carryTargetCol: nextCarry > 0 ? c + 1 : null, total });
+          sumCarry = nextCarry;
+        }
+      }
+      return { n1, n2, total, d1Arr, d2Arr, totalCols, steps, rowDigits, isMultiDigitMult: d2Arr.length > 1, isTwoDigitMult: d2Arr.length > 1 };
+    }
+
+    function getDecompData() {
+      const n1 = state.num1, n2 = state.num2, total = n1 * n2;
+      const parts = decomposeNumberParts(n1), isSingleDigit = (n1 < 10);
+      const productsRightToLeft = [...parts].reverse().map((p, revIdx) => ({ origIdx: parts.length - 1 - revIdx, key: p.key, partVal: p.val, prodVal: p.val * n2 }));
+      return { n1, n2, total, parts, productsRightToLeft, isSingleDigit, maxSteps: isSingleDigit ? 1 : (3 + productsRightToLeft.length) };
+    }
+
+    function getCompareTimeline(g, t) {
+      const tl = [];
+      const add = (m1Step, m2Step, activeCell, activeColSum, title, desc, bridgeHtml = '', revealedCells = null) => {
+        tl.push({ m1Step, m2Step, activeCell, activeColSum, title, desc, bridgeHtml, revealedCells });
+      };
+      add(0, 0, null, null,
+        `Comparació: Model 1 (Graella) vs Model 2 (Tradicional)`,
+        `Prem <strong>"Pas següent"</strong> per anar fent cada pas en correspondència entre la graella i el format tradicional.`);
+      add(2, 0, null, null,
+        `Pas 1: Descomponem els nombres a la graella (Model 1)`,
+        `Preparem la graella amb <strong>${g.cols.map(c => fmtNum(c.val)).join(' + ')}</strong> a dalt i <strong>${g.rows.map(r => fmtNum(r.val)).join(' + ')}</strong> a l'esquerra.`,
+        `<div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full mb-1.5">Preparem</div>
+         <div class="text-xs text-slate-700 font-semibold text-center leading-snug">El Model 2 espera<br>mentre preparem la graella</div>`);
+
+      const revealedSet = new Set();
+      const multSteps = t.steps.filter(st => st.phase && st.phase.startsWith('mult'));
+      multSteps.forEach((st, idx) => {
+        const m2Step = idx + 1;
+        const rIdx = (g.rows.length - 1) - st.mRowIdx;
+        const cIdx = (g.cols.length - 1) - st.colIdx;
+        const validRC = (rIdx >= 0 && rIdx < g.rows.length && cIdx >= 0 && cIdx < g.cols.length);
+        if (validRC) revealedSet.add(`${rIdx}-${cIdx}`);
+        const cell = validRC ? g.grid[rIdx][cIdx] : null;
+        const carryInTxt = st.carryIn > 0 ? ` + ${st.carryIn}` : '';
+        const carryOutTxt = st.carryOut > 0 ? `<div class="mt-1 text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 rounded-lg px-2 py-0.5">Ens emportem +${st.carryOut}</div>` : '';
+        const bridge = cell ? `
+          <div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full mb-2">El mateix càlcul</div>
+          <div class="flex items-stretch justify-center gap-2 w-full">
+            <div class="flex-1 bg-white border border-slate-200 rounded-xl p-2 flex flex-col items-center justify-center min-w-[92px]">
+              <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Model 1 · Graella</span>
+              <div class="font-kids text-sm font-bold text-slate-800 whitespace-nowrap">${fmtNum(cell.rowVal)} × ${fmtNum(cell.colVal)}</div>
+              <div class="font-kids text-lg font-bold text-amber-700 leading-tight">= ${fmtNum(cell.val)}</div>
+            </div>
+            <div class="flex items-center justify-center font-kids text-2xl font-bold text-amber-600">=</div>
+            <div class="flex-1 bg-white border border-slate-200 rounded-xl p-2 flex flex-col items-center justify-center min-w-[92px]">
+              <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Model 2 · Tradicional</span>
+              <div class="font-kids text-sm font-bold text-slate-800 whitespace-nowrap">${st.mDigit} × ${st.topDigit}${carryInTxt}</div>
+              <div class="font-kids text-lg font-bold text-amber-700 leading-tight">= ${st.prod}</div>
+            </div>
+          </div>
+          ${carryOutTxt}
+        ` : '';
+        add(2, m2Step, validRC ? { rIdx, cIdx } : null, null,
+          `Pas ${tl.length}: Multipliquem ${st.mDigit} × ${st.topDigit}${st.phase === 'mult1' ? ' (desenes)' : ''}`,
+          `A la graella és <strong>${cell ? `${fmtNum(cell.rowVal)} × ${fmtNum(cell.colVal)} = ${fmtNum(cell.val)}` : ''}</strong>. Al tradicional fem <strong>${st.mDigit} × ${st.topDigit}${carryInTxt} = ${st.prod}</strong>.`,
+          bridge,
+          new Set(revealedSet));
+      });
+
+      const endCellsStep = 2 + g.flatCells.length;
+      const endColSumsStep = endCellsStep + g.cols.length;
+      if (t.isTwoDigitMult) {
+        const prepIdx = t.steps.findIndex(st => st.phase === 'prepare_sum');
+        add(endColSumsStep, prepIdx >= 0 ? prepIdx + 1 : t.steps.length - 1, null, null,
+          `Pas ${tl.length}: Preparem la suma dels productes parcials`,
+          `A la graella sumem les columnes i al tradicional tracem la ratlla i posem el signe <strong>+</strong>.`,
+          `<div class="text-[10px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full mb-1">Sumem</div>
+           <div class="font-kids text-sm font-bold text-slate-800">${g.colSums.map(v => fmtNum(v)).join(' + ')}</div>`);
+      }
+      add(g.maxSteps, t.steps.length, null, null,
+        `Pas ${tl.length}: Resultat final (${fmtNum(g.total)})`,
+        `Tots dos models donen exactament el mateix resultat: <strong>${fmtNum(g.n1)} × ${fmtNum(g.n2)} = ${fmtNum(g.total)}</strong>!`,
+        `<div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full mb-1">Mateix resultat!</div>
+         <div class="font-kids text-2xl font-bold text-emerald-700">✓ ${fmtNum(g.total)}</div>`);
+      return tl;
+    }
+
+    function updatePedagogicalBanner() {
+      const badge = document.getElementById('stepBadge'), title = document.getElementById('stepTitle'), desc = document.getElementById('stepDescription');
+      const maxVal = state.num1 * state.num2;
+      const toggleLegend = (id, show) => { const el = document.getElementById(id); if (!el) return; if (show) { el.classList.remove('hidden'); el.classList.add('flex'); } else { el.classList.add('hidden'); el.classList.remove('flex'); } };
+      toggleLegend('legendUM', maxVal >= 1000 || state.num1 >= 1000);
+      toggleLegend('legendC', maxVal >= 100 || state.num1 >= 100);
+      toggleLegend('legendD', maxVal >= 10 || state.num1 >= 10 || state.num2 >= 10);
+
+      if (state.model === 1) {
+        const g = getGridData(); state.maxSteps = g.maxSteps; if (state.currentStep > state.maxSteps) state.currentStep = state.maxSteps;
+        badge.textContent = `${state.currentStep}/${state.maxSteps}`;
+        const numCells = g.flatCells.length, stepEndCells = 2 + numCells, stepEndColSums = stepEndCells + g.cols.length;
+        if (state.currentStep === 0) { title.textContent = `Model 1 · Graella: ${fmtNum(g.n1)} × ${fmtNum(g.n2)}`; desc.innerHTML = `Prepararem la graella pas a pas per multiplicar cada part.`; }
+        else if (state.currentStep === 1) { title.textContent = `Pas 1: Descomponem el ${fmtNum(g.n1)} a dalt`; desc.innerHTML = `Escrivim <strong>${g.cols.map(c => fmtNum(c.val)).join(' + ')}</strong> a la fila superior.`; }
+        else if (state.currentStep === 2) { title.textContent = `Pas 2: Descomponem el ${fmtNum(g.n2)} a l'esquerra`; desc.innerHTML = `Escrivim <strong>${g.rows.map(r => fmtNum(r.val)).join(' + ')}</strong> a la columna de l'esquerra.`; }
+        else if (state.currentStep <= stepEndCells) { const cell = g.flatCells[state.currentStep - 3]; title.textContent = `Pas ${state.currentStep}: Multipliquem ${fmtNum(cell.rowVal)} × ${fmtNum(cell.colVal)}`; desc.innerHTML = `Dins la casella escrivim <strong>${fmtNum(cell.rowVal)} × ${fmtNum(cell.colVal)} = ${fmtNum(cell.val)}</strong>.`; }
+        else if (state.currentStep <= stepEndColSums) {
+          const colIdx = state.currentStep - stepEndCells - 1;
+          if (g.hasMultipleRows) { const terms = g.rows.map((r, rIdx) => fmtNum(g.grid[rIdx][colIdx].val)).join(' + '); title.textContent = `Pas ${state.currentStep}: Sumem la columna ${colIdx + 1} en vertical`; desc.innerHTML = `Sumem la columna destacada: <strong>${terms} = ${fmtNum(g.colSums[colIdx])}</strong>.`; }
+          else { title.textContent = `Pas ${state.currentStep}: Baixem el ${fmtNum(g.colSums[colIdx])}`; desc.innerHTML = `Preparem la suma a sota la graella amb el <strong>${fmtNum(g.colSums[colIdx])}</strong>.`; }
+        } else if (state.currentStep === g.maxSteps - 1) { title.textContent = `Pas ${state.currentStep}: Sumem i obtenim ${fmtNum(g.total)}`; desc.innerHTML = `Sumem en horitzontal a la dreta: <strong>${g.colSums.map(s => fmtNum(s)).join(' + ')} = ${fmtNum(g.total)}</strong>.`; }
+        else { title.textContent = `Pas ${state.maxSteps}: Escrivim el resultat final (${fmtNum(g.total)})`; desc.innerHTML = `Traslladem el <strong>${fmtNum(g.total)}</strong> a sota de la multiplicació inicial de l'esquerra!`; }
+      } else if (state.model === 2) {
+        const t = getTradData(); state.maxSteps = t.steps.length; if (state.currentStep > state.maxSteps) state.currentStep = state.maxSteps;
+        badge.textContent = `${state.currentStep}/${state.maxSteps}`;
+        if (t.n1 < 10 && t.n2 < 10) {
+          if (state.currentStep === 0) { title.textContent = `Mirem la multiplicació: ${t.n1} × ${t.n2}`; desc.innerHTML = `Com que tots dos nombres tenen 1 xifra, resoldrem la taula directament.`; }
+          else { title.textContent = `Resultat directe: ${t.n1} × ${t.n2} = ${t.total}`; desc.innerHTML = `Multipliquem directament: <strong>${t.n1} × ${t.n2} = ${t.total}</strong>.`; }
+        } else if (state.currentStep === 0) { title.textContent = `Model 2 · Tradicional: ${fmtNum(t.n1)} × ${fmtNum(t.n2)}`; desc.innerHTML = `Comencem sempre per la dreta, multiplicant les <strong>unitats</strong>.`; }
+        else {
+          const st = t.steps[state.currentStep - 1];
+          if (st.phase === 'prepare_sum') { title.textContent = `Pas ${state.currentStep}: Preparem la suma`; desc.innerHTML = `Posem el signe <strong>+</strong> i tracem la ratlla per sumar els productes parcials pas a pas.`; }
+          else if (st.phase === 'sum_col') {
+            const sumExpr = st.vals.length > 0 ? st.vals.join(' + ') : '0';
+            const carryInTxt = st.carryIn > 0 ? ` + <span class="text-amber-700 font-bold">${st.carryIn}</span> (que ens emportàvem)` : '';
+            title.textContent = `Pas ${state.currentStep}: Sumem les ${st.colName}`;
+            let txt = `Columna de les ${st.colName}: <strong>${sumExpr}</strong>${carryInTxt} = <strong>${st.colTotal}</strong>. `;
+            if (st.carryOut > 0) txt += `Escrivim el <strong>${st.digit}</strong> i <span class="text-amber-700 font-bold">ens emportem ${st.carryOut}</span>!`;
+            else if (state.currentStep === state.maxSteps) txt += `Escrivim el <strong>${st.digit}</strong> i acabem: <strong>${fmtNum(t.total)}</strong>!`;
+            else txt += `Escrivim el <strong>${st.digit}</strong> a sota.`;
+            desc.innerHTML = txt;
+          } else {
+            const phaseLabel = st.phase === 'mult1' ? ` (desenes: × ${st.mDigit})` : ` (× ${st.mDigit})`;
+            title.textContent = `Pas ${state.currentStep}: Multipliquem ${st.mDigit} × ${st.topDigit}${phaseLabel}`;
+            const carryInTxt = st.carryIn > 0 ? ` + <span class="text-amber-700 font-bold">${st.carryIn}</span> (que ens emportàvem)` : '';
+            let explanation = `Fem <strong>${st.mDigit} × ${st.topDigit}</strong>${carryInTxt} = <strong>${st.prod}</strong>. `;
+            if (st.carryOut > 0) explanation += `Escrivim el <strong>${st.writeDigits[0].val}</strong> i <span class="text-amber-700 font-bold">ens emportem ${st.carryOut}</span> a dalt!`;
+            else if (state.currentStep === state.maxSteps) explanation += `Escrivim el resultat i acabem: <strong>${fmtNum(t.total)}</strong>!`;
+            else explanation += `Escrivim el resultat a sota.`;
+            desc.innerHTML = explanation;
+          }
+        }
+      } else if (state.model === 3) {
+        const m3 = getDecompData(); state.maxSteps = m3.maxSteps; if (state.currentStep > state.maxSteps) state.currentStep = state.maxSteps;
+        badge.textContent = `${state.currentStep}/${state.maxSteps}`;
+        if (m3.isSingleDigit) {
+          if (state.currentStep === 0) { title.textContent = `Mirem la multiplicació: ${m3.n1} × ${m3.n2}`; desc.innerHTML = `Com que tots dos nombres tenen 1 xifra, resoldrem la taula directament.`; }
+          else { title.textContent = `Resultat directe: ${m3.n1} × ${m3.n2} = ${m3.total}`; desc.innerHTML = `Multipliquem directament: <strong>${m3.n1} × ${m3.n2} = ${m3.total}</strong>.`; }
+        } else if (state.currentStep === 0) { title.textContent = `Model 3 · Descomposició (1 xifra): ${fmtNum(m3.n1)} × ${m3.n2}`; desc.innerHTML = `Prem <strong>"Pas següent ➡️"</strong> per descompondre el <strong>${fmtNum(m3.n1)}</strong>.`; }
+        else if (state.currentStep === 1) { const decompText = m3.parts.map(p => `<strong>${fmtNum(p.val)} × ${m3.n2}</strong>`).join(' i '); title.textContent = `Pas 1: Descomponem el ${fmtNum(m3.n1)} i repartim el × ${m3.n2}`; desc.innerHTML = `Separem el ${fmtNum(m3.n1)} per valor posicional: ${decompText}.`; }
+        else if (state.currentStep <= 1 + m3.productsRightToLeft.length) { const p = m3.productsRightToLeft[state.currentStep - 2]; title.textContent = `Pas ${state.currentStep}: Multipliquem ${fmtNum(p.partVal)} × ${m3.n2}`; desc.innerHTML = `Calculem aquesta part: <strong>${fmtNum(p.partVal)} × ${m3.n2} = ${fmtNum(p.prodVal)}</strong>.`; }
+        else if (state.currentStep === m3.maxSteps - 1) { title.textContent = `Pas ${state.currentStep}: Sumem els resultats (${fmtNum(m3.total)})`; desc.innerHTML = `Ajuntem totes les parts a la dreta: <strong>${m3.parts.map(p => fmtNum(p.val * m3.n2)).join(' + ')} = ${fmtNum(m3.total)}</strong>.`; }
+        else { title.textContent = `Pas ${state.maxSteps}: Escrivim el resultat final (${fmtNum(m3.total)})`; desc.innerHTML = `Traslladem el <strong>${fmtNum(m3.total)}</strong> a sota de la multiplicació inicial de l'esquerra!`; }
+      } else if (state.model === 4) {
+        const t4 = getTauroData(); state.maxSteps = t4.maxSteps; if (state.currentStep > state.maxSteps) state.currentStep = state.maxSteps;
+        badge.textContent = `${state.currentStep}/${state.maxSteps}`;
+        if (state.currentStep === 0) {
+          title.textContent = `Model 4 · Tauró (alternatiu): ${fmtNum(t4.n1)} × ${fmtNum(t4.n2)}`;
+          desc.innerHTML = `Prem <strong>"Pas següent ➡️"</strong> per multiplicar cada xifra de <strong>${fmtNum(t4.n2)}</strong> per cada xifra de <strong>${fmtNum(t4.n1)}</strong> amb els arcs.`;
+        } else if (state.currentStep <= t4.steps.length) {
+          const st = t4.steps[state.currentStep - 1];
+          const posLabel = st.isTop ? 'dalt' : 'baix';
+          title.textContent = `Pas ${state.currentStep}: ${fmtNum(st.mVal)} × ${fmtNum(st.pVal)}`;
+          desc.innerHTML = `Dibuixem l'arc de ${posLabel} des de <strong>${fmtNum(st.mVal)}</strong> fins a <strong>${fmtNum(st.pVal)}</strong>: <strong>${fmtNum(st.mVal)} × ${fmtNum(st.pVal)} = ${fmtNum(st.prod)}</strong>.`;
+        } else if (t4.hasMultipleGroups && state.currentStep === t4.steps.length + 1) {
+          title.textContent = `Pas ${state.currentStep}: Sumem cada grup`;
+          desc.innerHTML = `Ajuntem els productes parcials a la dreta del tauró: <strong>${t4.groupSums.map(v => fmtNum(v)).join(' + ')}</strong>.`;
+        } else {
+          title.textContent = `Pas ${state.maxSteps}: Resultat final (${fmtNum(t4.total)})`;
+          desc.innerHTML = `Obtenim el resultat final: <strong>${fmtNum(t4.total)}</strong>!`;
+        }
+      } else if (state.model === 5) {
+        const g = getGridData(), t = getTradData();
+        const tl = getCompareTimeline(g, t);
+        state.maxSteps = tl.length - 1;
+        if (state.currentStep > state.maxSteps) state.currentStep = state.maxSteps;
+        badge.textContent = `${state.currentStep}/${state.maxSteps}`;
+        const cur = tl[state.currentStep];
+        title.textContent = cur.title;
+        desc.innerHTML = cur.desc;
+      }
+
+      document.getElementById('btnPrev').disabled = (state.currentStep === 0);
+      document.getElementById('btnNext').disabled = (state.currentStep === state.maxSteps);
+    }
+
+    function render() {
+      syncCompareDetailsButton();
+      syncSharkTeethButton();
+      updatePedagogicalBanner();
+      if (state.model === 1) renderGridModel();
+      else if (state.model === 2) renderTradModel();
+      else if (state.model === 3) renderDecompModel();
+      else if (state.model === 4) renderTauroModel();
+      else renderCompareModel();
+    }
+
+    function renderGridModel(targetEl = null, customStep = null, highlightCell = null, revealAllCells = false, revealedCellSet = null, showRowSums = false) {
+      const container = targetEl || document.getElementById('model1Container');
+      const g = getGridData();
+      const s = customStep !== null ? customStep : state.currentStep;
+      const showTopHeaders = (s >= 1), showLeftHeaders = (s >= 2);
+      const revealedCells = revealAllCells ? g.flatCells.length : Math.max(0, Math.min(g.flatCells.length, s - 2));
+      const stepEndCells = 2 + g.flatCells.length;
+      const revealedColSums = Math.max(0, Math.min(g.cols.length, s - stepEndCells));
+      const activeColSumIdx = (s > stepEndCells && s <= stepEndCells + g.cols.length) ? (s - stepEndCells - 1) : -1;
+      const showHoriz = (revealedColSums > 0), showTotalRight = (s >= g.maxSteps - 1), showTotalLeft = (s >= g.maxSteps);
+
+      const headerColsHTML = g.cols.map((c, cIdx) => {
+        const hl = (cIdx === activeColSumIdx) ? 'bg-amber-200' : 'bg-lime-200/80';
+        return `<th class="min-w-[5.2rem] sm:min-w-[6.4rem] md:min-w-[7.2rem] px-2 sm:px-3 h-14 sm:h-16 md:h-18 border-2 border-slate-700 ${hl} text-center font-kids text-2xl sm:text-3xl md:text-4xl font-bold whitespace-nowrap transition-colors">${showTopHeaders ? `<span class="step-reveal inline-block whitespace-nowrap">${formatColoredNumber(c.val)}</span>` : ''}</th>`;
+      }).join('');
+
+      const bodyRowsHTML = g.rows.map((r, rIdx) => {
+        const dataCells = g.grid[rIdx].map((cell, cIdx) => {
+          const flatIdx = rIdx * g.cols.length + cIdx;
+          const isCellShown = revealedCellSet ? revealedCellSet.has(`${rIdx}-${cIdx}`) : (flatIdx < revealedCells);
+          const isFocused = highlightCell && highlightCell.rIdx === rIdx && highlightCell.cIdx === cIdx;
+          const isActiveCol = (cIdx === activeColSumIdx);
+          const bg = isFocused ? 'bg-amber-100 ring-4 ring-amber-400 relative z-10' : (isActiveCol ? 'bg-amber-50/90' : 'bg-white');
+          return `<td class="min-w-[5.2rem] sm:min-w-[6.4rem] md:min-w-[7.2rem] px-2 sm:px-3 h-14 sm:h-16 md:h-18 border-2 border-slate-700 ${bg} text-center font-kids text-2xl sm:text-3xl md:text-4xl font-bold whitespace-nowrap transition-all">${isCellShown ? `<span class="step-reveal inline-block whitespace-nowrap">${formatColoredNumber(cell.val)}</span>` : ''}</td>`;
+        }).join('');
+        const rowAllShown = g.cols.every((_, cIdx) => revealedCellSet ? revealedCellSet.has(`${rIdx}-${cIdx}`) : (rIdx * g.cols.length + cIdx < revealedCells));
+        const rowSumCell = showRowSums
+          ? `<td class="pl-2 sm:pl-3 h-14 sm:h-16 md:h-18 text-left font-kids text-xl sm:text-2xl md:text-3xl font-bold whitespace-nowrap align-middle">${rowAllShown ? `<span class="step-reveal inline-flex items-center gap-1.5"><span class="text-indigo-400">=</span><span class="px-2.5 py-0.5 rounded-xl bg-indigo-50 border-2 border-indigo-300 text-indigo-700">${fmtNum(g.rowSums[rIdx])}</span></span>` : ''}</td>`
+          : '';
+        return `<tr><th class="min-w-[4.2rem] sm:min-w-[5.2rem] px-2 h-14 sm:h-16 md:h-18 border-2 border-slate-700 bg-lime-200/80 text-center font-kids text-2xl sm:text-3xl md:text-4xl font-bold whitespace-nowrap">${showLeftHeaders ? `<span class="step-reveal inline-block">${formatColoredNumber(r.val)}</span>` : ''}</th>${dataCells}${rowSumCell}</tr>`;
+      }).join('');
+
+      const tfootCells = g.colSums.map((val, idx) => {
+        const isShown = idx < revealedColSums;
+        const plus = idx > 0 ? `<span class="absolute -left-2.5 sm:-left-3 inset-y-0 flex items-center text-slate-500 text-2xl sm:text-3xl pointer-events-none ${isShown ? 'step-reveal' : 'opacity-0'}">+</span>` : '';
+        return `<td class="relative min-w-[5.2rem] sm:min-w-[6.4rem] md:min-w-[7.2rem] px-2 sm:px-3 py-2.5 text-center font-kids text-2xl sm:text-3xl md:text-4xl font-bold whitespace-nowrap align-middle">${plus}<span class="${isShown ? 'step-reveal inline-block whitespace-nowrap' : 'opacity-0'} ${idx === activeColSumIdx ? 'px-2 py-0.5 rounded-xl bg-amber-100 border-2 border-amber-400' : ''}">${formatColoredNumber(val)}</span></td>`;
+      }).join('');
+
+      const tfootTotalCell = showTotalRight
+        ? `<td class="pl-2 sm:pl-3 py-2.5 text-left font-kids text-2xl sm:text-3xl md:text-4xl font-bold whitespace-nowrap align-middle"><span class="step-reveal text-slate-500 mr-1.5 sm:mr-2">=</span><span class="step-reveal px-2.5 py-0.5 rounded-2xl bg-amber-50 border-2 border-amber-400">${formatColoredNumber(g.total)}</span></td>`
+        : '';
+
+      const tfootPlaceholderTotal = `<td class="pl-2 sm:pl-3 py-2.5 text-left font-kids text-2xl sm:text-3xl md:text-4xl font-bold whitespace-nowrap align-middle opacity-0 pointer-events-none"><span class="mr-1.5 sm:mr-2">=</span><span class="px-2.5 py-0.5 rounded-2xl border-2">${formatColoredNumber(g.total)}</span></td>`;
+      const tfootHTML = showHoriz
+        ? `<tfoot><tr><td class="w-16 sm:w-20"></td>${tfootCells}${showTotalRight ? tfootTotalCell : tfootPlaceholderTotal}</tr></tfoot>`
+        : `<tfoot class="opacity-0 pointer-events-none"><tr><td class="w-16 sm:w-20"></td>${tfootCells}${tfootPlaceholderTotal}</tr></tfoot>`;
+
+      const leftColOpHTML = `
+        <div class="inline-flex flex-col items-end font-kids text-3xl sm:text-5xl font-bold leading-snug pr-4 sm:pr-6 border-r-2 border-dashed border-slate-200 shrink-0">
+          <div class="px-2 tracking-widest">${formatColoredNumber(g.n1)}</div>
+          <div class="w-full flex items-center justify-between gap-2 px-2 mt-0.5">
+            <span class="text-slate-500 text-2xl sm:text-3xl">×</span>
+            <span class="tracking-widest">${formatColoredNumber(g.n2)}</span>
+          </div>
+          <div class="w-full border-b-4 border-slate-700 rounded-full my-1.5"></div>
+          <div class="min-h-[2.8rem] sm:min-h-[3.2rem] flex items-center justify-end">
+            ${showTotalLeft ? `<span class="step-reveal px-3 py-0.5 rounded-2xl bg-amber-50 border-2 border-amber-400 tracking-widest whitespace-nowrap">${formatColoredNumber(g.total)}</span>` : ''}
+          </div>
+        </div>`;
+
+      container.innerHTML = `<div class="w-full max-w-full overflow-hidden flex justify-center"><div id="${targetEl ? '' : 'm1-scale-wrap'}" class="flex items-center justify-center gap-4 sm:gap-6 origin-top">${targetEl ? '' : leftColOpHTML}<div class="flex flex-col items-center justify-center shrink-0"><table class="border-collapse shadow-xs"><thead><tr><th class="w-16 sm:w-20 h-14 sm:h-16 md:h-18 border-2 border-slate-700 bg-lime-200/80 text-center font-kids text-2xl sm:text-3xl md:text-4xl font-bold text-slate-700">×</th>${headerColsHTML}</tr></thead><tbody>${bodyRowsHTML}</tbody>${tfootHTML}</table>${showHoriz ? '' : '<div class="h-10"></div>'}</div></div></div>`;
+
+      if (!targetEl) {
+        requestAnimationFrame(() => {
+          const wrap = document.getElementById('m1-scale-wrap');
+          const parent = wrap && wrap.parentElement;
+          if (!wrap || !parent) return;
+          const section = parent.closest('section');
+          wrap.style.transform = 'scale(1)';
+          parent.style.height = 'auto';
+          const availW = Math.max(240, parent.clientWidth - 24);
+          const availH = section ? Math.max(260, window.innerHeight - section.getBoundingClientRect().top - 48) : 420;
+          const natW = wrap.scrollWidth;
+          const natH = wrap.scrollHeight;
+          if (natW <= 0 || natH <= 0) return;
+          const key = getStableScaleKey('m1');
+          let s = _scaleCache.get(key);
+          if (s === undefined) {
+            s = Math.max(0.5, Math.min(2.1, availW / natW, availH / natH));
+            _scaleCache.set(key, s);
+          } else {
+            s = Math.min(s, Math.max(0.5, Math.min(2.1, availW / natW, availH / natH)));
+            _scaleCache.set(key, s);
+          }
+          wrap.style.transform = `scale(${s})`;
+          wrap.style.transformOrigin = 'center center';
+          parent.style.height = `${Math.ceil(natH * s) + 16}px`;
+        });
+      }
+    }
+
+    function renderTradModel(targetEl = null, customStep = null, highlightActive = false) {
+      const container = targetEl || document.getElementById('model2Container');
+      const t = getTradData();
+      const s = customStep !== null ? customStep : state.currentStep;
+      if (t.n1 < 10 && t.n2 < 10) {
+        const showRes = (s >= 1);
+        container.innerHTML = `<div class="inline-flex flex-col items-end font-kids text-6xl sm:text-7xl font-bold leading-snug"><div class="px-2">${formatColoredNumber(t.n1)}</div><div class="w-full flex items-center justify-between gap-4 px-2 pb-2 border-b-4 border-slate-700"><span class="text-slate-600">×</span><span>${formatColoredNumber(t.n2)}</span></div><div class="h-18 sm:h-22 flex items-center px-2 pt-2">${showRes ? `<span class="step-reveal">${formatColoredNumber(t.total)}</span>` : ''}</div></div>`;
+        return;
+      }
+      const totalCols = t.totalCols, factorCols = Math.max(t.d1Arr.length, t.d2Arr.length), emptyLeftCols = totalCols - factorCols;
+      const colKeys = ['u', 'd', 'c', 'um', 'dm'], colsLeftToRight = [];
+      for (let i = totalCols - 1; i >= 0; i--) colsLeftToRight.push(i);
+      const executedSteps = t.steps.slice(0, s), currentSt = s > 0 ? t.steps[s - 1] : null;
+      let activeCarryCol = null, activeCarryVal = 0;
+      if (currentSt && currentSt.carryOut > 0) { activeCarryCol = currentSt.carryTargetCol; activeCarryVal = currentSt.carryOut; }
+      else if (currentSt && currentSt.carryIn > 0) { activeCarryCol = currentSt.colIdx; activeCarryVal = currentSt.carryIn; }
+      const isMultPhase = currentSt && currentSt.phase && currentSt.phase.startsWith('mult');
+      const revealedRows = t.d2Arr.map(() => ({}));
+      const startedRows = t.d2Arr.map(() => false);
+      executedSteps.forEach(st => {
+        if (st.phase && st.phase.startsWith('mult')) {
+          const rIdx = st.mRowIdx;
+          startedRows[rIdx] = true;
+          st.writeDigits.forEach(w => { revealedRows[rIdx][w.col] = w.val; });
+        }
+      });
+      const showPrepareSum = executedSteps.some(st => st.phase === 'prepare_sum' || st.phase === 'sum_col');
+      const revealedSumCols = new Set(executedSteps.filter(st => st.phase === 'sum_col').map(st => st.colIdx));
+      const finalDigitsArr = String(t.total).split('').reverse().map(Number);
+
+      const carryHTML = colsLeftToRight.map(cIdx => {
+        if (activeCarryCol === cIdx && activeCarryVal > 0) return `<div class="h-10 sm:h-11 flex items-center justify-center"><span class="step-reveal w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-200 text-amber-950 border-2 border-amber-500 flex items-center justify-center text-base sm:text-xl font-bold shadow-xs">+${activeCarryVal}</span></div>`;
+        return `<div class="h-10 sm:h-11"></div>`;
+      }).join('');
+      const n1HTML = colsLeftToRight.map(cIdx => {
+        const isActiveTop = (highlightActive || !targetEl) && isMultPhase && currentSt.colIdx === cIdx;
+        return `<div class="text-center py-0.5 rounded-xl transition-all text-${colKeys[cIdx] || 'um'} ${isActiveTop ? 'bg-amber-100 ring-2 ring-amber-400' : ''}">${t.d1Arr[cIdx] !== undefined ? t.d1Arr[cIdx] : ''}</div>`;
+      }).join('');
+      const row0HTML = colsLeftToRight.map(cIdx => `<div class="text-center py-0.5 text-${colKeys[cIdx] || 'um'}">${revealedRows[0][cIdx] !== undefined ? `<span class="step-reveal inline-block">${revealedRows[0][cIdx]}</span>` : ''}</div>`).join('');
+      let twoDigitExtraHTML = '';
+      if (t.isMultiDigitMult) {
+        const lastStartedRow = startedRows.lastIndexOf(true);
+        for (let rIdx = 1; rIdx < t.d2Arr.length; rIdx++) {
+          const isRowStarted = startedRows[rIdx];
+          const rowHTML = colsLeftToRight.map(cIdx => {
+            if (!isRowStarted) return `<div class="text-center py-0.5 opacity-0 pointer-events-none select-none">0</div>`;
+            if (cIdx < rIdx) return `<div class="text-center py-0.5 text-slate-300"><span class="step-reveal inline-block">·</span></div>`;
+            return `<div class="text-center py-0.5 text-${colKeys[cIdx] || 'um'}">${revealedRows[rIdx][cIdx] !== undefined ? `<span class="step-reveal inline-block">${revealedRows[rIdx][cIdx]}</span>` : '<span class="opacity-0">0</span>'}</div>`;
+          }).join('');
+          const showPlus = (showPrepareSum && rIdx === lastStartedRow);
+          twoDigitExtraHTML += `<div class="text-slate-400 text-center pr-3 text-3xl sm:text-4xl">${showPlus ? `<span class="step-reveal inline-block">+</span>` : '<span class="opacity-0">+</span>'}</div>${rowHTML}`;
+        }
+        twoDigitExtraHTML += `<div style="grid-column: span ${totalCols + 1};" class="${showPrepareSum ? 'step-reveal' : 'opacity-0 pointer-events-none'} border-b-4 border-slate-700 rounded-full my-1.5"></div>`;
+        const finalRowHTML = colsLeftToRight.map(cIdx => {
+          const isColShown = revealedSumCols.has(cIdx);
+          return `<div class="text-center py-1 flex items-center justify-center"><span class="${isColShown ? 'step-reveal' : 'opacity-0 pointer-events-none'} w-11 sm:w-14 py-0.5 rounded-xl flex items-center justify-center text-${colKeys[cIdx] || 'um'} bg-amber-50 border-2 border-amber-400">${finalDigitsArr[cIdx] !== undefined ? finalDigitsArr[cIdx] : '0'}</span></div>`;
+        }).join('');
+        twoDigitExtraHTML += `<div></div>${finalRowHTML}`;
+      }
+      const multSignCol = emptyLeftCols + 1, n2RowCells = [];
+      for (let i = 0; i < totalCols + 1; i++) {
+        if (i === multSignCol - 1) n2RowCells.push(`<div class="text-slate-500 text-center pr-1 sm:pr-2">×</div>`);
+        else if (i > multSignCol - 1) {
+          const cIdx = totalCols - i;
+          const isActiveBot = (highlightActive || !targetEl) && isMultPhase && currentSt.mRowIdx === cIdx;
+          n2RowCells.push(`<div class="text-center py-0.5 rounded-xl transition-all text-${colKeys[cIdx] || 'um'} ${isActiveBot ? 'bg-amber-100 ring-2 ring-amber-400' : ''}">${t.d2Arr[cIdx] !== undefined ? t.d2Arr[cIdx] : ''}</div>`);
+        } else n2RowCells.push(`<div></div>`);
+      }
+      const firstLineRowHTML = `${emptyLeftCols > 0 ? `<div style="grid-column: span ${emptyLeftCols};"></div>` : ''}<div style="grid-column: span ${factorCols + 1};" class="border-b-4 border-slate-700 rounded-full my-1.5"></div>`;
+      container.innerHTML = `<div class="w-full max-w-full overflow-hidden flex justify-center items-center"><div id="${targetEl ? '' : 'm2-scale-wrap'}" class="inline-grid items-center font-kids text-6xl sm:text-8xl font-bold select-none origin-center" style="grid-template-columns: auto repeat(${totalCols}, minmax(3.8rem, 5.4rem));"><div></div>${carryHTML}<div></div>${n1HTML}${n2RowCells.join('')}${firstLineRowHTML}<div></div>${row0HTML}${twoDigitExtraHTML}</div></div>`;
+      if (!targetEl) {
+        requestAnimationFrame(() => {
+          const wrap = document.getElementById('m2-scale-wrap');
+          const parent = wrap && wrap.parentElement;
+          if (!wrap || !parent) return;
+          const section = parent.closest('section');
+          wrap.style.transform = 'scale(1)';
+          parent.style.height = 'auto';
+          const availW = Math.max(240, parent.clientWidth - 24);
+          const availH = section ? Math.max(220, window.innerHeight - section.getBoundingClientRect().top - 84) : 380;
+          const natW = wrap.scrollWidth;
+          const natH = wrap.scrollHeight;
+          if (natW <= 0 || natH <= 0) return;
+          const key = getStableScaleKey('m2');
+          let s = _scaleCache.get(key);
+          const fit = Math.max(0.35, Math.min(0.86, availW / natW, availH / natH));
+          s = (s === undefined) ? fit : Math.min(s, fit);
+          _scaleCache.set(key, s);
+          wrap.style.transform = `scale(${s})`;
+          wrap.style.transformOrigin = 'center center';
+          parent.style.height = `${Math.ceil(natH * s) + 16}px`;
+        });
+      }
+    }
+
+    function renderDecompModel() {
+      const container = document.getElementById('model3Container'), m3 = getDecompData(), s = state.currentStep;
+      if (m3.isSingleDigit) {
+        const showRes = (s >= 1);
+        container.innerHTML = `<div class="inline-flex flex-col items-end font-kids text-6xl sm:text-7xl font-bold leading-snug"><div class="px-2">${formatColoredNumber(m3.n1)}</div><div class="w-full flex items-center justify-between gap-4 px-2 pb-2 border-b-4 border-slate-700"><span class="text-slate-600">×</span><span>${formatColoredNumber(m3.n2)}</span></div><div class="h-18 sm:h-22 flex items-center px-2 pt-2">${showRes ? `<span class="step-reveal">${formatColoredNumber(m3.total)}</span>` : ''}</div></div>`;
+        return;
+      }
+      const showDecomp = (s >= 1), revealedProdCnt = Math.max(0, Math.min(m3.productsRightToLeft.length, s - 1));
+      const revealedOrigSet = new Set(m3.productsRightToLeft.slice(0, revealedProdCnt).map(p => p.origIdx));
+      const showAnyPartial = (revealedProdCnt > 0), showTotalRight = (s >= m3.maxSteps - 1), showTotalLeft = (s >= m3.maxSteps), numRightCols = (m3.parts.length * 2 - 1) + (showTotalRight ? 1 : 0);
+      const row1Cells = [], row2Cells = [], row4Cells = [];
+      m3.parts.forEach((p, idx) => {
+        if (idx > 0) { row1Cells.push(`<div class="text-center text-slate-400 px-1.5 sm:px-3">+</div>`); row2Cells.push(`<div></div>`); }
+        row1Cells.push(`<div class="text-right px-1.5 sm:px-2 tracking-wider min-w-[3.4rem] sm:min-w-[4.4rem]">${formatColoredNumber(p.val)}</div>`);
+        row2Cells.push(`<div class="flex items-center justify-between gap-2 px-1.5 sm:px-2 min-w-[3.4rem] sm:min-w-[4.4rem]"><span class="text-slate-500 text-2xl sm:text-4xl">×</span><span class="tracking-wider">${formatColoredNumber(m3.n2)}</span></div>`);
+      });
+      if (showTotalRight) { row1Cells.push(`<div></div>`); row2Cells.push(`<div></div>`); }
+      const lineRowHTML = m3.parts.map(() => `<div></div><div class="border-b-4 border-slate-700 rounded-full my-1.5 mx-1"></div>`).join('').replace('<div></div>', '') + (showTotalRight ? `<div></div>` : '');
+      if (showAnyPartial) {
+        m3.parts.forEach((p, idx) => {
+          const isShown = revealedOrigSet.has(idx), prodVal = p.val * m3.n2;
+          if (idx > 0) row4Cells.push(`<div class="text-center text-slate-400 px-1.5 sm:px-3 pt-1 ${isShown ? 'step-reveal' : 'opacity-0'}">+</div>`);
+          row4Cells.push(`<div class="text-right px-1.5 sm:px-2 pt-1 tracking-wider min-w-[3.4rem] sm:min-w-[4.4rem] ${isShown ? 'step-reveal' : 'opacity-0'}">${formatColoredNumber(prodVal)}</div>`);
+        });
+        if (showTotalRight) row4Cells.push(`<div class="flex items-center pl-2 sm:pl-3 pt-1 whitespace-nowrap"><span class="step-reveal text-slate-500 mr-2 sm:mr-3">=</span><span class="step-reveal px-3 py-0.5 rounded-2xl bg-amber-50 border-2 border-amber-400">${formatColoredNumber(m3.total)}</span></div>`);
+      }
+      container.innerHTML = `<div class="flex flex-nowrap items-start justify-center gap-3 sm:gap-5 font-kids text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight overflow-x-auto max-w-full px-2"><div class="inline-flex items-start gap-2 sm:gap-3 shrink-0"><div class="inline-flex flex-col items-end"><div class="px-1.5 tracking-wider">${formatColoredNumber(m3.n1)}</div><div class="w-full flex items-center justify-between gap-2 px-1.5 mt-0.5"><span class="text-slate-500 text-2xl sm:text-3xl">×</span><span class="tracking-wider">${formatColoredNumber(m3.n2)}</span></div><div class="w-full border-b-4 border-slate-700 rounded-full my-1.5"></div>${showTotalLeft ? `<div class="step-reveal px-1.5 pt-0.5 tracking-wider">${formatColoredNumber(m3.total)}</div>` : ''}</div><div class="pt-0.5"><span class="${showDecomp ? 'opacity-100' : 'opacity-0'} text-slate-400 transition-opacity">=</span></div></div>${showDecomp ? `<div class="step-reveal inline-grid items-center shrink-0" style="grid-template-columns: repeat(${numRightCols}, auto);">${row1Cells.join('')}${row2Cells.join('')}${lineRowHTML}${row4Cells.join('')}</div>` : ''}</div>`;
+    }
+
+    function getTauroData() {
+      const n1 = state.num1, n2 = state.num2, total = n1 * n2;
+      const n1Str = String(n1), n2Str = String(n2);
+      const n1Parts = [];
+      for (let i = n1Str.length - 1; i >= 0; i--) {
+        const d = parseInt(n1Str[i], 10);
+        const pos = n1Str.length - 1 - i;
+        n1Parts.push({ digit: d, pos, val: d * Math.pow(10, pos), digitIdx: i });
+      }
+      const n2Parts = [];
+      for (let i = n2Str.length - 1; i >= 0; i--) {
+        const d = parseInt(n2Str[i], 10);
+        const pos = n2Str.length - 1 - i;
+        n2Parts.push({ digit: d, pos, val: d * Math.pow(10, pos), digitIdx: i });
+      }
+      const bottomColors = ['#2563eb', '#0284c7', '#4f46e5', '#0d9488'];
+      const topColors = ['#dc2626', '#ea580c', '#db2777', '#9333ea'];
+      const topColorsThird = ['#7c3aed', '#9333ea', '#c026d3', '#6d28d9'];
+      const steps = [];
+      const groupSums = [];
+      n2Parts.forEach((m) => {
+        const isTop = (n2Parts.length > 1 && m.pos > 0);
+        const colors = isTop ? (m.pos >= 2 ? topColorsThird : topColors) : bottomColors;
+        let gSum = 0;
+        n1Parts.forEach((p, arcIdx) => {
+          const prod = p.val * m.val;
+          gSum += prod;
+          steps.push({ mVal: m.val, mDigitIdx: m.digitIdx, mPos: m.pos, pVal: p.val, pDigitIdx: p.digitIdx, pPos: p.pos, prod, isTop, arcIdx, color: colors[arcIdx % colors.length] });
+        });
+        groupSums.unshift(gSum);
+      });
+      const hasMultipleGroups = groupSums.length > 1;
+      const maxSteps = steps.length + (hasMultipleGroups ? 2 : 1);
+      return { n1, n2, total, n1Parts, n2Parts, steps, groupSums, hasMultipleGroups, maxSteps };
+    }
+
+    function renderTauroModel() {
+      const container = document.getElementById('model4Container');
+      const t4 = getTauroData();
+      const s = state.currentStep;
+      const showGroupSum = t4.hasMultipleGroups && (s >= t4.steps.length + 1);
+      const showTotal = (s >= t4.maxSteps);
+      const showTeeth = state.showSharkTeeth;
+
+      const n1Str = String(t4.n1);
+      const n2Str = String(t4.n2);
+      const hasThirdDigit = t4.n2Parts.some(m => m.pos >= 2);
+      const digitW = hasThirdDigit ? 48 : 54;
+      const gapMult = hasThirdDigit ? 64 : 78;
+      const rightPad = 24;
+      const leftPad = 36;
+      const signX = leftPad + n1Str.length * digitW + gapMult / 2;
+      const n2StartX = leftPad + n1Str.length * digitW + gapMult + 12;
+      const n2Width = n2Str.length * digitW;
+      const mouthX = n2StartX + n2Width + 18;
+
+      const topCount = t4.steps.filter(st => st.isTop).length;
+      const bottomCount = t4.steps.filter(st => !st.isTop).length;
+      const stepGapTop = hasThirdDigit ? 48 : 62;
+      const stepGapBot = hasThirdDigit ? 46 : 60;
+      const thirdDigitExtraGap = hasThirdDigit ? 36 : 0;
+      const topSpace = topCount > 0 ? (42 + topCount * stepGapTop + thirdDigitExtraGap) : 45;
+      const bottomSpace = bottomCount > 0 ? (48 + bottomCount * stepGapBot) : 45;
+      const halfH = Math.max(topSpace + 30, bottomSpace + 46, 110);
+      const midY = halfH;
+      const textY = midY + 22;
+      const svgH = halfH * 2;
+      const fontSize = hasThirdDigit ? 64 : 74;
+      const lblFontSize = hasThirdDigit ? 26 : 32;
+
+      const n1Centers = n1Str.split('').map((ch, idx) => ({ ch, x: leftPad + idx * digitW + digitW / 2 }));
+      const n2Centers = n2Str.split('').map((ch, idx) => ({ ch, x: n2StartX + idx * digitW + digitW / 2 }));
+
+      const n1TextHTML = n1Centers.map(d => `<text x="${d.x}" y="${textY}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${fontSize}" font-weight="700" fill="#1e293b">${d.ch}</text>`).join('');
+      const n2TextHTML = n2Centers.map(d => `<text x="${d.x}" y="${textY}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${fontSize}" font-weight="700" fill="#1e293b">${d.ch}</text>`).join('');
+
+      let topArcIdx = 0, bottomArcIdx = 0;
+      const arcsHTML = t4.steps.map((st, idx) => {
+        if (s < idx + 1) return '';
+        const srcX = n2Centers[st.mDigitIdx].x;
+        const dstX = n1Centers[st.pDigitIdx].x;
+        const midX = (srcX + dstX) / 2;
+        if (st.isTop) {
+          const k = topArcIdx++;
+          const startY = textY - (hasThirdDigit ? 50 : 60);
+          const extraGap = (st.mPos >= 2) ? thirdDigitExtraGap : 0;
+          const apexY = startY - (38 + k * stepGapTop + extraGap);
+          const ctrlY = apexY * 2 - startY;
+          const labelY = apexY - 6;
+          return `<g class="step-reveal"><path d="M ${srcX} ${startY} Q ${midX} ${ctrlY} ${dstX} ${startY}" fill="none" stroke="${st.color}" stroke-width="4.5" stroke-linecap="round"/><path d="M ${dstX - 8} ${startY - 11} L ${dstX} ${startY + 2} L ${dstX + 9} ${startY - 9}" fill="none" stroke="${st.color}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="${midX - 46}" y="${labelY - 24}" width="92" height="30" rx="15" fill="#ffffff" opacity="0.95"/><text x="${midX}" y="${labelY}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${lblFontSize}" font-weight="700" fill="${st.color}">${fmtNum(st.prod)}</text></g>`;
+        } else {
+          const k = bottomArcIdx++;
+          const startY = textY + 14;
+          const apexY = startY + (38 + k * stepGapBot);
+          const ctrlY = apexY * 2 - startY;
+          const labelY = apexY + 24;
+          return `<g class="step-reveal"><path d="M ${srcX} ${startY} Q ${midX} ${ctrlY} ${dstX} ${startY}" fill="none" stroke="${st.color}" stroke-width="4.5" stroke-linecap="round"/><path d="M ${dstX - 8} ${startY + 11} L ${dstX} ${startY - 2} L ${dstX + 9} ${startY + 9}" fill="none" stroke="${st.color}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="${midX - 46}" y="${labelY - 24}" width="92" height="30" rx="15" fill="#ffffff" opacity="0.95"/><text x="${midX}" y="${labelY}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${lblFontSize}" font-weight="700" fill="${st.color}">${fmtNum(st.prod)}</text></g>`;
+        }
+      }).join('');
+
+      const mouthTopY = Math.max(28, midY - Math.min(115, Math.max(76, topSpace * 0.65)));
+      const mouthBotY = Math.min(svgH - 28, midY + Math.min(115, Math.max(76, bottomSpace * 0.65)));
+      const mouthColor = showTeeth ? '#2563eb' : '#475569';
+      const sharkH = mouthBotY - mouthTopY;
+      const sharkScale = sharkH / 160;
+      const sharkY = midY - 80 * sharkScale;
+      const sharkX = mouthX - 4;
+      const mouthTipX = sharkX + 148 * sharkScale;
+      const svgW = mouthTipX + rightPad;
+
+      const mouthHTML = `<g transform="translate(${sharkX.toFixed(1)}, ${sharkY.toFixed(1)}) scale(${sharkScale.toFixed(3)})" class="transition-all"><path d="M 10 14 Q 82 28 148 80 Q 82 132 10 146" fill="none" stroke="${mouthColor}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>${showTeeth ? `<circle cx="72" cy="54" r="15" fill="#ffffff" stroke="${mouthColor}" stroke-width="4.8"/><circle cx="72" cy="54" r="6" fill="${mouthColor}"/><path d="M 28 70 Q 52 102 106 94" fill="none" stroke="${mouthColor}" stroke-width="5" stroke-linecap="round"/><path d="M 38 80 L 32 99 L 47 87" fill="none" stroke="${mouthColor}" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 54 90 L 49 110 L 64 95" fill="none" stroke="${mouthColor}" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 71 95 L 67 114 L 81 97" fill="none" stroke="${mouthColor}" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M 88 96 L 85 113 L 97 96" fill="none" stroke="${mouthColor}" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>` : ''}</g>`;
+
+      const sumTextHTML = showGroupSum
+        ? `<div class="step-reveal font-kids text-lg sm:text-xl font-bold text-slate-700 mb-2 text-center leading-snug max-w-[260px] flex flex-wrap items-center justify-center gap-x-1.5">${t4.groupSums.map(v => `<span class="whitespace-nowrap">${fmtNum(v)}</span>`).join('<span class="text-slate-400">+</span>')} <span class="text-slate-400">=</span></div>`
+        : '';
+
+      container.innerHTML = `<div class="w-full max-w-full flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-6 py-1 px-2 overflow-hidden"><div class="relative flex items-center justify-center w-full lg:flex-1 min-w-0" style="max-width: ${svgW}px;"><svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto max-h-[58vh] overflow-visible block">${arcsHTML}${n1TextHTML}<text x="${signX}" y="${textY - 4}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="${Math.round(fontSize * 0.78)}" font-weight="700" fill="#475569">×</text>${n2TextHTML}${mouthHTML}</svg></div><div class="relative flex items-center justify-center shrink-0 min-w-0">${showGroupSum ? `<div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 w-max">${sumTextHTML}</div>` : ''}<div class="min-w-[130px] sm:min-w-[165px] h-20 sm:h-24 border-[3px] border-slate-900 rounded-xl bg-white flex items-center justify-center px-3 sm:px-4 font-kids text-3xl sm:text-4xl lg:text-5xl font-bold whitespace-nowrap transition-colors">${showTotal ? `<span class="step-reveal">${formatColoredNumber(t4.total)}</span>` : ''}</div></div></div>`;
+    }
+
+    function fitComparePanels() {
+      const fitOne = (cardId, innerId, maxScale) => {
+        const card = document.getElementById(cardId);
+        const inner = document.getElementById(innerId);
+        if (!card || !inner) return;
+        const section = card.closest('section');
+        inner.style.transform = 'scale(1)';
+        inner.style.width = 'max-content';
+        const availW = Math.max(120, card.clientWidth - 28);
+        const availH = section ? Math.max(180, window.innerHeight - section.getBoundingClientRect().top - 125) : 360;
+        const naturalW = Math.max(inner.scrollWidth, inner.offsetWidth);
+        const naturalH = Math.max(inner.scrollHeight, inner.offsetHeight);
+        if (naturalW <= 0 || naturalH <= 0) return;
+        const key = getStableScaleKey(innerId);
+        const fit = Math.max(0.25, Math.min(maxScale, availW / naturalW, availH / naturalH));
+        let s = _scaleCache.get(key);
+        s = (s === undefined) ? fit : Math.min(s, fit);
+        _scaleCache.set(key, s);
+        inner.style.transform = `scale(${s})`;
+        inner.style.transformOrigin = 'top center';
+        const holder = inner.parentElement;
+        if (holder) holder.style.height = `${Math.ceil(naturalH * s) + 14}px`;
+      };
+      fitOne('cmp-m1-card', 'cmp-m1-inner', 1.0);
+      fitOne('cmp-m2-card', 'cmp-m2-inner', 1.0);
+    }
+
+    function renderCompareModel() {
+      const container = document.getElementById('model5Container');
+      const g = getGridData(), t = getTradData();
+      const tl = getCompareTimeline(g, t);
+      const cur = tl[Math.min(state.currentStep, tl.length - 1)];
+
+      const m1Temp = document.createElement('div');
+      renderGridModel(m1Temp, cur.m1Step, state.showCompareDetails ? cur.activeCell : null, cur.m1Step >= 2 + g.flatCells.length, cur.revealedCells, true);
+
+      const m2Temp = document.createElement('div');
+      renderTradModel(m2Temp, cur.m2Step, state.showCompareDetails);
+
+      container.innerHTML = `<div class="w-full flex flex-col lg:flex-row items-stretch justify-between gap-4 lg:gap-5 px-2 sm:px-3 pt-4 pb-3 overflow-hidden"><div id="cmp-m1-card" class="flex flex-col items-center w-full lg:w-auto flex-1 min-w-0 bg-slate-50/70 rounded-2xl border border-slate-200 p-2 sm:p-3 overflow-hidden"><div class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full mb-1.5">Model 1 · Graella</div><div class="w-full flex justify-center items-start overflow-hidden pt-1"><div id="cmp-m1-inner" class="flex justify-center">${m1Temp.innerHTML}</div></div></div><div class="flex flex-col items-center justify-center self-center shrink-0">${(state.showCompareDetails && cur.bridgeHtml) ? `<div class="step-reveal bg-amber-50/95 border-2 border-amber-300 rounded-2xl px-3 py-2.5 shadow-md flex flex-col items-center justify-center min-w-[235px] max-w-[295px] text-center">${cur.bridgeHtml}</div>` : `<div class="hidden lg:flex self-stretch w-px h-24 border-l-2 border-dashed border-slate-300"></div>`}</div><div id="cmp-m2-card" class="flex flex-col items-center w-full lg:w-auto shrink-0 min-w-[220px] max-w-full bg-slate-50/70 rounded-2xl border border-slate-200 p-2 sm:p-3 overflow-hidden"><div class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full mb-1.5">Model 2 · Tradicional</div><div class="w-full flex justify-center items-start overflow-hidden pt-1"><div id="cmp-m2-inner" class="flex justify-center">${m2Temp.innerHTML}</div></div></div></div>`;
+      requestAnimationFrame(() => fitComparePanels());
+    }
+  </script>
+</body>
+</html>
