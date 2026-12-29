@@ -11,6 +11,10 @@
     {
       "id": "cat_1798584674666",
       "nom": "MOVIMENTS I TRANSFORMACIONS"
+    },
+    {
+      "id": "cat_1798584833928",
+      "nom": "NUMERACIÓ"
     }
   ],
   "programes": [
@@ -55,6 +59,12 @@
       "icona": "🧩",
       "categoriaId": "cat_1798584674666",
       "fitxer": "Anamorfisme.html"
+    },
+    {
+      "titol": "UNITATS, DESENES I CENTENES (MATERIALS)",
+      "icona": "🧮",
+      "categoriaId": "cat_1798584833928",
+      "fitxer": "Unitats,_desenes_i_centenes_(materials).html"
     }
   ]
 }
