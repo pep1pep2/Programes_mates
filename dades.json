@@ -11,10 +11,10 @@
   ],
   "programes": [
     {
-      "titol": "Multiplicar",
+      "titol": "Resta",
       "icona": "🧱",
       "categoriaId": "cat_1798582155465",
-      "fitxer": "Aprenem_a_multiplicar.html"
+      "fitxer": "Aprenem_a_restar.html"
     },
     {
       "titol": "Dividir",
@@ -23,10 +23,10 @@
       "fitxer": "Aprenem_a_dividir.html"
     },
     {
-      "titol": "Resta",
+      "titol": "Multiplicar",
       "icona": "🧱",
       "categoriaId": "cat_1798582155465",
-      "fitxer": "Aprenem_a_restar.html"
+      "fitxer": "Aprenem_a_multiplicar.html"
     }
   ]
 }
