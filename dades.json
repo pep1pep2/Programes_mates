@@ -9,5 +9,12 @@
       "nom": "Numeració"
     }
   ],
-  "programes": []
+  "programes": [
+    {
+      "titol": "Dividir",
+      "icona": "🧱",
+      "categoriaId": "cat_1798582161771",
+      "fitxer": "Aprenem_a_dividir.html"
+    }
+  ]
 }
