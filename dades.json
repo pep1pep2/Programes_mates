@@ -1,32 +1,4 @@
 {
-  "categories": [
-    {
-      "id": "cat_1798582155465",
-      "nom": "Càlcul mental"
-    },
-    {
-      "id": "cat_1798582161771",
-      "nom": "Numeració"
-    }
-  ],
-  "programes": [
-    {
-      "titol": "Resta",
-      "icona": "🧱",
-      "categoriaId": "cat_1798582161771",
-      "fitxer": "Aprenem_a_restar.html"
-    },
-    {
-      "titol": "Dividir",
-      "icona": "🧱",
-      "categoriaId": "cat_1798582161771",
-      "fitxer": "Aprenem_a_dividir.html"
-    },
-    {
-      "titol": "Multiplicar",
-      "icona": "🧱",
-      "categoriaId": "cat_1798582155465",
-      "fitxer": "Aprenem_a_multiplicar.html"
-    }
-  ]
+  "categories": [],
+  "programes": []
 }
