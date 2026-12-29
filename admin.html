@@ -25,7 +25,7 @@
 </head>
 <body class="min-h-screen p-2 sm:p-4 text-slate-800">
 
-    <!-- PANTALLA D'ACCÉS (Només es veu si no hi ha la clau guardada en aquest navegador) -->
+    <!-- PANTALLA D'ACCÉS -->
     <div id="pantalla-login" class="max-w-md mx-auto mt-16 bg-white rounded-3xl border-4 border-[#5bb5b0] p-6 shadow-xl text-center">
         <div class="w-16 h-16 bg-[#0f172a] text-[#5bb5b0] rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 font-black">IEF</div>
         <h1 class="text-2xl font-bold text-slate-800 mb-1">Panell d'Administració</h1>
@@ -54,7 +54,7 @@
     <input id="input-actualitza-codi" type="file" accept=".html,.htm" class="hidden" onchange="processaActualitzacioCodi(event)">
 
     <!-- PANELL PRINCIPAL D'ADMINISTRACIÓ -->
-    <div id="panell-admin" class="hidden max-w-6xl mx-auto space-y-6">
+    <div id="panell-admin" class="hidden max-w-6xl mx-auto space-y-5">
         
         <!-- Capçalera -->
         <header class="bg-[#0f172a] text-white rounded-2xl shadow-md px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b-4 border-[#5bb5b0]">
@@ -76,24 +76,27 @@
         </header>
 
         <!-- Missatge d'estat -->
-        <div id="msg-estat" class="hidden px-4 py-3 rounded-2xl font-bold text-sm text-center border-2"></div>
+        <div id="msg-estat" class="hidden px-4 py-2.5 rounded-2xl font-bold text-sm text-center border-2"></div>
 
-        <!-- Secció 1: Gestió de Categories -->
-        <section class="bg-white rounded-3xl border-4 border-slate-200 p-4 sm:p-5 shadow-sm">
-            <h2 class="text-lg font-bold text-slate-800 mb-3">1. Categories</h2>
-            <div class="flex flex-wrap gap-2 mb-4">
-                <input id="nova-cat-nom" type="text" placeholder="Ex: Numeració, Càlcul, Geometria..."
-                    class="flex-1 min-w-[200px] border-2 border-slate-300 focus:border-[#5bb5b0] outline-none rounded-xl px-3 py-2">
-                <button onclick="afegeixCategoria()" class="btn-3d bg-[#5bb5b0] hover:bg-[#49a39e] text-[#0f172a] font-bold px-4 py-2 rounded-xl border-2 border-[#398682]">
-                    + Afegir categoria
-                </button>
+        <!-- Secció 1: Gestió compacta de Categories (Crear, Ordenar, Renombrar i Esborrar) -->
+        <section class="bg-white rounded-3xl border-4 border-slate-200 p-3.5 sm:p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <h2 class="text-base sm:text-lg font-bold text-slate-800">1. Categories <span class="text-xs font-medium text-slate-400">(←/→ ordena · ✎ renombra)</span></h2>
+                <div class="flex gap-1.5">
+                    <input id="nova-cat-nom" type="text" placeholder="Nova categoria..."
+                        onkeydown="if(event.key==='Enter') afegeixCategoria()"
+                        class="w-44 sm:w-56 border-2 border-slate-300 focus:border-[#5bb5b0] outline-none rounded-xl px-2.5 py-1 text-sm">
+                    <button onclick="afegeixCategoria()" class="btn-3d bg-[#5bb5b0] hover:bg-[#49a39e] text-[#0f172a] font-bold px-3 py-1 rounded-xl border-2 border-[#398682] text-sm">
+                        + Afegir
+                    </button>
+                </div>
             </div>
             <div id="llista-categories" class="flex flex-wrap gap-2"></div>
         </section>
 
         <!-- Secció 2: Afegir nou programa -->
         <section class="bg-white rounded-3xl border-4 border-sky-200 p-4 sm:p-5 shadow-sm">
-            <h2 class="text-lg font-bold text-slate-800 mb-3">2. Afegir un nou programa (.html)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800 mb-3">2. Afegir un nou programa (.html)</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                 <div>
                     <label class="text-xs font-bold text-slate-500">Títol visible</label>
@@ -104,7 +107,7 @@
                     <select id="nou-prog-cat" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 mt-1 bg-white"></select>
                 </div>
                 <div>
-                    <label class="text-xs font-bold text-slate-500">Icona de mates</label>
+                    <label class="text-xs font-bold text-slate-500">Icona / Etiqueta</label>
                     <select id="nou-prog-icona" class="w-full border-2 border-slate-300 rounded-xl px-3 py-2 mt-1 bg-white font-medium"></select>
                 </div>
                 <div>
@@ -112,16 +115,16 @@
                     <input id="nou-prog-fitxer" type="file" accept=".html,.htm" class="w-full text-xs mt-1 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:font-bold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300">
                 </div>
             </div>
-            <button onclick="afegeixPrograma()" id="btn-afegir-prog" class="btn-3d mt-4 bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2.5 rounded-xl border-2 border-sky-700">
+            <button onclick="afegeixPrograma()" id="btn-afegir-prog" class="btn-3d mt-4 bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 py-2 rounded-xl border-2 border-sky-700 text-sm">
                 ⬆️ Pujar i afegir a la llista
             </button>
         </section>
 
         <!-- Secció 3: Ordenar i editar programes per categories -->
         <section class="bg-white rounded-3xl border-4 border-emerald-200 p-4 sm:p-5 shadow-sm">
-            <h2 class="text-lg font-bold text-slate-800 mb-1">3. Els teus programes (agrupats per categories)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-800 mb-1">3. Els teus programes (agrupats per categories)</h2>
             <p class="text-xs text-slate-500 mb-4">Usa les fletxes ↑ i ↓ per ordenar dins de la categoria, o el botó <b>🔄 Actualitzar codi</b> per substituir l'HTML d'un joc sense esborrar-lo.</p>
-            <div id="llista-programes" class="space-y-5"></div>
+            <div id="llista-programes" class="space-y-4"></div>
         </section>
 
     </div>
@@ -132,32 +135,60 @@
         let dadesSha = null;
         let indexProgramaAActualitzar = null;
 
-        // Recull d'icones relacionades amb les matemàtiques
+        // Recull ampliat d'icones i etiquetes de mates i cursos
         const ICONES_MATES = [
+            // Cursos / Etapes
+            { emoji: '🧒', nom: 'Infantil' },
+            { emoji: '1r', nom: '1r Primària' },
+            { emoji: '2n', nom: '2n Primària' },
+            { emoji: '3r', nom: '3r Primària' },
+            { emoji: '4t', nom: '4t Primària' },
+            { emoji: '5è', nom: '5è Primària' },
+            { emoji: '6è', nom: '6è Primària' },
+            // Numeració i Càlcul
+            { emoji: 'CDU', nom: 'Unitats, Desenes, Centenes' },
             { emoji: '🧱', nom: 'Blocs / Policubs' },
             { emoji: '🧮', nom: 'Àbac' },
             { emoji: '🔢', nom: 'Números' },
+            { emoji: '🔟', nom: 'Desena / Graella 10' },
             { emoji: '➕', nom: 'Suma' },
             { emoji: '➖', nom: 'Resta' },
             { emoji: '✖️', nom: 'Multiplicació' },
             { emoji: '➗', nom: 'Divisió' },
-            { emoji: '📏', nom: 'Regle / Longitud' },
-            { emoji: '📐', nom: 'Escaire / Angles' },
-            { emoji: '💶', nom: 'Euros / Monedes' },
-            { emoji: '🪙', nom: 'Moneda' },
-            { emoji: '🕒', nom: 'Rellotge / Hores' },
-            { emoji: '⚖️', nom: 'Balança / Pes' },
-            { emoji: '📊', nom: 'Gràfiques / Dades' },
-            { emoji: '📈', nom: 'Estadística' },
-            { emoji: '🎲', nom: 'Dau / Atzar' },
-            { emoji: '🔺', nom: 'Triangle' },
+            { emoji: '½', nom: 'Fraccions' },
+            { emoji: '🍕', nom: 'Fraccions (Pizza)' },
+            { emoji: '🧠', nom: 'Cervell / Càlcul mental' },
+            // Geometria i Vistes
+            { emoji: '📦', nom: 'Vistes dièdriques / 3D' },
+            { emoji: '🧊', nom: 'Cubs / Volum' },
+            { emoji: '🦋', nom: 'Simetria (Papallona)' },
+            { emoji: '🪞', nom: 'Simetria (Mirall)' },
+            { emoji: '🔺', nom: 'Triangle / Geometria' },
             { emoji: '🟦', nom: 'Quadrat / Base 10' },
             { emoji: '⭕', nom: 'Cercle' },
-            { emoji: '🔟', nom: 'Desena / Graella 10' },
+            { emoji: '📐', nom: 'Escaire / Angles' },
+            // Mesura i Diners
+            { emoji: '📏', nom: 'Regle / Mesures' },
+            { emoji: '📐', nom: 'Metre / Longitud' },
+            { emoji: '📐', nom: 'Mesures / Escala' },
+            { emoji: '⚖️', nom: 'Balança / Pes' },
+            { emoji: '🕒', nom: 'Rellotge / Hores' },
+            { emoji: '💶', nom: 'Euros / Monedes' },
+            { emoji: '🪙', nom: 'Moneda' },
+            { emoji: '🫙', nom: 'Capacitat / Litres' },
+            // Atzar, Lògica i Temàtics
+            { emoji: '🎲', nom: 'Dau / Atzar' },
+            { emoji: '🎡', nom: 'Ruleta' },
+            { emoji: '🏴‍☠️', nom: 'Pirata' },
+            { emoji: '❓', nom: 'Interrogant / Enigma' },
+            { emoji: '📓', nom: 'Llibreta / Llibre' },
+            { emoji: '📚', nom: 'Llibres / Teoria' },
+            { emoji: '📊', nom: 'Gràfiques / Dades' },
+            { emoji: '📈', nom: 'Estadística' },
             { emoji: '🧩', nom: 'Lògica / Trencaclosques' },
-            { emoji: '🧠', nom: 'Càlcul mental' },
             { emoji: '🎯', nom: 'Repte / Diana' },
-            { emoji: '⭐', nom: 'Premi / Estrella' }
+            { emoji: '⭐', nom: 'Premi / Estrella' },
+            { emoji: '🏆', nom: 'Trofeu / Competició' }
         ];
 
         function generaOpcionsIcones(seleccionada) {
@@ -169,7 +200,7 @@
         function mostraMsg(text, tipus) {
             const el = document.getElementById('msg-estat');
             el.textContent = text;
-            el.className = 'px-4 py-3 rounded-2xl font-bold text-sm text-center border-2 ' +
+            el.className = 'px-4 py-2.5 rounded-2xl font-bold text-sm text-center border-2 ' +
                 (tipus === 'ok' ? 'bg-emerald-100 border-emerald-400 text-emerald-900' :
                  tipus === 'error' ? 'bg-rose-100 border-rose-400 text-rose-900' :
                  'bg-amber-100 border-amber-400 text-amber-900');
@@ -204,7 +235,7 @@
 
         async function apiGitHub(ruta, opcions = {}) {
             const url = `https://api.github.com/repos/${config.usuari}/${config.repo}/contents/${ruta}`;
-            const resp = await fetch(url, {
+            return fetch(url, {
                 ...opcions,
                 headers: {
                     'Authorization': `token ${config.token}`,
@@ -212,7 +243,6 @@
                     ...(opcions.headers || {})
                 }
             });
-            return resp;
         }
 
         function textABase64(str) {
@@ -249,18 +279,21 @@
         }
 
         function renderitzaTot() {
-            // 1. Llista de categories i selector
+            // 1. Llista compacta de categories (ordenar, renombrar i esborrar)
             const llistaCat = document.getElementById('llista-categories');
             const selectCat = document.getElementById('nou-prog-cat');
             llistaCat.innerHTML = '';
             selectCat.innerHTML = '';
 
-            dades.categories.forEach(cat => {
+            dades.categories.forEach((cat, idx) => {
                 const badge = document.createElement('div');
-                badge.className = 'bg-slate-100 border-2 border-slate-300 rounded-xl px-3 py-1.5 flex items-center gap-2 font-bold text-sm';
+                badge.className = 'bg-slate-100 border-2 border-slate-300 rounded-xl px-2 py-1 flex items-center gap-1 font-bold text-sm';
                 badge.innerHTML = `
-                    <span>${cat.nom}</span>
-                    <button onclick="esborraCategoria('${cat.id}')" class="text-rose-500 hover:text-rose-700 font-black">✕</button>
+                    <button onclick="mouCategoria(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Moure a l'esquerra" class="text-slate-500 hover:text-slate-900 disabled:opacity-25 px-0.5 text-xs">←</button>
+                    <button onclick="mouCategoria(${idx}, 1)" ${idx === dades.categories.length - 1 ? 'disabled' : ''} title="Moure a la dreta" class="text-slate-500 hover:text-slate-900 disabled:opacity-25 px-0.5 text-xs">→</button>
+                    <span class="px-1">${cat.nom}</span>
+                    <button onclick="renombraCategoria(${idx})" title="Renombrar categoria" class="text-sky-600 hover:text-sky-800 px-0.5 text-xs">✎</button>
+                    <button onclick="esborraCategoria('${cat.id}')" title="Esborrar categoria" class="text-rose-500 hover:text-rose-700 font-black px-0.5 text-xs">✕</button>
                 `;
                 llistaCat.appendChild(badge);
 
@@ -316,7 +349,7 @@
 
                         row.innerHTML = `
                             <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-                                <select onchange="dades.programes[${globalIdx}].icona = this.value" class="border-2 border-slate-300 rounded-xl px-2 py-1.5 bg-white text-sm font-medium max-w-[160px]">
+                                <select onchange="dades.programes[${globalIdx}].icona = this.value" class="border-2 border-slate-300 rounded-xl px-2 py-1.5 bg-white text-sm font-medium max-w-[175px]">
                                     ${opcionsIcones}
                                 </select>
                                 <input type="text" value="${p.titol}" onchange="dades.programes[${globalIdx}].titol = this.value" class="flex-1 min-w-[160px] border-2 border-slate-300 rounded-xl px-3 py-1.5 font-bold text-sm">
@@ -343,15 +376,50 @@
             });
         }
 
-        // Funció per obrir el selector d'arxius quan es prem "Actualitzar codi"
+        // Funcions de gestió compacta de categories
+        function mouCategoria(idx, direccio) {
+            const nouIdx = idx + direccio;
+            if (nouIdx < 0 || nouIdx >= dades.categories.length) return;
+            const temp = dades.categories[idx];
+            dades.categories[idx] = dades.categories[nouIdx];
+            dades.categories[nouIdx] = temp;
+            renderitzaTot();
+            mostraMsg('Ordre de categories canviat. Recorda prémer "Publicar canvis".', 'info');
+        }
+
+        function renombraCategoria(idx) {
+            const nomActual = dades.categories[idx].nom;
+            const nouNom = prompt('Nou nom per a la categoria:', nomActual);
+            if (!nouNom || nouNom.trim() === '' || nouNom.trim() === nomActual) return;
+            dades.categories[idx].nom = nouNom.trim();
+            renderitzaTot();
+            mostraMsg('Categoria renombrada. Recorda prémer "Publicar canvis".', 'info');
+        }
+
+        function afegeixCategoria() {
+            const inp = document.getElementById('nova-cat-nom');
+            const nom = inp.value.trim();
+            if (!nom) return;
+            dades.categories.push({ id: 'cat_' + Date.now(), nom });
+            inp.value = '';
+            renderitzaTot();
+            mostraMsg('Categoria afegida. Recorda prémer "Publicar canvis" per guardar.', 'info');
+        }
+
+        function esborraCategoria(id) {
+            if (!confirm('Segur que vols esborrar aquesta categoria?')) return;
+            dades.categories = dades.categories.filter(c => c.id !== id);
+            renderitzaTot();
+        }
+
+        // Actualitzar codi d'un programa existent
         function obreActualitzaCodi(globalIdx) {
             indexProgramaAActualitzar = globalIdx;
             const inp = document.getElementById('input-actualitza-codi');
-            inp.value = ''; // Netegem perquè permeti tornar a triar el mateix nom de fitxer
+            inp.value = '';
             inp.click();
         }
 
-        // Puja el nou codi HTML sobreescrivint el mateix nom de fitxer que ja tenia el programa
         async function processaActualitzacioCodi(event) {
             const fitxerNou = event.target.files[0];
             if (!fitxerNou || indexProgramaAActualitzar === null) return;
@@ -363,8 +431,6 @@
 
             try {
                 const contingut = await fitxerNou.text();
-
-                // Busquem el sha actual del fitxer a GitHub per poder-lo substituir
                 let shaExist = null;
                 const check = await apiGitHub(nomFitxerDesti);
                 if (check.ok) shaExist = (await check.json()).sha;
@@ -408,22 +474,6 @@
             dades.programes[globalA] = dades.programes[globalB];
             dades.programes[globalB] = temp;
 
-            renderitzaTot();
-        }
-
-        function afegeixCategoria() {
-            const inp = document.getElementById('nova-cat-nom');
-            const nom = inp.value.trim();
-            if (!nom) return;
-            dades.categories.push({ id: 'cat_' + Date.now(), nom });
-            inp.value = '';
-            renderitzaTot();
-            mostraMsg('Categoria afegida. Recorda prémer "Publicar canvis" per guardar.', 'info');
-        }
-
-        function esborraCategoria(id) {
-            if (!confirm('Segur que vols esborrar aquesta categoria?')) return;
-            dades.categories = dades.categories.filter(c => c.id !== id);
             renderitzaTot();
         }
 
