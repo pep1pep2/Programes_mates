@@ -15,6 +15,12 @@
       "icona": "🧱",
       "categoriaId": "cat_1798582161771",
       "fitxer": "Aprenem_a_dividir.html"
+    },
+    {
+      "titol": "Multiplicar",
+      "icona": "🧱",
+      "categoriaId": "cat_1798582155465",
+      "fitxer": "Aprenem_a_multiplicar.html"
     }
   ]
 }
